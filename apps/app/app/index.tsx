@@ -29,6 +29,7 @@ import { useMapsApp, useReminderPref, useSavedEvents } from "../lib/store";
 import { eventIdFromUrl } from "../lib/share";
 import { addressFor, pageTitleFor } from "../lib/webAddress";
 import { shouldShowOnboarding } from "../lib/onboardingGate";
+import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
 import {
   cancelForEvent,
@@ -87,6 +88,7 @@ export default function Home() {
   const [sheetHiddenPx, setSheetHiddenPx] = useState(0);
   const [didInitialZoom, setDidInitialZoom] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
 
   // Vor dem Onboarding-Effekt, weil die Begrüßung auch über einem geöffneten Termin liegt.
   const incomingUrl = useURL();
@@ -103,7 +105,8 @@ export default function Home() {
         if (shouldShowOnboarding({ seen: !!v, hasDeepLink })) setShowOnboarding(true);
         else requestLocation(); // Kein Onboarding → direkt fragen wie bisher.
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setOnboardingChecked(true));
   }, [requestLocation, hasDeepLink]);
 
   // Ohne Seitenaufruf zählt Umami keine Besucher.
@@ -206,6 +209,18 @@ export default function Home() {
     }
     setPendingEventId(null);
   }, [pendingEventId, allFeatures]);
+
+  // Nur fragen, wenn Karte und Liste frei sichtbar sind; sonst wartet die Bitte.
+  useReviewAsk(
+    !isLoading &&
+      !isError &&
+      onboardingChecked &&
+      !showOnboarding &&
+      selectedId === null &&
+      pendingEventId === null &&
+      !filtersOpen &&
+      !profileOpen
+  );
 
   // Effekt auf allen Plattformen, damit die Hook-Reihenfolge gleich bleibt; nur Android hat die Taste.
   useEffect(() => {
