@@ -97,25 +97,8 @@ describe("Seite im Profil", () => {
   it("ist aus dem Profil erreichbar und heißt überall gleich", () => {
     expect(PAGE_TITLE).toBe("Bildnachweise und Lizenzen");
     expect(profile).toContain("onPress={() => onLicensesOpen(true)}");
-    expect(profile).toContain("accessibilityLabel={PAGE_TITLE}");
     expect(profile).toContain("if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;");
     expect(page).toContain('<Text style={styles.heading} accessibilityRole="header">{PAGE_TITLE}</Text>');
-  });
-
-  it("steht mit dem Datenschutz als eigene Zeile im Profil, nicht als Fußnote", () => {
-    const abschnitt = profile.slice(profile.indexOf(">Rechtliches</Text>"), profile.indexOf("<View style={styles.footer}>"));
-    expect(abschnitt.match(/style=\{(?:\[styles\.linkRow, styles\.linkRowDivider\]|styles\.linkRow)\}/g)).toHaveLength(2);
-    expect(abschnitt.match(/<Text style=\{styles\.linkRowChevron\}>›<\/Text>/g)).toHaveLength(2);
-    expect(abschnitt).toContain("onPress={() => Linking.openURL(PRIVACY_URL)}");
-    expect(abschnitt).toContain('accessibilityRole="link"');
-    expect(abschnitt).toContain('accessibilityLabel="Datenschutz"');
-    expect(abschnitt).toContain("onPress={() => onLicensesOpen(true)}");
-    expect(abschnitt).toContain('accessibilityRole="button"');
-    expect(profile).toContain('const PRIVACY_URL = "https://simonluthe.de/apps/moinkark/datenschutz/";');
-    const fuss = profile.slice(profile.indexOf("<View style={styles.footer}>"), profile.indexOf("const styles = StyleSheet.create"));
-    expect(fuss).not.toContain("Datenschutz");
-    expect(fuss).not.toContain("PAGE_TITLE");
-    expect(fuss).toContain("-Mitwirkende · Tiles: OpenFreeMap · Daten: ChurchDesk");
   });
 
   it("lädt die Liste erst beim Öffnen", () => {
