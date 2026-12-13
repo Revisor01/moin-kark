@@ -32,6 +32,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ### Behoben
 - Konfirmanden-Termine erscheinen nicht mehr in Karte und Liste, auch wenn die Gemeinde die Kategorie „Konfirmand:innen“ schreibt.
 - Die offene App lädt die Termine und ihre Bilder nur noch neu, wenn sich wirklich etwas geändert hat, statt alle fünf Minuten.
+- Ein Kalender-Abo fällt nicht mehr aus, wenn eine Terminbeschreibung ein ungültiges Sonderzeichen enthält.
 - Helgoland liegt jetzt auf der Karte: Die Insel ist erreichbar und nicht mehr ausgegraut, ihre Termine erscheinen auf der Karte und in der Liste.
 - iPhone: Die App meldet sich jetzt als deutschsprachig; Datumsauswahl und Systemknöpfe erscheinen auf Deutsch, der App Store nennt Deutsch als Sprache.
 
