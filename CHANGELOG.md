@@ -9,6 +9,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Hinzugefügt
 - Unter dem Bild eines Termins steht der Bildnachweis, den die Gemeinde eingetragen hat.
+- Ohne Verbindung sagt die App, von wann der gezeigte Stand ist, und der Filter „Art“ bleibt benutzbar.
 - Im Termin lassen sich Internetadressen, Mailadressen und Telefonnummern aus der Beschreibung antippen.
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung: frühestens drei Tage nach dem ersten Start, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 

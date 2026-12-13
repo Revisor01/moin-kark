@@ -32,6 +32,7 @@ import { addressFor, pageTitleFor } from "../lib/webAddress";
 import { shouldShowOnboarding } from "../lib/onboardingGate";
 import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
+import { staleNoticeText } from "../lib/staleNotice";
 import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
   cancelForEvent,
@@ -46,6 +47,7 @@ import { resolveBackPress } from "../lib/backNavigation";
 import {
   DEFAULT_FILTERS,
   applyFilters,
+  categoryTitles,
   isInDithmarschen,
   isPast,
   sortByStart,
@@ -69,7 +71,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const isWide = width >= WIDE_BREAKPOINT;
 
-  const { data, dataUpdatedAt, isLoading, isError, refetch, isFetching } = useEvents();
+  const { data, dataUpdatedAt, isLoading, isError, refetch, isFetching, staleAt } = useEvents();
   const { data: categories } = useCategories();
   const { location, status: locStatus, request: requestLocation } = useLocation();
   const { mapsApp, setMapsApp } = useMapsApp();
@@ -301,10 +303,7 @@ export default function Home() {
     [allFeatures, filters, nowTick]
   );
 
-  const categoryTitles = useMemo(
-    () => (categories ?? []).slice(0, 14).map((c) => c.title),
-    [categories]
-  );
+  const categoryOptions = useMemo(() => categoryTitles(categories, allFeatures), [categories, allFeatures]);
 
   // Nur Kirchspiele zeigen, die auch Events haben.
   const kirchspielOptions = useMemo(() => {
@@ -343,6 +342,7 @@ export default function Home() {
   }, [selectedId, selectedTitle]);
 
   const header = (
+    <>
     <View style={styles.header}>
       <View style={styles.headerText}>
         <Text style={styles.kicker}>Evangelische Kirche Dithmarschen</Text>
@@ -365,6 +365,12 @@ export default function Home() {
         ) : null}
       </TouchableOpacity>
     </View>
+    {staleAt !== null ? (
+      <View style={styles.stale} accessibilityLiveRegion="polite">
+        <Text style={styles.staleText}>{staleNoticeText(staleAt, nowTick)}</Text>
+      </View>
+    ) : null}
+    </>
   );
 
   const profileSheet = (
@@ -435,7 +441,7 @@ export default function Home() {
       gemeinden={gemeindeOptions}
       activeGemeinde={filters.parish}
       onGemeinde={(g) => changeFilters({ parish: g })}
-      categories={categoryTitles}
+      categories={categoryOptions}
       activeCategory={filters.category}
       onCategory={(c) => changeFilters({ category: c })}
       onReset={() => changeFilters({ ...DEFAULT_FILTERS, rangeFrom: undefined, rangeTo: undefined, query: undefined }, true)}
@@ -567,6 +573,14 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   headerText: { flex: 1 },
+  stale: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surfaceMuted,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  staleText: { ...text.label, color: colors.muted },
   profileBtn: {
     width: 42,
     height: 42,

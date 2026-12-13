@@ -1,6 +1,6 @@
 // Reine, testbare Filterlogik. Wirkt clientseitig auf das gecachte GeoJSON — kein Refetch.
 
-import { eventParishes, type EventFeature, type LatLng } from "@moinkark/shared";
+import { eventParishes, type EventFeature, type FeedCategory, type LatLng } from "@moinkark/shared";
 
 export type DateFilter = "all" | "today" | "week" | "weekend" | "range";
 
@@ -272,6 +272,18 @@ export function applyFilters(
     if (ctx.bounds && !searching && !inBounds(f, ctx.bounds)) return false;
     return true;
   });
+}
+
+/** Arten für den Filter: die Liste des Servers, ohne Netz aus den gespeicherten Terminen abgeleitet. */
+export function categoryTitles(server: FeedCategory[] | undefined, features: EventFeature[], max = 14): string[] {
+  if (server && server.length > 0) return server.slice(0, max).map((c) => c.title);
+  const counts = new Map<string, number>();
+  for (const f of features)
+    for (const c of f.properties.categories) counts.set(c.title, (counts.get(c.title) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(([title]) => title);
 }
 
 /** Sortiert nach Startzeit aufsteigend. */

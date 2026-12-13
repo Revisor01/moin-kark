@@ -3,7 +3,8 @@ import { AppState } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import type { EventFeatureCollection } from "@moinkark/shared";
 import { fetchCategories, fetchEvents, fetchVersion } from "../api";
-import { loadCachedEvents, saveCachedEvents } from "../eventCache";
+import { loadCachedEntry, saveCachedEvents } from "../eventCache";
+import { staleSince } from "../staleNotice";
 
 /** Heutiges Berlin-Datum („2026-08-02") — Tageswechsel ist die Refetch-Grenze. */
 function berlinDay(): string {
@@ -17,11 +18,13 @@ function berlinDay(): string {
 
 export function useEvents() {
   const [cached, setCached] = useState<EventFeatureCollection | null>(null);
+  const [cacheTs, setCacheTs] = useState<number | null>(null);
   const [cacheChecked, setCacheChecked] = useState(false);
 
   useEffect(() => {
-    loadCachedEvents().then((c) => {
-      setCached(c);
+    loadCachedEntry().then((c) => {
+      setCached(c?.data ?? null);
+      setCacheTs(c?.ts ?? null);
       setCacheChecked(true);
     });
   }, []);
@@ -86,7 +89,12 @@ export function useEvents() {
   // Fehlerseite nur, wenn gar nichts anzuzeigen ist.
   const isError = query.isError && !data;
 
-  return { ...query, data, isLoading, isError };
+  // Seit wann der gezeigte Stand gilt, wenn der letzte Abruf gescheitert ist.
+  const staleAt = data
+    ? staleSince({ isError: query.isError, dataUpdatedAt: query.dataUpdatedAt, cacheTs })
+    : null;
+
+  return { ...query, data, isLoading, isError, staleAt };
 }
 
 export function useCategories() {
