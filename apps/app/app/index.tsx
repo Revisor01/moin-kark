@@ -21,7 +21,6 @@ import FilterBar from "../components/FilterBar";
 import FilterSheet from "../components/FilterSheet";
 import ProfileSheet from "../components/ProfileSheet";
 import DraggableListSheet from "../components/DraggableListSheet";
-import MapAttribution from "../components/MapAttribution";
 import OnboardingOverlay from "../components/OnboardingOverlay";
 import { useCategories, useEvents } from "../lib/hooks/useEvents";
 import { useLocation } from "../lib/hooks/useLocation";
@@ -480,10 +479,7 @@ export default function Home() {
             {filterBar}
             <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
           </View>
-          <View style={styles.mapPane}>
-            {map}
-            <MapAttribution placement="corner" />
-          </View>
+          <View style={styles.mapPane}>{map}</View>
         </View>
         {filterSheet}
         {profileSheet}
@@ -514,7 +510,6 @@ export default function Home() {
         onLayout={(e) => setMapAreaHeight(e.nativeEvent.layout.height)}
       >
         {map}
-        <MapAttribution placement="belowBar" />
         {/* Schwebende Steuerleiste ÜBER der Karte (kein eigener Hintergrund) */}
         <View style={styles.floatingBar} pointerEvents="box-none">
           {filterBar}

@@ -45,14 +45,11 @@ describe("Barrierefreiheit der Karte", () => {
       expect(read(f)).toMatch(/highlightBadge: \{[^}]*backgroundColor: colors\.accentDark,/);
   });
 
-  it("nennt OpenStreetMap an der Karte, in der schmalen und der breiten Ansicht", () => {
-    const home = read("app/index.tsx");
-    expect(home).toContain('<MapAttribution placement="belowBar" />');
-    expect(home).toContain('<MapAttribution placement="corner" />');
-    const nachweis = read("components/MapAttribution.tsx");
-    expect(nachweis).toContain("<Text style={styles.text}>© OpenStreetMap</Text>");
-    expect(nachweis).toContain('const LICENSE_URL = "https://www.openstreetmap.org/copyright";');
-    expect(nachweis).toContain('accessibilityRole="link"');
+  it("nennt OpenStreetMap im Profil mit Verweis auf die Lizenz, nicht auf der Karte", () => {
+    const profile = read("components/ProfileSheet.tsx");
+    expect(profile).toContain('onPress={() => Linking.openURL("https://www.openstreetmap.org/copyright")}');
+    expect(profile).toContain("-Mitwirkende · Tiles: OpenFreeMap · Daten: ChurchDesk");
+    expect(read("app/index.tsx")).not.toContain("OpenStreetMap");
   });
 
   it("erklärt im Willkommen, wo die Merkliste liegt", () => {
