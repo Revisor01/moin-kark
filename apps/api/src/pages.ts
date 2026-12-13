@@ -65,6 +65,7 @@ export function statusPage(d: StatusData): string {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="60">
+<meta name="robots" content="noindex,nofollow">
 <title>Moin Kark — API-Status</title><style>${BASE_CSS}</style></head><body><div class="wrap">
 <h1>Moin Kark — API-Status <span class="pill ${d.status}">${d.status}</span></h1>
 <p class="sub">Aktualisiert sich jede Minute selbst. Datenstand: ${d.generatedAt ? esc(d.generatedAt) : "noch keiner"} (vor ${age})</p>
@@ -86,6 +87,7 @@ ${fallbackRows || `<tr><td colspan="3" class="muted">Keine — alle Events haben
 export function adminPage(): string {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Moin Kark — Orte verwalten</title><style>${BASE_CSS}
   .row{display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap}
   .row.spaced{margin-top:var(--space-sm)}
