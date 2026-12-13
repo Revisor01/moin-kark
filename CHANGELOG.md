@@ -5,7 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
-## [Unreleased] - 1.1.1
+## [Unreleased] - 1.2.0
 
 ### Hinzugefügt
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
