@@ -45,6 +45,16 @@ describe("Barrierefreiheit der Karte", () => {
       expect(read(f)).toMatch(/highlightBadge: \{[^}]*backgroundColor: colors\.accentDark,/);
   });
 
+  it("nennt OpenStreetMap an der Karte, in der schmalen und der breiten Ansicht", () => {
+    const home = read("app/index.tsx");
+    expect(home).toContain('<MapAttribution placement="belowBar" />');
+    expect(home).toContain('<MapAttribution placement="corner" />');
+    const nachweis = read("components/MapAttribution.tsx");
+    expect(nachweis).toContain("<Text style={styles.text}>© OpenStreetMap</Text>");
+    expect(nachweis).toContain('const LICENSE_URL = "https://www.openstreetmap.org/copyright";');
+    expect(nachweis).toContain('accessibilityRole="link"');
+  });
+
   it("erklärt im Willkommen, wo die Merkliste liegt", () => {
     expect(read("components/OnboardingOverlay.tsx")).toContain("oben rechts mit dem Herz");
   });
