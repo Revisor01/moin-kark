@@ -282,6 +282,38 @@ describe("toFeature — Eigenschaften", () => {
     });
   });
 
+  it("lässt den Abruf-Zeitstempel aus der Bildadresse, sonst wechselt sie bei jedem Abruf", () => {
+    const bild = (t: string) =>
+      toFeature(
+        cdEvent({
+          image: {
+            "span4_16-9": `https://example.org/event-1/span4_16-9/public/o/2725/chor.jpg?t=${t}&org=2725`,
+          },
+        }),
+        2725
+      ).properties.image?.url;
+    expect(bild("1797123895975")).toBe(
+      "https://example.org/event-1/span4_16-9/public/o/2725/chor.jpg?org=2725"
+    );
+    expect(bild("1797124195975")).toBe(bild("1797123895975"));
+  });
+
+  it("lässt eine Bildadresse ohne weitere Parameter ohne Fragezeichen enden", () => {
+    const f = toFeature(
+      cdEvent({ image: { "span4_16-9": "https://example.org/chor.jpg?t=1797123895975" } }),
+      2725
+    );
+    expect(f.properties.image?.url).toBe("https://example.org/chor.jpg");
+  });
+
+  it("behält andere Parameter der Bildadresse, auch solche, die auf t enden", () => {
+    const f = toFeature(
+      cdEvent({ image: { "span4_16-9": "https://example.org/chor.jpg?format=webp&org=2725" } }),
+      2725
+    );
+    expect(f.properties.image?.url).toBe("https://example.org/chor.jpg?format=webp&org=2725");
+  });
+
   it("liefert ohne Bild und ohne brauchbare URL kein Bild", () => {
     expect(toFeature(cdEvent({}), 2725).properties.image).toBeUndefined();
     expect(toFeature(cdEvent({ image: null }), 2725).properties.image).toBeUndefined();

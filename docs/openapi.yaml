@@ -667,10 +667,15 @@ components:
         url:
           type: string
           format: uri
+          description: |
+            Adresse des Bildes. Sie bleibt gleich, solange das Bild dasselbe
+            ist: der Abruf-Zeitstempel der Quelle (`t`) wird seit 13.12.2026
+            weggelassen.
         title:
           type: string
         copyright:
           type: string
+          description: Bildnachweis, wie ihn die Gemeinde eingetragen hat.
 
     Category:
       type: object
