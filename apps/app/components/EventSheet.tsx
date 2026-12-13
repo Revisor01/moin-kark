@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
+import { descriptionText } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
@@ -36,47 +37,6 @@ interface Props {
   mapsApp: MapsApp;
   isSaved: boolean;
   onToggleSave: (id: number) => void;
-}
-
-/** Entfernt die in ChurchDesk gebräuchlichen Redaktions-Marker am Zeilenanfang, nicht jede Großbuchstaben-Zeile. */
-const MARKER_LINE = /^\s*(KAT|URL|INFO|TAG|TAGS|LINK|BILD|FOTO|INTERN)\s*:/i;
-
-function stripMarkers(text: string): string {
-  return text
-    .split("\n")
-    .filter((line) => !MARKER_LINE.test(line))
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-/** HTML grob zu Klartext + Marker-Bereinigung. */
-function htmlToText(html?: string): string {
-  if (!html) return "";
-  const text = html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    // ChurchDesk liefert numerische Entities wie &#8211;.
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&(quot|apos|lsquo|rsquo|ldquo|rdquo|ndash|mdash|hellip|euro|szlig);/gi, (_, name) => {
-      const map: Record<string, string> = {
-        quot: '"', apos: "'", lsquo: "\u2018", rsquo: "\u2019",
-        ldquo: "\u201C", rdquo: "\u201D", ndash: "\u2013", mdash: "\u2014",
-        hellip: "…", euro: "€", szlig: "ß",
-      };
-      return map[name.toLowerCase()] ?? " ";
-    })
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    // &amp; zuletzt, sonst würde „&amp;#8211;" vorzeitig zu „&#8211;".
-    .replace(/&amp;/g, "&")
-    .replace(/&[a-z]+;/gi, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  return stripMarkers(text);
 }
 
 /** Hängt „€“ nur an nackte Zahlen. */
@@ -162,7 +122,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const cat = p.categories[0]?.title;
   const accent = colorForCategory(cat);
   const time = formatEventTime(p.startUtc, p.endUtc, p.allDay, p.showEndtime);
-  const desc = stripMarkers(p.summary?.trim() ?? "") || htmlToText(p.descriptionHtml);
+  const desc = descriptionText(p.summary, p.descriptionHtml);
   const address = [p.address, [p.zipcode, p.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
