@@ -22,6 +22,7 @@ import LicensesSheet from "./LicensesSheet";
 import { PAGE_TITLE } from "../lib/credits";
 
 const IS_WEB = Platform.OS === "web";
+const PRIVACY_URL = "https://simonluthe.de/apps/moinkark/datenschutz/";
 
 interface Props {
   visible: boolean;
@@ -215,6 +216,32 @@ export default function ProfileSheet({
             </>
           )}
 
+          {/* Eigene Zeilen statt Fußnoten: Die Stores verlangen eine auffindbare Datenschutzerklärung. */}
+          <Text style={[styles.sectionLabel, styles.sectionGap]}>Rechtliches</Text>
+          <View style={styles.linkList}>
+            <TouchableOpacity
+              style={[styles.linkRow, styles.linkRowDivider]}
+              onPress={() => Linking.openURL(PRIVACY_URL)}
+              accessibilityRole="link"
+              accessibilityLabel="Datenschutz"
+              accessibilityHint="Öffnet die Datenschutzerklärung im Browser"
+              activeOpacity={0.7}
+            >
+              <Text style={styles.linkRowText}>Datenschutz</Text>
+              <Text style={styles.linkRowChevron}>›</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.linkRow}
+              onPress={() => onLicensesOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={PAGE_TITLE}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.linkRowText}>{PAGE_TITLE}</Text>
+              <Text style={styles.linkRowChevron}>›</Text>
+            </TouchableOpacity>
+          </View>
+
           {/* Footer — drei klar getrennte Blöcke: Träger · Karte/Daten · Autor */}
           <View style={styles.footer}>
             {/* 1) Träger: Kirchenkreis */}
@@ -243,23 +270,6 @@ export default function ProfileSheet({
                 OpenStreetMap
               </Text>
               -Mitwirkende · Tiles: OpenFreeMap · Daten: ChurchDesk
-            </Text>
-            {/* Die Stores verlangen eine erreichbare Datenschutzerklärung; sie
-                gehört auch in die App, nicht nur in den Store-Eintrag. */}
-            <Text
-              style={styles.privacyLink}
-              onPress={() => Linking.openURL("https://simonluthe.de/apps/moinkark/datenschutz/")}
-              accessibilityRole="link"
-              accessibilityLabel="Datenschutzerklärung öffnen"
-            >
-              Datenschutz
-            </Text>
-            <Text
-              style={styles.privacyLink}
-              onPress={() => onLicensesOpen(true)}
-              accessibilityRole="button"
-            >
-              {PAGE_TITLE}
             </Text>
 
             {/* 3) Autor — Branding-Pattern: App+Version, roter Vogel, Friedensgruß. */}
@@ -369,6 +379,23 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   actionButtonGhostText: { color: colors.primary },
+  sectionGap: { marginTop: spacing.xl },
+  // Zeilen mit Pfeil für Seiten und Verweise; so hoch wie die Knöpfe darüber.
+  linkList: {
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: spacing.md,
+  },
+  linkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
+    minHeight: sizes.sheetButton + spacing.sm,
+  },
+  linkRowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  linkRowText: { ...text.bodyMedium, color: colors.ink, flex: 1 },
+  linkRowChevron: { ...glyph.md, color: colors.muted },
   segmentText: { ...text.bodyMedium, color: colors.muted },
   segmentSmall: { ...text.captionMedium, color: colors.muted },
   segmentTextActive: { color: colors.ink },
@@ -411,13 +438,6 @@ const styles = StyleSheet.create({
   geistBlessing: { ...text.caption, fontStyle: "italic", color: colors.faint },
   attr: { ...text.caption, color: colors.faint, textAlign: "center" },
   link: { color: colors.primary, textDecorationLine: "underline" },
-  privacyLink: {
-    ...text.caption,
-    color: colors.primary,
-    textDecorationLine: "underline",
-    textAlign: "center",
-    marginTop: spacing.xs,
-  },
   copyright: { ...text.caption, color: colors.faint, textAlign: "center", marginTop: spacing.xs },
   copyrightLink: { color: colors.primary, textDecorationLine: "underline" },
 });
