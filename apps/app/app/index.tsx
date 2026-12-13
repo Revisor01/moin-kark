@@ -32,6 +32,7 @@ import { addressFor, pageTitleFor } from "../lib/webAddress";
 import { shouldShowOnboarding } from "../lib/onboardingGate";
 import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
+import { nearbyServiceLine, nextServiceNearby } from "../lib/nearbyService";
 import { staleNoticeText } from "../lib/staleNotice";
 import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
@@ -342,6 +343,12 @@ export default function Home() {
     document.title = pageTitleFor(selectedTitle);
   }, [selectedId, selectedTitle]);
 
+  // Aus allen Terminen, damit ein gesetzter Filter die Kachel nicht leert.
+  const nearby = useMemo(
+    () => nextServiceNearby(allFeatures, location, new Date(nowTick)),
+    [allFeatures, location, nowTick]
+  );
+
   const count = `${filtered.length} ${filtered.length === 1 ? "Veranstaltung" : "Veranstaltungen"}`;
   const filterLabels = useMemo(() => activeFilterLabels(filters, categoryOptions), [filters, categoryOptions]);
 
@@ -373,6 +380,19 @@ export default function Home() {
       <View style={styles.stale} accessibilityLiveRegion="polite">
         <Text style={styles.staleText}>{staleNoticeText(staleAt, nowTick)}</Text>
       </View>
+    ) : null}
+    {nearby ? (
+      <TouchableOpacity
+        style={styles.nearby}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`Nächster Gottesdienst in der Nähe: ${displayTitle(nearby.feature.properties)}, ${nearbyServiceLine(nearby)}`}
+        onPress={() => openEvent(nearby.feature.properties.id, "kachel")}
+      >
+        <Text style={styles.nearbyKicker}>Nächster Gottesdienst in der Nähe</Text>
+        <Text style={styles.nearbyTitle} numberOfLines={1}>{displayTitle(nearby.feature.properties)}</Text>
+        <Text style={styles.nearbyLine} numberOfLines={1}>{nearbyServiceLine(nearby)}</Text>
+      </TouchableOpacity>
     ) : null}
     </>
   );
@@ -585,6 +605,16 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   staleText: { ...text.label, color: colors.muted },
+  nearby: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  nearbyKicker: { ...text.eyebrow, color: colors.primary },
+  nearbyTitle: { ...text.bodyStrong, color: colors.ink, marginTop: spacing.xxs },
+  nearbyLine: { ...text.label, color: colors.muted },
   profileBtn: {
     width: 42,
     height: 42,

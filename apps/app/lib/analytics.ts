@@ -18,7 +18,7 @@ const AKTIV = (globalThis as { __DEV__?: boolean }).__DEV__ === false;
 
 /** Erlaubte Ereignisse und Werte als Positivliste, weil ein Regex auch Termintitel durchließe. */
 export const EREIGNISSE = {
-  "termin-geoeffnet": { quelle: ["liste", "karte", "gemerkt", "link", "mitteilung"] },
+  "termin-geoeffnet": { quelle: ["liste", "karte", "gemerkt", "link", "mitteilung", "kachel"] },
   "termin-gemerkt": { aktion: ["gemerkt", "entfernt"] },
   "erinnerung-gesetzt": { vorlauf: ["aus", "vorabend", "zwei-stunden", "beides"] },
   "erinnerung-ausgeloest": {},

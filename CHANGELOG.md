@@ -9,6 +9,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Hinzugefügt
 - Unter dem Bild eines Termins steht der Bildnachweis, den die Gemeinde eingetragen hat.
+- Mit freigegebenem Standort zeigt die App oben den nächsten Gottesdienst im Umkreis von 15 Kilometern; ein Tipp öffnet ihn. Der Standort bleibt dabei auf dem Gerät.
 - Die Liste ist nach Tagen gegliedert: „Heute“, „Morgen“, danach Wochentag und Datum.
 - Über der Liste steht, welche Filter gerade gelten, zum Beispiel „12 Veranstaltungen · Wochenende · Kirchspiel West“.
 - Ohne Verbindung sagt die App, von wann der gezeigte Stand ist, und der Filter „Art“ bleibt benutzbar.

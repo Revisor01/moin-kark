@@ -119,7 +119,7 @@ describe("Ereignisliste", () => {
   });
 
   it("kennt jede Quelle eines geöffneten Termins und jeden Filter", () => {
-    expect(EREIGNISSE["termin-geoeffnet"].quelle).toEqual(["liste", "karte", "gemerkt", "link", "mitteilung"]);
+    expect(EREIGNISSE["termin-geoeffnet"].quelle).toEqual(["liste", "karte", "gemerkt", "link", "mitteilung", "kachel"]);
     expect(EREIGNISSE["filter-genutzt"].filter).toEqual([
       "zeit",
       "kirchspiel",
