@@ -165,10 +165,14 @@ describe("Landingpage: Texte, Kontrast, Kalender-Abos", () => {
     );
   });
 
-  it("lässt die Store-Knöpfe bis zur Veröffentlichung ohne Link", () => {
-    expect([...landing.matchAll(/class="store-badge" aria-disabled="true"/g)]).toHaveLength(2);
-    expect(landing).not.toContain("apps.apple.com");
-    expect(landing).not.toContain("play.google.com");
+  it("führt mit den Store-Knöpfen in beide Stores", () => {
+    const ziele = [...landing.matchAll(/<a class="store-badge" href="([^"]+)">/g)].map((m) => m[1]);
+    expect(ziele).toEqual([
+      "https://apps.apple.com/de/app/id6781438884",
+      "https://play.google.com/store/apps/details?id=de.godsapp.moinkark",
+    ]);
+    expect(landing).not.toContain('aria-disabled="true"');
+    expect(landing).not.toMatch(/Bald (im|bei)|demnächst/);
   });
 
   it("hat robots.txt und Sitemap auf beiden Seiten", () => {
