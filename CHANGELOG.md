@@ -8,6 +8,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ## [Unreleased] - 1.2.0
 
 ### Hinzugefügt
+- Im Profil gibt es die Seite „Bildnachweise und Lizenzen“: von wem Fotos, Karte und Schriften sind und unter welchen Lizenzen die verwendete freie Software steht. Sie ist auch ohne Verbindung lesbar.
 - Unter dem Bild eines Termins steht der Bildnachweis, den die Gemeinde eingetragen hat.
 - Mit freigegebenem Standort zeigt die App oben den nächsten Gottesdienst im Umkreis von 15 Kilometern; ein Tipp öffnet ihn. Der Standort bleibt dabei auf dem Gerät.
 - Die Liste ist nach Tagen gegliedert: „Heute“, „Morgen“, danach Wochentag und Datum.

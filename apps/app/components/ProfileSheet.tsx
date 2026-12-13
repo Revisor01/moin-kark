@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Image,
   Linking,
@@ -17,6 +18,8 @@ import { rateApp, shareApp } from "../lib/share";
 import { colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import Constants from "expo-constants";
 import EventCard from "./EventCard";
+import LicensesSheet from "./LicensesSheet";
+import { PAGE_TITLE } from "../lib/credits";
 
 const IS_WEB = Platform.OS === "web";
 
@@ -48,7 +51,13 @@ export default function ProfileSheet({
 }: Props) {
   // Vor dem frühen Return: Hooks müssen in jedem Render laufen.
   const insets = useSafeAreaInsets();
+  const [licensesOpen, setLicensesOpen] = useState(false);
+  // Beim nächsten Öffnen des Profils wieder mit dem Profil beginnen.
+  useEffect(() => {
+    if (!visible) setLicensesOpen(false);
+  }, [visible]);
   if (!visible) return null;
+  if (licensesOpen) return <LicensesSheet onClose={() => setLicensesOpen(false)} />;
 
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>
@@ -240,6 +249,13 @@ export default function ProfileSheet({
               accessibilityLabel="Datenschutzerklärung öffnen"
             >
               Datenschutz
+            </Text>
+            <Text
+              style={styles.privacyLink}
+              onPress={() => setLicensesOpen(true)}
+              accessibilityRole="button"
+            >
+              {PAGE_TITLE}
             </Text>
 
             {/* 3) Autor — Branding-Pattern: App+Version, roter Vogel, Friedensgruß. */}
