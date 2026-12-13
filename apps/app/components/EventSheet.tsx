@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
-import { descriptionText } from "../lib/description";
+import { descriptionSegments, type DescriptionSegment } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
@@ -122,7 +122,8 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const cat = p.categories[0]?.title;
   const accent = colorForCategory(cat);
   const time = formatEventTime(p.startUtc, p.endUtc, p.allDay, p.showEndtime);
-  const desc = descriptionText(p.summary, p.descriptionHtml);
+  const descParts = descriptionSegments(p.summary, p.descriptionHtml);
+  const desc = descParts.map((part) => part.text).join("");
   const address = [p.address, [p.zipcode, p.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
@@ -300,7 +301,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
                 {desc ? (
                   <>
                     <View style={styles.descDivider} />
-                    <Text style={styles.desc}>{desc}</Text>
+                    <Description parts={descParts} />
                   </>
                 ) : null}
               </ScrollView>
@@ -319,7 +320,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
                         showsVerticalScrollIndicator
                         contentContainerStyle={styles.descOnlyInner}
                       >
-                        <Text style={styles.desc}>{desc}</Text>
+                        <Description parts={descParts} />
                       </ScrollView>
                     </>
                   ) : null}
@@ -370,6 +371,36 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
         </Pressable>
       </Animated.View>
     </Pressable>
+  );
+}
+
+/** Adressen im Browser in neuem Tab, Mail und Telefon über das System. */
+function openLink(url: string) {
+  if (IS_WEB && typeof window !== "undefined" && /^https?:/i.test(url)) {
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  Linking.openURL(url).catch(() => {});
+}
+
+function Description({ parts }: { parts: DescriptionSegment[] }) {
+  return (
+    <Text style={styles.desc}>
+      {parts.map((part, i) =>
+        part.url ? (
+          <Text
+            key={i}
+            style={styles.descLink}
+            accessibilityRole="link"
+            onPress={() => openLink(part.url as string)}
+          >
+            {part.text}
+          </Text>
+        ) : (
+          part.text
+        )
+      )}
+    </Text>
   );
 }
 
@@ -494,6 +525,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     paddingHorizontal: spacing.xl, // kam vorher vom Container (descScrollInner)
   },
+  descLink: { color: colors.primary, textDecorationLine: "underline" },
   mapButton: {
     flex: 1,
     marginTop: spacing.lg,

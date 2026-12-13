@@ -37,11 +37,19 @@ function decodeEntities(text: string): string {
     .replace(/&[a-z]+;/gi, " ");
 }
 
-/** HTML grob zu Klartext, Marker entfernt. */
-export function htmlToText(html?: string): string {
-  if (!html) return "";
+// Steuerzeichen als Klammern um Verweise, damit sie das Entfernen der Tags überstehen.
+const A_OPEN = "\u0001";
+const A_MID = "\u0002";
+const A_CLOSE = "\u0003";
+const ANCHOR = /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi;
+const MARKED = /\u0001([^\u0001-\u0003]*)\u0002([^\u0001-\u0003]*)\u0003/g;
+const CONTROL = /[\u0001-\u0003]/g;
+
+function htmlToMarkedText(html: string): string {
   const text = decodeEntities(
     html
+      .replace(CONTROL, "")
+      .replace(ANCHOR, (_, _q, href, label) => `${A_OPEN}${label}${A_MID}${href}${A_CLOSE}`)
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/p>/gi, "\n\n")
       .replace(/<[^>]+>/g, "")
@@ -51,7 +59,87 @@ export function htmlToText(html?: string): string {
   return stripMarkers(text);
 }
 
+/** HTML grob zu Klartext, Marker entfernt. */
+export function htmlToText(html?: string): string {
+  if (!html) return "";
+  return htmlToMarkedText(html).replace(MARKED, "$1").replace(CONTROL, "");
+}
+
 /** Kurzfassung, sonst die Beschreibung. */
 export function descriptionText(summary?: string, descriptionHtml?: string): string {
   return stripMarkers(summary?.trim() ?? "") || htmlToText(descriptionHtml);
+}
+
+/** Ein Stück Beschreibung; mit `url` ist es antippbar. */
+export interface DescriptionSegment {
+  text: string;
+  url?: string;
+}
+
+const LINK_OR_MAIL =
+  /((?:https?:\/\/|www\.)[^\s<>"]+)|([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
+// Vorwahl mit 0 oder +49, dann Ziffern mit den üblichen Trennern; Punkt und Komma trennen nie, sonst träfe es Datum und Preis.
+const PHONE = /(?<![\w.,:/+-])(?:\+49|0049|\(0[1-9]\d*\)|0[1-9])(?:[ /()-]{0,3}\d){5,13}(?![\w]|[.,]\d)/g;
+const IBAN_BEFORE = /\b[A-Z]{2}\d{2}[\d ]*$/;
+const TRAILING = /[.,;:!?)\]»“”"']+$/;
+
+function safeUrl(href: string): string | null {
+  const url = href.trim();
+  return /^(https?:\/\/|mailto:|tel:)\S+$/i.test(url) ? url : null;
+}
+
+function push(out: DescriptionSegment[], text: string, url?: string): void {
+  if (!text) return;
+  const last = out[out.length - 1];
+  if (!url && last && !last.url) last.text += text;
+  else out.push(url ? { text, url } : { text });
+}
+
+function linkifyPhones(out: DescriptionSegment[], text: string): void {
+  let pos = 0;
+  for (const m of text.matchAll(PHONE)) {
+    const start = m.index ?? 0;
+    const digits = m[0].replace(/\D/g, "");
+    if (digits.length < 7 || digits.length > 15 || IBAN_BEFORE.test(text.slice(0, start))) continue;
+    push(out, text.slice(pos, start));
+    push(out, m[0], `tel:${m[0].trim().startsWith("+") ? "+" : ""}${digits}`);
+    pos = start + m[0].length;
+  }
+  push(out, text.slice(pos));
+}
+
+function linkifyPlain(out: DescriptionSegment[], text: string): void {
+  let pos = 0;
+  for (const m of text.matchAll(LINK_OR_MAIL)) {
+    const start = m.index ?? 0;
+    const raw = m[0].replace(TRAILING, "");
+    if (!raw) continue;
+    linkifyPhones(out, text.slice(pos, start));
+    if (m[2]) push(out, raw, `mailto:${raw}`);
+    else push(out, raw, raw.toLowerCase().startsWith("www.") ? `https://${raw}` : raw);
+    pos = start + raw.length;
+  }
+  linkifyPhones(out, text.slice(pos));
+}
+
+/** Die Beschreibung in Stücken: Adressen, Mailadressen und Telefonnummern tragen ihr Ziel. */
+export function descriptionSegments(summary?: string, descriptionHtml?: string): DescriptionSegment[] {
+  const out: DescriptionSegment[] = [];
+  const kurz = stripMarkers(summary?.trim() ?? "");
+  if (kurz) {
+    linkifyPlain(out, kurz);
+    return out;
+  }
+  if (!descriptionHtml) return out;
+  const marked = htmlToMarkedText(descriptionHtml);
+  let pos = 0;
+  for (const m of marked.matchAll(MARKED)) {
+    const start = m.index ?? 0;
+    linkifyPlain(out, marked.slice(pos, start).replace(CONTROL, ""));
+    const url = safeUrl(m[2]);
+    push(out, m[1], url ?? undefined);
+    pos = start + m[0].length;
+  }
+  linkifyPlain(out, marked.slice(pos).replace(CONTROL, ""));
+  return out;
 }
