@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Image,
   Linking,
@@ -26,6 +26,9 @@ const IS_WEB = Platform.OS === "web";
 interface Props {
   visible: boolean;
   onClose: () => void;
+  /** Liegt beim Startbildschirm, damit die Android-Zurücktaste nur die Seite schließt. */
+  licensesOpen: boolean;
+  onLicensesOpen: (open: boolean) => void;
   mapsApp: MapsApp;
   onMapsApp: (a: MapsApp) => void;
   reminderPref: ReminderPref;
@@ -41,6 +44,8 @@ const MAPS_CHOICES: MapsApp[] = Platform.OS === "ios" ? ["apple", "google"] : []
 export default function ProfileSheet({
   visible,
   onClose,
+  licensesOpen,
+  onLicensesOpen,
   mapsApp,
   onMapsApp,
   reminderPref,
@@ -51,13 +56,12 @@ export default function ProfileSheet({
 }: Props) {
   // Vor dem frühen Return: Hooks müssen in jedem Render laufen.
   const insets = useSafeAreaInsets();
-  const [licensesOpen, setLicensesOpen] = useState(false);
   // Beim nächsten Öffnen des Profils wieder mit dem Profil beginnen.
   useEffect(() => {
-    if (!visible) setLicensesOpen(false);
-  }, [visible]);
+    if (!visible) onLicensesOpen(false);
+  }, [visible, onLicensesOpen]);
   if (!visible) return null;
-  if (licensesOpen) return <LicensesSheet onClose={() => setLicensesOpen(false)} />;
+  if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;
 
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>
@@ -252,7 +256,7 @@ export default function ProfileSheet({
             </Text>
             <Text
               style={styles.privacyLink}
-              onPress={() => setLicensesOpen(true)}
+              onPress={() => onLicensesOpen(true)}
               accessibilityRole="button"
             >
               {PAGE_TITLE}

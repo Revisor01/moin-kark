@@ -96,8 +96,8 @@ describe("Seite im Profil", () => {
 
   it("ist aus dem Profil erreichbar und heißt überall gleich", () => {
     expect(PAGE_TITLE).toBe("Bildnachweise und Lizenzen");
-    expect(profile).toContain("onPress={() => setLicensesOpen(true)}");
-    expect(profile).toContain("if (licensesOpen) return <LicensesSheet onClose={() => setLicensesOpen(false)} />;");
+    expect(profile).toContain("onPress={() => onLicensesOpen(true)}");
+    expect(profile).toContain("if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;");
     expect(page).toContain('<Text style={styles.heading} accessibilityRole="header">{PAGE_TITLE}</Text>');
   });
 

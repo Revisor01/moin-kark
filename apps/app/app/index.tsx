@@ -87,6 +87,7 @@ export default function Home() {
   const [overviewToken, setOverviewToken] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [licensesOpen, setLicensesOpen] = useState(false);
   const [mapAreaHeight, setMapAreaHeight] = useState(0);
   // Unter der Kante geparkter Sheet-Anteil, die Liste braucht ihn als Endabstand.
   const [sheetHiddenPx, setSheetHiddenPx] = useState(0);
@@ -254,14 +255,16 @@ export default function Home() {
         eventOpen: selectedId !== null,
         filtersOpen,
         profileOpen,
+        licensesOpen,
       });
       if (target === "event") setSelectedId(null);
       else if (target === "filters") closeFilters();
+      else if (target === "licenses") setLicensesOpen(false);
       else if (target === "profile") setProfileOpen(false);
       return target !== null;
     });
     return () => sub.remove();
-  }, [selectedId, filtersOpen, profileOpen]);
+  }, [selectedId, filtersOpen, profileOpen, licensesOpen]);
 
   // Die Liste folgt nur dem sichtbaren Teil über dem Sheet (etwa 0.28 der Höhe).
   const visibleBounds = useMemo<Bounds | null>(() => {
@@ -379,6 +382,8 @@ export default function Home() {
   const profileSheet = (
     <ProfileSheet
       visible={profileOpen}
+      licensesOpen={licensesOpen}
+      onLicensesOpen={setLicensesOpen}
       onClose={() => setProfileOpen(false)}
       mapsApp={mapsApp}
       onMapsApp={setMapsApp}
