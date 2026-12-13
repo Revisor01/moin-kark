@@ -30,6 +30,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Landingpage: Kalender-Abos je Kirchspiel, Helgoland genannt, keine feste Gemeindezahl mehr, „Datensparsam“ beschreibt die anonyme Nutzungszählung genau, Knöpfe mit besserem Kontrast.
 
 ### Behoben
+- Konfirmanden-Termine erscheinen nicht mehr in Karte und Liste, auch wenn die Gemeinde die Kategorie „Konfirmand:innen“ schreibt.
 - Helgoland liegt jetzt auf der Karte: Die Insel ist erreichbar und nicht mehr ausgegraut, ihre Termine erscheinen auf der Karte und in der Liste.
 - iPhone: Die App meldet sich jetzt als deutschsprachig; Datumsauswahl und Systemknöpfe erscheinen auf Deutsch, der App Store nennt Deutsch als Sprache.
 
