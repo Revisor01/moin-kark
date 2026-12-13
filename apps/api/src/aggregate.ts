@@ -25,6 +25,15 @@ export const EXCLUDED_CATEGORIES = new Set<string>([
   "kirchengemeinderatssitzung",
   "amtshandlungen -intern-",
   "konfirmanden",
+  "konfirmand:innen",
+  "konfirmand*innen",
+  "konfirmand_innen",
+  "konfirmand/innen",
+  "konfirmandinnen",
+  "konfirmandinnen und konfirmanden",
+  "konfirmandenunterricht",
+  "konfirmandenarbeit",
+  "konfis",
 ]);
 
 /** Kategorie-Vergleich mit derselben Normalisierung wie /admin, sonst greifen Ausschlüsse bei doppelten Leerzeichen nicht. */

@@ -199,6 +199,44 @@ describe("buildFeatureCollection", () => {
     expect(fc.features.map((f) => f.properties.id)).toEqual([1]);
   });
 
+  it("nimmt Konfirmanden-Termine in jeder Schreibweise der Kategorie heraus", async () => {
+    const schreibweisen = [
+      "Konfirmand:innen",
+      "Konfirmand*innen",
+      "Konfirmand_innen",
+      "Konfirmand/innen",
+      "KonfirmandInnen",
+      "Konfirmandinnen und Konfirmanden",
+      "Konfirmandenunterricht",
+      "Konfirmandenarbeit",
+      "Konfis",
+    ];
+    withOrgs({
+      2729: [
+        ...schreibweisen.map((title, i) =>
+          cdEvent({ id: i + 1, title: "Konfisamstag", categories: [{ id: i + 1, title, color: 4 }] })
+        ),
+        cdEvent({ id: 100, categories: [{ id: 100, title: "Gottesdienst", color: 1 }] }),
+      ],
+    });
+    const fc = await buildFeatureCollection(FROM, TO);
+    expect(fc.features.map((f) => f.properties.id)).toEqual([100]);
+  });
+
+  it("lässt Konfi-Termine unter einer öffentlichen Kategorie im Feed", async () => {
+    withOrgs({
+      2729: [
+        cdEvent({
+          id: 1,
+          title: "Konfi-Zeit",
+          categories: [{ id: 1, title: "Kinder & Jugend", color: 2 }],
+        }),
+      ],
+    });
+    const fc = await buildFeatureCollection(FROM, TO);
+    expect(fc.features.map((f) => f.properties.id)).toEqual([1]);
+  });
+
   it("schließt Kategorien unabhängig von Schreibweise und Leerzeichen aus", async () => {
     withOrgs({
       2729: [cdEvent({ id: 1, categories: [{ id: 1, title: "  EXTERNE Buchung  ", color: 1 }] })],
@@ -253,7 +291,16 @@ describe("buildFeatureCollection", () => {
       "externe buchung",
       "interne veranstaltungen",
       "kirchengemeinderatssitzung",
+      "konfirmand*innen",
+      "konfirmand/innen",
+      "konfirmand:innen",
+      "konfirmand_innen",
       "konfirmanden",
+      "konfirmandenarbeit",
+      "konfirmandenunterricht",
+      "konfirmandinnen",
+      "konfirmandinnen und konfirmanden",
+      "konfis",
     ]);
   });
 });

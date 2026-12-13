@@ -30,6 +30,17 @@ export function hasHighlightTag(summary?: string, description?: string): boolean
   return false;
 }
 
+/** Ohne den Abruf-Zeitstempel `t`, sonst ändert sich die Adresse bei jedem Abruf und kein Zwischenspeicher greift. */
+function stableImageUrl(url: string): string {
+  const q = url.indexOf("?");
+  if (q < 0) return url;
+  const rest = url
+    .slice(q + 1)
+    .split("&")
+    .filter((part) => part !== "" && part !== "t" && !part.startsWith("t="));
+  return rest.length ? `${url.slice(0, q)}?${rest.join("&")}` : url.slice(0, q);
+}
+
 /** Wählt die beste Bild-URL aus dem ChurchDesk-image-Objekt. */
 function pickImage(img: CdEvent["image"]): EventImage | undefined {
   if (!img) return undefined;
@@ -53,7 +64,7 @@ function pickImage(img: CdEvent["image"]): EventImage | undefined {
   }
   if (!url) return undefined;
   return {
-    url,
+    url: stableImageUrl(url),
     title: typeof img.title === "string" ? img.title : undefined,
     copyright: typeof img.copyright === "string" ? img.copyright : undefined,
   };
