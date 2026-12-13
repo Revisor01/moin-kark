@@ -17,6 +17,7 @@ export {
   categoryColors,
   colorForCategory,
   textColorForCategory,
+  badgeColorForCategory,
   colors,
   mapColors,
   radius,

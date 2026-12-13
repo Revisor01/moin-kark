@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     zIndex: 2,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentDark,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderBottomRightRadius: radius.sm,

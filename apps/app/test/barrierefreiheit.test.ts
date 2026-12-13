@@ -33,6 +33,18 @@ describe("Barrierefreiheit der Karte", () => {
     expect(read("components/EventCard.tsx")).toContain("color: textColorForCategory(cat)");
   });
 
+  it("setzt die Kategorie-Marke im Termin auf eine Farbe, die weiße Schrift trägt", () => {
+    const sheet = read("components/EventSheet.tsx");
+    expect(sheet).toContain("const badgeColor = badgeColorForCategory(cat);");
+    expect(sheet).toContain("<View style={[styles.badge, { backgroundColor: badgeColor }]}>");
+    expect(sheet).not.toContain("colorForCategory(cat)");
+  });
+
+  it("setzt die Tipp-Marke in Liste und Termin auf den dunklen Akzent", () => {
+    for (const f of ["components/EventSheet.tsx", "components/EventCard.tsx"])
+      expect(read(f)).toMatch(/highlightBadge: \{[^}]*backgroundColor: colors\.accentDark,/);
+  });
+
   it("erklärt im Willkommen, wo die Merkliste liegt", () => {
     expect(read("components/OnboardingOverlay.tsx")).toContain("oben rechts mit dem Herz");
   });

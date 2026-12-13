@@ -29,7 +29,7 @@ import { canShare, shareEvent } from "../lib/share";
 import { placeholderFor } from "../lib/placeholders";
 import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
-import { colorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import { badgeColorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
 
 interface Props {
@@ -122,7 +122,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   if (!feature) return null;
   const p = feature.properties;
   const cat = p.categories[0]?.title;
-  const accent = colorForCategory(cat);
+  const badgeColor = badgeColorForCategory(cat);
   const time = formatEventTime(p.startUtc, p.endUtc, p.allDay, p.showEndtime);
   const descParts = descriptionSegments(p.summary, p.descriptionHtml);
   const desc = descParts.map((part) => part.text).join("");
@@ -181,7 +181,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               </View>
             ) : null}
             {cat ? (
-              <View style={[styles.badge, { backgroundColor: accent }]}>
+              <View style={[styles.badge, { backgroundColor: badgeColor }]}>
                 <Text style={styles.badgeText}>{cat}</Text>
               </View>
             ) : null}
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentDark,
   },
   highlightBadgeText: { ...text.captionStrong, color: colors.onColor },
   badge: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },

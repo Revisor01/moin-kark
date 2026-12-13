@@ -12,6 +12,9 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Im Termin lassen sich Internetadressen, Mailadressen und Telefonnummern aus der Beschreibung antippen.
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung: frühestens drei Tage nach dem ersten Start, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
+### Geändert
+- Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.
+
 ### Behoben
 - Ein Termin mit einem ungültigen Sonderzeichen in der Beschreibung lässt sich wieder öffnen.
 - Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
