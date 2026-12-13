@@ -1,5 +1,4 @@
 Neu in 1.2:
-– Nächster Gottesdienst in der Nähe: mit Standort auf einen Blick.
 – Die Liste ist nach Tagen gegliedert, die geltenden Filter stehen darüber.
 – Links, Mailadressen und Telefonnummern im Termin lassen sich antippen.
 – Bildnachweis unter dem Bild.

@@ -8,7 +8,7 @@ const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../${rel}`, im
 const mit = (patch: Partial<Filters>, from: Filters = DEFAULT_FILTERS): Filters => ({ ...from, ...patch });
 
 describe("Termin geöffnet", () => {
-  it.each(["liste", "karte", "gemerkt", "link", "mitteilung", "kachel"] as const)("zählt die Quelle %s", (quelle) => {
+  it.each(["liste", "karte", "gemerkt", "link", "mitteilung"] as const)("zählt die Quelle %s", (quelle) => {
     expect(openEventUsage(4711, quelle)).toEqual({ quelle });
   });
 
