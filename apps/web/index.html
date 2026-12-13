@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moin Kark — Was ist los in Dithmarschen</title>
 <meta name="description" content="Gottesdienste, Konzerte, Gruppen und mehr aus dem Kirchenkreis Dithmarschen — als Karte. Für Web, iOS und Android.">
+<link rel="canonical" href="https://moin-kark.de/">
 <link rel="icon" href="/favicon.png" type="image/png">
 <meta name="theme-color" content="#0E6E6E">
 <meta property="og:title" content="Moin Kark — Was ist los in Dithmarschen">
@@ -123,6 +124,7 @@
   .places{padding:var(--space-4xl) 0 var(--space-sm)}
   .places h2{margin-bottom:var(--space-sm)}
   .places .sub{color:var(--muted);margin:0 0 var(--space-xxl);max-width:52ch}
+  .places .more{color:var(--muted);margin:var(--space-xl) 0 0;max-width:52ch}
   .kalender{padding:var(--space-4xl) 0 0}
   .kalender .sub{color:var(--muted);margin:0 0 var(--space-xl);max-width:56ch}
   .abo-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-sm)}
@@ -242,8 +244,8 @@
         </div>
         <div class="card">
           <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
-          <h3>Filtern statt suchen</h3>
-          <p>Nach Gemeinde, Kategorie oder Zeitraum. Interne Termine und Amtshandlungen bleiben außen vor.</p>
+          <h3>Suchen und filtern</h3>
+          <p>Nach Titel, Ort oder Gemeinde suchen, nach Kirchspiel, Art oder Zeitraum filtern. Interne Termine und Amtshandlungen bleiben außen vor.</p>
         </div>
         <div class="card">
           <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
@@ -373,6 +375,10 @@
           <figcaption>Und dazwischen: Kohl, so weit das Auge reicht</figcaption>
         </figure>
       </div>
+      <p class="more">
+        Noch ohne Bild, aber auf der Karte: Helgoland, Lunden, Tellingstedt,
+        Nordhastedt, Süderhastedt und Lohe-Rickelshof.
+      </p>
     </div>
   </section>
 
@@ -449,8 +455,8 @@
         </p>
       </div>
       <div>
-        <!-- Drei Zeilen, in Zeile 2 der rote Vogel; die Version wird hier von Hand gepflegt. -->
-        <p class="appver">Moin Kark v1.0.0</p>
+        <!-- Ohne Versionsnummer, weil sie hier von Hand gepflegt veraltet. -->
+        <p class="appver">Moin Kark</p>
         <p class="made">Made with <img class="bird" src="/bird.png" alt="Spirit" width="14" height="14"> in Hennstedt</p>
         <p class="blessing">Friede. Schalom. Salam.</p>
         <p class="copy">© <span id="jahr">2026</span> <a href="https://simonluthe.de">Simon Luthe</a></p>

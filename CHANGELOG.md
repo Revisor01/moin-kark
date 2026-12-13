@@ -27,6 +27,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Karte im Browser: Ein geöffneter Termin steht in der Adresszeile und im Seitentitel, Screenreader erfahren Namen und Stufe von Willkommen und Liste, das Herz in der Liste ist größer, Kategorien sind besser lesbar.
 - Geteilte Termin-Links tragen für Suchmaschinen den kurzen Titel, das Ende, den Ort mit Anschrift und die Gemeinde als Veranstalter.
 - Die Landingpage lädt auf dem Handy kleinere Bilder.
+- Landingpage: beschreibt die Suche, nennt die Gemeinden ohne eigenes Bild und trägt keine veraltete Versionsnummer mehr; die Adresse mit „www“ führt auf die Hauptadresse.
 - Landingpage: Kalender-Abos je Kirchspiel, Helgoland genannt, keine feste Gemeindezahl mehr, „Datensparsam“ beschreibt die anonyme Nutzungszählung genau, Knöpfe mit besserem Kontrast.
 
 ### Behoben
