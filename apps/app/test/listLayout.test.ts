@@ -8,7 +8,7 @@ import {
   adjacentStage,
   cardOuterHeight,
   clampFontScale,
-  listItemLayout,
+  dayHeaderHeight,
   rowHeight,
   sheetSnapPx,
   sheetStageLabel,
@@ -42,38 +42,35 @@ describe("cardOuterHeight", () => {
   });
 });
 
-describe("listItemLayout", () => {
-  it("rechnet den oberen Listenabstand und den Rahmen mit ein", () => {
+describe("rowHeight", () => {
+  it("rechnet Karte, Rahmen und Abstand zusammen", () => {
     expect(LIST_PADDING_TOP).toBe(16);
     expect(CARD_GAP).toBe(12);
     expect(rowHeight(1)).toBe(118);
-    expect(listItemLayout(0)).toEqual({ length: 118, offset: 16, index: 0 });
-    expect(listItemLayout(1)).toEqual({ length: 118, offset: 134, index: 1 });
+    expect(rowHeight(1.5)).toBe(158);
   });
+});
 
-  it("liegt nach 50 Einträgen nicht mehr 100–200 px daneben", () => {
-    // Alte Rechnung: 116 × 50 = 5800. Tatsächlich: 16 + 118 × 50 = 5916.
-    const alt = (104 + CARD_GAP) * 50;
-    expect(listItemLayout(50).offset).toBe(5916);
-    expect(listItemLayout(50).offset - alt).toBe(116);
-  });
-
-  it("folgt der Systemschrift", () => {
-    expect(listItemLayout(2, 1.5)).toEqual({ length: 158, offset: 16 + 158 * 2, index: 2 });
+describe("dayHeaderHeight", () => {
+  it("folgt der Systemschrift bis zur Obergrenze der Karten", () => {
+    expect(dayHeaderHeight(1)).toBe(30);
+    expect(dayHeaderHeight(1.5)).toBe(39);
+    expect(dayHeaderHeight(3)).toBe(39);
+    expect(dayHeaderHeight(0.85)).toBe(30);
   });
 });
 
 describe("sheetSnapPx", () => {
   it("liefert bei 100 % die bekannten Stufen für einen und drei Einträge", () => {
     expect(HANDLE_HEIGHT).toBe(44);
-    // 44 + 16 + 20 + 106 = 186 (vorher 184 mit der um 2 px zu kleinen Karte).
-    expect(sheetSnapPx(1)).toEqual({ mid: 186, large: 422 });
+    // 44 + 16 + 30 (Tages-Überschrift) + 20 + 106 = 216.
+    expect(sheetSnapPx(1)).toEqual({ mid: 216, large: 452 });
   });
 
   it("macht bei großer Schrift Platz für drei volle Karten", () => {
     const { mid, large } = sheetSnapPx(1.5);
-    expect(mid).toBe(226);
-    expect(large).toBe(44 + 16 + 20 + 146 * 3 + 12 * 2);
+    expect(mid).toBe(265);
+    expect(large).toBe(44 + 16 + 39 + 20 + 146 * 3 + 12 * 2);
   });
 });
 

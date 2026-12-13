@@ -46,6 +46,7 @@ import {
 import { resolveBackPress } from "../lib/backNavigation";
 import {
   DEFAULT_FILTERS,
+  activeFilterLabels,
   applyFilters,
   categoryTitles,
   isInDithmarschen,
@@ -341,14 +342,17 @@ export default function Home() {
     document.title = pageTitleFor(selectedTitle);
   }, [selectedId, selectedTitle]);
 
+  const count = `${filtered.length} ${filtered.length === 1 ? "Veranstaltung" : "Veranstaltungen"}`;
+  const filterLabels = useMemo(() => activeFilterLabels(filters, categoryOptions), [filters, categoryOptions]);
+
   const header = (
     <>
     <View style={styles.header}>
       <View style={styles.headerText}>
         <Text style={styles.kicker}>Evangelische Kirche Dithmarschen</Text>
         <Text style={styles.h1}>Kirche. In deiner Nähe.</Text>
-        <Text style={styles.sub}>
-          {filtered.length} {filtered.length === 1 ? "Veranstaltung" : "Veranstaltungen"}
+        <Text style={styles.sub} numberOfLines={2}>
+          {[count, ...filterLabels].join(" · ")}
         </Text>
       </View>
       <TouchableOpacity
@@ -474,7 +478,7 @@ export default function Home() {
               einem offenen Sheet gelten. */}
           <View style={styles.listPane} collapsable={false}>
             {filterBar}
-            <EventList features={filtered} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
+            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
           </View>
           <View style={styles.mapPane}>
             {map}
@@ -524,7 +528,7 @@ export default function Home() {
             {/* Endabstand = Safe Area + verdeckter Sheet-Anteil: als Scroll-Inhalt,
                 nicht als Container-Padding — sonst sind die letzten Einträge
                 nicht erreichbar. */}
-            <EventList features={filtered} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} inSheet />
+            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} inSheet />
           </DraggableListSheet>
         ) : null}
       </View>

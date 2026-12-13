@@ -30,24 +30,20 @@ export function cardOuterHeight(fontScale = 1): number {
   return CARD_FIXED_PX + Math.round(CARD_TEXT_PX * clampFontScale(fontScale));
 }
 
+/** Höhe einer Tages-Überschrift: eine Zeile der Stufe label, oben mehr Luft als unten. */
+export function dayHeaderHeight(fontScale = 1): number {
+  return spacing.sm + spacing.xs + Math.round(18 * clampFontScale(fontScale));
+}
+
 /** Höhe einer Listenzeile: Karte + Trenner. */
 export function rowHeight(fontScale = 1): number {
   return cardOuterHeight(fontScale) + CARD_GAP;
 }
 
-/** Position für getItemLayout, mit oberem Innenabstand und Rahmen. */
-export function listItemLayout(
-  index: number,
-  fontScale = 1
-): { length: number; offset: number; index: number } {
-  const length = rowHeight(fontScale);
-  return { length, offset: LIST_PADDING_TOP + length * index, index };
-}
-
-/** Sichtbare Sheet-Höhe der Stufen „ein Eintrag“ und „drei Einträge“, mit 20 px Luft. */
+/** Sichtbare Sheet-Höhe der Stufen „ein Eintrag“ und „drei Einträge“ unter der ersten Tages-Überschrift, mit 20 px Luft. */
 export function sheetSnapPx(fontScale = 1): { mid: number; large: number } {
   const card = cardOuterHeight(fontScale);
-  const base = HANDLE_HEIGHT + LIST_PADDING_TOP + 20;
+  const base = HANDLE_HEIGHT + LIST_PADDING_TOP + dayHeaderHeight(fontScale) + 20;
   return { mid: base + card, large: base + card * 3 + CARD_GAP * 2 };
 }
 

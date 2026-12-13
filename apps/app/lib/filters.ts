@@ -1,6 +1,6 @@
 // Reine, testbare Filterlogik. Wirkt clientseitig auf das gecachte GeoJSON — kein Refetch.
 
-import { eventParishes, type EventFeature, type FeedCategory, type LatLng } from "@moinkark/shared";
+import { eventParishes, parishLabel, type EventFeature, type FeedCategory, type LatLng } from "@moinkark/shared";
 
 export type DateFilter = "all" | "today" | "week" | "weekend" | "range";
 
@@ -272,6 +272,42 @@ export function applyFilters(
     if (ctx.bounds && !searching && !inBounds(f, ctx.bounds)) return false;
     return true;
   });
+}
+
+const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {
+  all: "Alle Termine",
+  today: "Heute",
+  week: "Diese Woche",
+  weekend: "Wochenende",
+};
+
+/** `2026-12-24` → `24.12.` */
+function shortDay(tag?: string): string | null {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(tag ?? "");
+  return m ? `${m[2]}.${m[1]}.` : null;
+}
+
+function rangeName(von?: string, bis?: string): string {
+  const [a, b] = [shortDay(von), shortDay(bis)].filter((x): x is string => x !== null);
+  if (!a) return "Zeitraum";
+  if (!b || a === b) return a;
+  return (von as string) <= (bis as string) ? `${a}–${b}` : `${b}–${a}`;
+}
+
+/** Was gerade gilt, in der Reihenfolge der Wirkung; die Suche und die Tipps setzen den Zeitraum außer Kraft. */
+export function activeFilterLabels(filters: Filters, categories: string[] = []): string[] {
+  const labels: string[] = [];
+  const query = (filters.query ?? "").replace(/\s+/g, " ").trim();
+  if (searchKey(query) !== "") labels.push(`Suche „${query}“`);
+  else if (filters.highlightsOnly) labels.push("Tipps");
+  else labels.push(filters.date === "range" ? rangeName(filters.rangeFrom, filters.rangeTo) : DATE_NAMES[filters.date]);
+  if (filters.parish) labels.push(parishLabel(filters.parish));
+  else if (filters.kirchspiel) labels.push(`Kirchspiel ${filters.kirchspiel}`);
+  if (filters.category) {
+    const key = filters.category;
+    labels.push(categories.find((c) => c.trim().toLowerCase() === key) ?? key);
+  }
+  return labels;
 }
 
 /** Arten für den Filter: die Liste des Servers, ohne Netz aus den gespeicherten Terminen abgeleitet. */
