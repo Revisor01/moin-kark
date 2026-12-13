@@ -61,8 +61,6 @@
     <string>Legt Termine, die du auswählst, in deinem Kalender an.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Zeigt Veranstaltungen in deiner Nähe und deinen Standort auf der Karte.</string>
-    <key>NSMotionUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to detect your current motion activity</string>
     <key>NSUserActivityTypes</key>
     <array>
       <string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>

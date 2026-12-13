@@ -161,11 +161,48 @@ describe("Privacy-Angaben fuer den App Store", () => {
     expect(privacy).toMatch(/NSPrivacyTracking<\/key>\s*<false\/>/);
   });
 
-  it("nennt als Zweck nur die App-Funktion", () => {
-    expect(privacy).toContain("NSPrivacyCollectedDataTypePurposeAppFunctionality");
+  it("nennt als Zweck nur die Auswertung der Nutzung", () => {
+    expect(privacy.match(/NSPrivacyCollectedDataTypePurpose[A-Za-z]+/g)).toEqual([
+      "NSPrivacyCollectedDataTypePurposes",
+      "NSPrivacyCollectedDataTypePurposeAnalytics",
+    ]);
     // Keine Werbung, keine Produktpersonalisierung.
     expect(privacy).not.toContain("ThirdPartyAdvertising");
     expect(privacy).not.toContain("DeveloperAdvertising");
+  });
+});
+
+describe("Berechtigungen, die die App nicht braucht", () => {
+  const app = JSON.parse(read("app.json")) as {
+    expo: { android: { blockedPermissions: string[] }; plugins: unknown[] };
+  };
+  const manifest = read("android/app/src/main/AndroidManifest.xml");
+  const unused = ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"];
+
+  it("sperrt Overlay und Speicherzugriff auf Android", () => {
+    expect(app.expo.android.blockedPermissions).toEqual([
+      "android.permission.READ_CALENDAR",
+      "android.permission.WRITE_CALENDAR",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+    ]);
+  });
+
+  it.each(unused)("nimmt %s im Android-Projekt heraus (prebuild nach der Änderung vergessen?)", (name) => {
+    const zeilen = manifest.split("\n").filter((l) => l.includes(`android.permission.${name}"`));
+    expect(zeilen.map((l) => l.trim())).toEqual([
+      `<uses-permission android:name="android.permission.${name}" tools:node="remove"/>`,
+    ]);
+  });
+
+  it("fragt auf dem iPhone nicht nach Bewegungsdaten", () => {
+    const location = app.expo.plugins.find((p) => Array.isArray(p) && p[0] === "expo-location") as
+      | [string, { motionUsagePermission?: boolean }]
+      | undefined;
+    expect(location?.[1].motionUsagePermission).toBe(false);
+    expect(read("ios/MoinKark/Info.plist")).not.toContain("NSMotionUsageDescription");
+    expect(JSON.parse(read("ios/Podfile.properties.json"))["expo.location.motionActivityEnabled"]).toBe("false");
   });
 });
 

@@ -137,7 +137,7 @@ describe("Einbindung von expo-calendar", () => {
   });
 
   it("verlangt auf Android keine Kalender-Berechtigung, der Dialog kommt ohne aus", () => {
-    expect(app.android.blockedPermissions).toEqual([
+    expect(app.android.blockedPermissions.slice(0, 2)).toEqual([
       "android.permission.READ_CALENDAR",
       "android.permission.WRITE_CALENDAR",
     ]);

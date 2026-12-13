@@ -20,6 +20,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
 
 ### Sonstiges
+- Die Android-App verlangt keine Berechtigungen mehr für Speicher und für Einblendungen über anderen Apps; gebraucht hat sie beide nie. Auf dem iPhone entfällt die Angabe zu Bewegungsdaten.
 - Die anonyme Nutzungszählung unterscheidet jetzt richtig, ob ein Termin aus Karte, Liste oder Merkliste geöffnet wurde, zählt jeden Filter und das Teilen nur, wenn wirklich geteilt wurde.
 
 ## [Unreleased] - 1.1.0
