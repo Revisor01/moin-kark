@@ -10,6 +10,12 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ### Hinzugefügt
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung: frühestens drei Tage nach dem ersten Start, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
+### Behoben
+- Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
+
+### Sonstiges
+- Die anonyme Nutzungszählung unterscheidet jetzt richtig, ob ein Termin aus Karte, Liste oder Merkliste geöffnet wurde, zählt jeden Filter und das Teilen nur, wenn wirklich geteilt wurde.
+
 ## [Unreleased] - 1.1.0
 
 ### Hinzugefügt

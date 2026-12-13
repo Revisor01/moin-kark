@@ -118,6 +118,19 @@ describe("Ereignisliste", () => {
       expect(Object.keys(EREIGNISSE)).toContain(n);
   });
 
+  it("kennt jede Quelle eines geöffneten Termins und jeden Filter", () => {
+    expect(EREIGNISSE["termin-geoeffnet"].quelle).toEqual(["liste", "karte", "gemerkt", "link", "mitteilung"]);
+    expect(EREIGNISSE["filter-genutzt"].filter).toEqual([
+      "zeit",
+      "kirchspiel",
+      "gemeinde",
+      "art",
+      "tipps",
+      "suche",
+      "zuruecksetzen",
+    ]);
+  });
+
   it("nutzt durchgehend Kleinbuchstaben ohne Umlaute", () => {
     // Auch keine Umschrift (ae/oe/ue) — ein Name, eine Schreibweise.
     for (const n of Object.keys(EREIGNISSE)) expect(n).toMatch(/^[a-z-]+$/);

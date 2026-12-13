@@ -50,8 +50,11 @@ export function canShare(): boolean {
   return typeof (navigator as any).share === "function" || !!navigator.clipboard;
 }
 
-/** Teilt einen Termin über den System-Dialog. */
-export async function shareEvent(event: ShareableEvent, timeLabel: string): Promise<void> {
+/** Wie geteilt wurde; `null` heißt abgebrochen oder gescheitert. */
+export type ShareOutcome = "system" | "zwischenablage" | null;
+
+/** Teilt einen Termin über den System-Dialog und meldet, ob es dazu kam. */
+export async function shareEvent(event: ShareableEvent, timeLabel: string): Promise<ShareOutcome> {
   const link = eventShareUrl(event.id);
   const message = eventShareMessage(event, timeLabel);
 
@@ -63,24 +66,32 @@ export async function shareEvent(event: ShareableEvent, timeLabel: string): Prom
     if (typeof nav.share === "function") {
       try {
         await nav.share({ title: event.title, text: SIGNATUR, url: link });
-        return;
-      } catch {
-        // Abbruch durch die Nutzerin oder abgelehnt: unten die Zwischenablage.
+        return "system";
+      } catch (e) {
+        // Wer den Dialog schließt, will auch nichts in der Zwischenablage.
+        if ((e as { name?: string })?.name === "AbortError") return null;
       }
     }
-    if (nav.clipboard) await nav.clipboard.writeText(`${link}\n\n${SIGNATUR}`).catch(() => {});
-    return;
+    if (!nav.clipboard) return null;
+    try {
+      await nav.clipboard.writeText(`${link}\n\n${SIGNATUR}`);
+      return "zwischenablage";
+    } catch {
+      return null;
+    }
   }
 
   try {
     // iOS und Web brauchen den Link in `url`, sonst keine Vorschau; Android verwirft `url`, dort muss er in den Text.
-    await Share.share(
+    const result = await Share.share(
       Platform.OS === "android"
         ? { message, title: event.title }
         : { url: link, message: SIGNATUR, title: event.title }
     );
+    // Android meldet immer „geteilt“, iOS unterscheidet den Abbruch.
+    return result?.action === Share.dismissedAction ? null : "system";
   } catch {
-    // Abbruch ist kein Fehler.
+    return null;
   }
 }
 

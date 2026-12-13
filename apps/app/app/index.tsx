@@ -31,6 +31,7 @@ import { addressFor, pageTitleFor } from "../lib/webAddress";
 import { shouldShowOnboarding } from "../lib/onboardingGate";
 import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
+import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
   cancelForEvent,
   clearLastNotificationTap,
@@ -123,6 +124,32 @@ export default function Home() {
 
   const allFeatures = data?.features ?? [];
 
+  // Eine Stelle fürs Öffnen, damit jede Quelle zählt und ein Tipp neben einen Pin nicht.
+  const openEvent = useCallback((id: number | null, quelle: OpenSource) => {
+    setSelectedId(id);
+    const usage = openEventUsage(id, quelle);
+    if (usage) track("termin-geoeffnet", usage);
+  }, []);
+  // Stabil, sonst rendern alle Karten der Liste bei jedem Render neu.
+  const openFromList = useCallback((id: number) => openEvent(id, "liste"), [openEvent]);
+
+  // Eine Stelle für jede Filteränderung, damit keine ungezählt bleibt.
+  const changeFilters = (patch: Partial<Filters>, reset = false) => {
+    const next = { ...filters, ...patch };
+    for (const filter of filterUsage(filters, next, reset)) track("filter-genutzt", { filter });
+    setFilters(next);
+  };
+  const queryAtOpen = useRef("");
+  const openFilters = () => {
+    queryAtOpen.current = filters.query ?? "";
+    setFiltersOpen(true);
+    track("bereich-geoeffnet", { bereich: "filter" });
+  };
+  const closeFilters = () => {
+    if (searchUsage(queryAtOpen.current, filters.query ?? "")) track("filter-genutzt", { filter: "suche" });
+    setFiltersOpen(false);
+  };
+
   // useCallback, sonst rendern alle Karten bei jeder Positionsmeldung neu.
   const toggleSave = useCallback(
     async (id: number) => {
@@ -179,13 +206,10 @@ export default function Home() {
   useEffect(() => {
     if (!lastNotificationResponse) return;
     const id = lastNotificationResponse.notification.request.content.data?.eventId;
-    if (typeof id === "number") {
-      setSelectedId(id);
-      track("termin-geoeffnet", { quelle: "mitteilung" });
-    }
+    if (typeof id === "number") openEvent(id, "mitteilung");
     // Verbraucht, sonst öffnet ein späterer Mount das Event erneut.
     clearLastNotificationTap();
-  }, [lastNotificationResponse]);
+  }, [lastNotificationResponse, openEvent]);
 
   // ID erst setzen, wenn der Feed den Termin kennt.
   const [pendingEventId, setPendingEventId] = useState<number | null>(null);
@@ -203,12 +227,9 @@ export default function Home() {
     if (pendingEventId === null || allFeatures.length === 0) return;
     const known = allFeatures.some((f) => f.properties.id === pendingEventId);
     // Unbekannte ID still verwerfen.
-    if (known) {
-      setSelectedId(pendingEventId);
-      track("termin-geoeffnet", { quelle: "link" });
-    }
+    if (known) openEvent(pendingEventId, "link");
     setPendingEventId(null);
-  }, [pendingEventId, allFeatures]);
+  }, [pendingEventId, allFeatures, openEvent]);
 
   // Nur fragen, wenn Karte und Liste frei sichtbar sind; sonst wartet die Bitte.
   useReviewAsk(
@@ -232,7 +253,7 @@ export default function Home() {
         profileOpen,
       });
       if (target === "event") setSelectedId(null);
-      else if (target === "filters") setFiltersOpen(false);
+      else if (target === "filters") closeFilters();
       else if (target === "profile") setProfileOpen(false);
       return target !== null;
     });
@@ -354,7 +375,7 @@ export default function Home() {
       reminderPref={reminderPref}
       onReminderPref={onReminderPref}
       savedFeatures={savedFeatures}
-      onSelectEvent={(id) => { setSelectedId(id); if (id !== null) track("termin-geoeffnet", { quelle: "karte" }); }}
+      onSelectEvent={(id) => openEvent(id, "gemerkt")}
       onToggleSave={toggleSave}
     />
   );
@@ -390,48 +411,43 @@ export default function Home() {
 
   const filterBar = (
     <FilterBar
-      onOpenFilters={() => { setFiltersOpen(true); track("bereich-geoeffnet", { bereich: "filter" }); }}
+      onOpenFilters={openFilters}
       activeCount={activeCount}
       onJumpToLocation={locStatus !== "denied" ? onJumpToLocation : undefined}
       highlightsOnly={filters.highlightsOnly}
-      onToggleHighlights={() =>
-        setFilters((f) => ({ ...f, highlightsOnly: !f.highlightsOnly }))
-      }
+      onToggleHighlights={() => changeFilters({ highlightsOnly: !filters.highlightsOnly })}
     />
   );
 
   const filterSheet = (
     <FilterSheet
       visible={filtersOpen}
-      onClose={() => setFiltersOpen(false)}
+      onClose={closeFilters}
       date={filters.date}
-      onDate={(d) => {
-        setFilters((f) => ({ ...f, date: d }));
-        track("filter-genutzt", { filter: "zeit" });
-      }}
+      onDate={(d) => changeFilters({ date: d })}
       rangeFrom={filters.rangeFrom}
       rangeTo={filters.rangeTo}
-      onRange={(von, bis) => setFilters((f) => ({ ...f, rangeFrom: von, rangeTo: bis }))}
+      onRange={(von, bis) => changeFilters({ rangeFrom: von, rangeTo: bis })}
       kirchspiele={kirchspielOptions}
       activeKirchspiel={filters.kirchspiel}
-      onKirchspiel={(k) => setFilters((f) => ({ ...f, kirchspiel: k, parish: null }))}
+      onKirchspiel={(k) => changeFilters({ kirchspiel: k, parish: null })}
       gemeinden={gemeindeOptions}
       activeGemeinde={filters.parish}
-      onGemeinde={(g) => setFilters((f) => ({ ...f, parish: g }))}
+      onGemeinde={(g) => changeFilters({ parish: g })}
       categories={categoryTitles}
       activeCategory={filters.category}
-      onCategory={(c) => setFilters((f) => ({ ...f, category: c }))}
-      onReset={() => setFilters(DEFAULT_FILTERS)}
+      onCategory={(c) => changeFilters({ category: c })}
+      onReset={() => changeFilters({ ...DEFAULT_FILTERS, rangeFrom: undefined, rangeTo: undefined, query: undefined }, true)}
       resultCount={filtered.length}
       query={filters.query ?? ""}
-      onQuery={(q) => setFilters((f) => ({ ...f, query: q }))}
+      onQuery={(q) => changeFilters({ query: q })}
     />
   );
 
   const map = (
     <EventMap
       features={mapFeatures}
-      onSelect={(id) => { setSelectedId(id); track("termin-geoeffnet", { quelle: "liste" }); }}
+      onSelect={(id) => openEvent(id, "karte")}
       userLocation={location}
       onBoundsChange={setBounds}
       flyToUserToken={flyToken}
@@ -451,7 +467,7 @@ export default function Home() {
               einem offenen Sheet gelten. */}
           <View style={styles.listPane} collapsable={false}>
             {filterBar}
-            <EventList features={filtered} selectedId={selectedId} onSelect={(id) => { setSelectedId(id); track("termin-geoeffnet", { quelle: "liste" }); }} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
+            <EventList features={filtered} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
           </View>
           <View style={styles.mapPane}>{map}</View>
         </View>
@@ -497,7 +513,7 @@ export default function Home() {
             {/* Endabstand = Safe Area + verdeckter Sheet-Anteil: als Scroll-Inhalt,
                 nicht als Container-Padding — sonst sind die letzten Einträge
                 nicht erreichbar. */}
-            <EventList features={filtered} selectedId={selectedId} onSelect={setSelectedId} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} inSheet />
+            <EventList features={filtered} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} inSheet />
           </DraggableListSheet>
         ) : null}
       </View>

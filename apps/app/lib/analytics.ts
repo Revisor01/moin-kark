@@ -22,7 +22,7 @@ export const EREIGNISSE = {
   "termin-gemerkt": { aktion: ["gemerkt", "entfernt"] },
   "erinnerung-gesetzt": { vorlauf: ["aus", "vorabend", "zwei-stunden", "beides"] },
   "erinnerung-ausgeloest": {},
-  "filter-genutzt": { filter: ["zeit", "kirchspiel", "art", "zuruecksetzen"] },
+  "filter-genutzt": { filter: ["zeit", "kirchspiel", "gemeinde", "art", "tipps", "suche", "zuruecksetzen"] },
   "geteilt": { weg: ["system", "zwischenablage"] },
   "kalender": { art: ["termin", "abo"] },
   "bereich-geoeffnet": { bereich: ["karte", "liste", "filter", "profil", "merkliste"] },

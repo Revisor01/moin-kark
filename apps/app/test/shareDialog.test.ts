@@ -10,11 +10,11 @@ interface ShareArg {
   title?: string;
 }
 
-const shareSpy = vi.fn(async (_content: ShareArg) => ({ action: "sharedAction" as const }));
+const shareSpy = vi.fn(async (_content: ShareArg) => ({ action: "sharedAction" as string }));
 const platform = { OS: "ios" as string };
 
 vi.mock("react-native", () => ({
-  Share: { share: (content: ShareArg) => shareSpy(content) },
+  Share: { share: (content: ShareArg) => shareSpy(content), sharedAction: "sharedAction", dismissedAction: "dismissedAction" },
   Linking: { canOpenURL: async () => true, openURL: async () => {} },
   Platform: platform,
 }));
@@ -122,5 +122,63 @@ describe("shareEvent im Browser", () => {
     await shareEvent(event, "Sa., 11. Okt., 18:00");
     expect(kopiert).toHaveLength(1);
     expect(kopiert[0]).toContain(LINK);
+  });
+});
+
+describe("shareEvent meldet, ob geteilt wurde", () => {
+  function browserMit(share: ((d: ShareArg) => Promise<void>) | undefined, clipboard = true) {
+    const kopiert: string[] = [];
+    Object.defineProperty(globalThis, "navigator", {
+      value: { share, clipboard: clipboard ? { writeText: async (t: string) => void kopiert.push(t) } : undefined },
+      configurable: true,
+      writable: true,
+    });
+    return kopiert;
+  }
+  const abbruch = () => Object.assign(new Error("Share canceled"), { name: "AbortError" });
+
+  it("meldet „system“, wenn der Dialog des Geräts geteilt hat", async () => {
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBe("system");
+  });
+
+  it("meldet nichts, wenn der Dialog auf iOS abgebrochen wurde", async () => {
+    shareSpy.mockResolvedValueOnce({ action: "dismissedAction" });
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBeNull();
+  });
+
+  it("meldet nichts, wenn der Dialog einen Fehler wirft", async () => {
+    shareSpy.mockRejectedValueOnce(new Error("kein Ziel"));
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBeNull();
+  });
+
+  it("meldet im Browser „system“ nach navigator.share", async () => {
+    platform.OS = "web";
+    browserMit(async () => {});
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBe("system");
+  });
+
+  it("meldet im Browser nichts und kopiert nichts, wenn der Dialog abgebrochen wurde", async () => {
+    platform.OS = "web";
+    const kopiert = browserMit(async () => {
+      throw abbruch();
+    });
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBeNull();
+    expect(kopiert).toEqual([]);
+  });
+
+  it("meldet „zwischenablage“, wenn der Link kopiert wurde", async () => {
+    platform.OS = "web";
+    browserMit(undefined);
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBe("zwischenablage");
+  });
+
+  it("meldet nichts, wenn auch das Kopieren scheitert", async () => {
+    platform.OS = "web";
+    Object.defineProperty(globalThis, "navigator", {
+      value: { clipboard: { writeText: async () => Promise.reject(new Error("verboten")) } },
+      configurable: true,
+      writable: true,
+    });
+    await expect(shareEvent(event, "Sa., 11. Okt., 18:00")).resolves.toBeNull();
   });
 });

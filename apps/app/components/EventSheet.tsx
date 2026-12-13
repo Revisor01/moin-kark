@@ -300,7 +300,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
                 shareEvent(
                   { id: p.id, title, parish: p.parish, locationName: p.locationName },
                   time
-                ).then(() => track("geteilt", { weg: "system" }))
+                ).then((weg) => { if (weg) track("geteilt", { weg }); })
               }
               hitSlop={6}
               accessibilityRole="button"
