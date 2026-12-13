@@ -27,6 +27,7 @@ import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
 import { placeholderFor } from "../lib/placeholders";
+import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
 import { colorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
@@ -66,6 +67,7 @@ function openCalendar(url: string, google: boolean) {
 const HERO_HEIGHT = sizes.heroHeight; // styles.hero
 const HEAD_BASE = 130; // Padding + Zeit + Titel + Badges + Trenner
 const META_ROW = 24; // eine Meta-Zeile inkl. Abstand
+const CREDIT_ROW = 23; // Bildnachweis unter dem Bild
 const FOOTER_BASE = 86; // Maps-Button + Padding (ohne Safe Area)
 // Unter etwa 6 Zeilen scrollt besser das ganze Sheet.
 const DESC_MIN_HEIGHT = 132;
@@ -129,6 +131,8 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
     .join(", ");
   const [lng, lat] = feature.geometry.coordinates;
   const price = formatPrice(p.price);
+  // Nur zum Bild der Gemeinde; die Ersatzmotive stehen in den Bildnachweisen der App.
+  const credit = p.image?.url ? imageCreditLine(p.image.copyright) : null;
 
   // Alle Gemeinden ausschreiben, „Kirchspiel“ allein kennen viele nicht.
   const parishes = eventParishes(p);
@@ -143,7 +147,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const metaCount =
     (multiParish ? 2 : (p.parish ? 1 : 0) + 1) + (p.locationName ? 1 : 0) + (address ? 1 : 0) +
     (p.contributor ? 1 : 0) + (price ? 1 : 0) + (aboGemeinde ? 1 : 0);
-  const headerEstimate = HERO_HEIGHT + HEAD_BASE + metaCount * META_ROW;
+  const headerEstimate = HERO_HEIGHT + HEAD_BASE + metaCount * META_ROW + (credit ? CREDIT_ROW : 0);
   const footerHeight = FOOTER_BASE + insets.bottom;
   const descSpace = sheetHeight - headerEstimate - footerHeight;
   // Zu wenig Raum: alles scrollen, sonst sind die letzten Zeilen unerreichbar.
@@ -161,6 +165,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
         resizeMode="cover"
       />
       <View style={styles.grabber} pointerEvents="none" />
+      {credit ? <Text style={styles.credit} numberOfLines={1}>{credit}</Text> : null}
 
       {/* Kopfsektion (Titel, Badges, Meta). */}
       <View style={styles.content}>
@@ -479,6 +484,13 @@ const styles = StyleSheet.create({
     // Bild selbst auf die obere Sheet-Rundung clippen (Web-Subpixel-Glitch vermeiden)
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
+  },
+  credit: {
+    ...text.caption,
+    color: colors.faint,
+    textAlign: "right",
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
   },
   content: { flexShrink: 0, paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.md, gap: spacing.xs },
   time: { ...text.labelStrong, color: colors.primary },
