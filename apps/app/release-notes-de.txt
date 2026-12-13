@@ -1,6 +1,7 @@
-Neu in 1.1:
-– In den Kalender: Jeden Termin mit einem Tipp in deinen Kalender übernehmen.
-– Gemeinde abonnieren: Alle Termine deiner Gemeinde als Kalender, der sich von selbst aktualisiert.
-– Suche nach Titel, Ort oder Gemeinde, über alle kommenden Termine.
-– Kürzere Titel und Gemeindenamen in Liste und Termin.
-– Helgoland ist dabei: Die Insel liegt auf der Karte, ihre Termine stehen in der Liste.
+Neu in 1.2:
+– Nächster Gottesdienst in der Nähe: mit Standort auf einen Blick.
+– Die Liste ist nach Tagen gegliedert, die geltenden Filter stehen darüber.
+– Links, Mailadressen und Telefonnummern im Termin lassen sich antippen.
+– Bildnachweis unter dem Bild.
+– Ohne Verbindung siehst du, von wann der Stand ist.
+– Besser lesbare Marken, weniger Berechtigungen auf Android.

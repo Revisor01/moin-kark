@@ -83,6 +83,17 @@ const PHONE = /(?<![\w.,:/+-])(?:\+49|0049|\(0[1-9]\d*\)|0[1-9])(?:[ /()-]{0,3}\
 const IBAN_BEFORE = /\b[A-Z]{2}\d{2}[\d ]*$/;
 const TRAILING = /[.,;:!?)\]»“”"']+$/;
 
+/** Alle Treffer eines globalen Musters; über exec, weil nicht jede Laufzeit matchAll kennt. */
+function matches(pattern: RegExp, input: string): RegExpExecArray[] {
+  const out: RegExpExecArray[] = [];
+  pattern.lastIndex = 0;
+  for (let m = pattern.exec(input); m; m = pattern.exec(input)) {
+    out.push(m);
+    if (m[0] === "") pattern.lastIndex += 1;
+  }
+  return out;
+}
+
 function safeUrl(href: string): string | null {
   const url = href.trim();
   return /^(https?:\/\/|mailto:|tel:)\S+$/i.test(url) ? url : null;
@@ -97,7 +108,7 @@ function push(out: DescriptionSegment[], text: string, url?: string): void {
 
 function linkifyPhones(out: DescriptionSegment[], text: string): void {
   let pos = 0;
-  for (const m of text.matchAll(PHONE)) {
+  for (const m of matches(PHONE, text)) {
     const start = m.index ?? 0;
     const digits = m[0].replace(/\D/g, "");
     if (digits.length < 7 || digits.length > 15 || IBAN_BEFORE.test(text.slice(0, start))) continue;
@@ -110,7 +121,7 @@ function linkifyPhones(out: DescriptionSegment[], text: string): void {
 
 function linkifyPlain(out: DescriptionSegment[], text: string): void {
   let pos = 0;
-  for (const m of text.matchAll(LINK_OR_MAIL)) {
+  for (const m of matches(LINK_OR_MAIL, text)) {
     const start = m.index ?? 0;
     const raw = m[0].replace(TRAILING, "");
     if (!raw) continue;
@@ -133,7 +144,7 @@ export function descriptionSegments(summary?: string, descriptionHtml?: string):
   if (!descriptionHtml) return out;
   const marked = htmlToMarkedText(descriptionHtml);
   let pos = 0;
-  for (const m of marked.matchAll(MARKED)) {
+  for (const m of matches(MARKED, marked)) {
     const start = m.index ?? 0;
     linkifyPlain(out, marked.slice(pos, start).replace(CONTROL, ""));
     const url = safeUrl(m[2]);
