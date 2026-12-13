@@ -44,6 +44,18 @@ describe("descriptionText", () => {
   });
 });
 
+describe("Tags in der Beschreibung", () => {
+  it("bleiben auch verschachtelt nicht stehen", () => {
+    expect(htmlToText("<p>Hallo <scr<b>ipt>Welt</p>")).toBe("Hallo ipt>Welt");
+    expect(htmlToText("<div><span><em>Chor</em></span></div>")).toBe("Chor");
+    expect(htmlToText("a<<b>i>b")).toBe("ai>b");
+  });
+
+  it("lassen ein einzelnes Kleiner-Zeichen im Text stehen", () => {
+    expect(htmlToText("<p>Kinder &lt; 6 Jahre frei, 3 < 5</p>")).toBe("Kinder < 6 Jahre frei, 3 < 5");
+  });
+});
+
 describe("descriptionSegments", () => {
   const seg = (summary?: string, html?: string) => descriptionSegments(summary, html);
 

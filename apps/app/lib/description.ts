@@ -45,14 +45,25 @@ const ANCHOR = /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi;
 const MARKED = /\u0001([^\u0001-\u0003]*)\u0002([^\u0001-\u0003]*)\u0003/g;
 const CONTROL = /[\u0001-\u0003]/g;
 
+/** Entfernt Tags, bis keines mehr übrig ist; ein Durchgang kann aus Resten ein neues zusammensetzen. */
+function stripTags(html: string): string {
+  let out = html;
+  for (let prev = ""; prev !== out; ) {
+    prev = out;
+    out = out.replace(/<[^>]+>/g, "");
+  }
+  return out;
+}
+
 function htmlToMarkedText(html: string): string {
   const text = decodeEntities(
-    html
-      .replace(CONTROL, "")
-      .replace(ANCHOR, (_, _q, href, label) => `${A_OPEN}${label}${A_MID}${href}${A_CLOSE}`)
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p>/gi, "\n\n")
-      .replace(/<[^>]+>/g, "")
+    stripTags(
+      html
+        .replace(CONTROL, "")
+        .replace(ANCHOR, (_, _q, href, label) => `${A_OPEN}${label}${A_MID}${href}${A_CLOSE}`)
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/p>/gi, "\n\n")
+    )
   )
     .replace(/\n{3,}/g, "\n\n")
     .trim();
