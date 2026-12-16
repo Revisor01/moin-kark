@@ -138,12 +138,38 @@ describe("buildFeatureCollection", () => {
     // Ein abgelaufener Einzeltoken darf nicht den ganzen Feed kippen.
     withOrgs({
       2729: [cdEvent({ id: 1 })],
-      2725: new Error("ChurchDesk 2725 HTTP 401"),
+      2940: new Error("ChurchDesk 2940 HTTP 401"),
     });
     const fc = await buildFeatureCollection(FROM, TO);
     expect(fc.features).toHaveLength(1);
     expect(fc.meta?.orgsOk).toBe(1);
     expect(fc.meta?.orgsFailed).toBe(1);
+  });
+
+  it("behält die letzten Termine einer Organisation, bis sie wieder antwortet", async () => {
+    const alt = [
+      cdEvent({ id: 11, title: "Vorbei" }),
+      cdEvent({ id: 12, startDate: "2026-06-20T08:00:00Z", endDate: "2026-06-20T09:00:00Z" }),
+    ];
+    const ids = (fc: Awaited<ReturnType<typeof buildFeatureCollection>>) =>
+      fc.features.map((f) => f.properties.id).sort();
+
+    withOrgs({ 2729: [cdEvent({ id: 1 })], 2753: alt });
+    expect(ids(await buildFeatureCollection(FROM, TO))).toEqual([1, 11, 12]);
+
+    withOrgs({ 2729: [cdEvent({ id: 1 })], 2753: new Error("ChurchDesk weg") });
+    const gestoert = await buildFeatureCollection(FROM, TO);
+    expect(ids(gestoert)).toEqual([1, 11, 12]);
+    // Der Ausfall bleibt sichtbar, damit App und Überwachung ihn kennen.
+    expect(gestoert.meta).toMatchObject({ orgsOk: 1, orgsFailed: 1, orgsFailedIds: [2753] });
+
+    // Tags darauf fällt der vergangene Termin heraus, der kommende bleibt.
+    const naechsterTag = await buildFeatureCollection(new Date("2026-06-16T00:00:00Z"), TO);
+    expect(ids(naechsterTag)).toEqual([1, 12]);
+
+    // Eine echte leere Antwort gilt wieder.
+    withOrgs({ 2729: [cdEvent({ id: 1 })], 2753: [] });
+    expect(ids(await buildFeatureCollection(FROM, TO))).toEqual([1]);
   });
 
   it("nennt die IDs der ausgefallenen Organisationen", async () => {
