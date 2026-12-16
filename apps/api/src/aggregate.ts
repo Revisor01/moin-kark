@@ -6,7 +6,7 @@ import {
   type EventFeatureCollection,
   type FeedCategory,
 } from "@moinkark/shared";
-import { fetchOrgEvents, fmtDate } from "./churchdesk.js";
+import { fetchOrgEvents, fmtDate, type CdEvent } from "./churchdesk.js";
 import { toFeature } from "./geojson.js";
 import { isDynamicallyExcludedCategory } from "./locations.js";
 import { dropCrossOrgDuplicates, isExcludedEvent } from "./ausschluss.js";
@@ -46,6 +46,18 @@ function isExcluded(ev: { categories?: { title: string }[] }): boolean {
   });
 }
 
+/** Letzte erfolgreiche Antwort je Organisation, Ersatz bei einem Ausfall. */
+const lastGood = new Map<number, CdEvent[]>();
+
+/** Termine der letzten Antwort, die im neuen Fenster noch nicht vorbei sind. */
+function keptEvents(orgId: number, from: Date): CdEvent[] {
+  const firstDay = fmtDate(from);
+  return (lastGood.get(orgId) ?? []).filter((ev) => {
+    const end = new Date(ev.endDate || ev.startDate);
+    return !Number.isNaN(end.getTime()) && fmtDate(end) >= firstDay;
+  });
+}
+
 export async function buildFeatureCollection(
   from: Date,
   to: Date
@@ -67,10 +79,11 @@ export async function buildFeatureCollection(
     if (r.status !== "fulfilled") {
       orgsFailedIds.push(org.id);
       console.error(`[aggregate] Org ${org.id}: Fetch fehlgeschlagen:`, r.reason?.message ?? r.reason);
-      return;
+    } else {
+      orgsOk++;
+      lastGood.set(org.id, r.value.events);
     }
-    orgsOk++;
-    const { events } = r.value;
+    const events = r.status === "fulfilled" ? r.value.events : keptEvents(org.id, from);
     for (const ev of events) {
       // Ein kaputter Datensatz darf nicht den Refresh aller Gemeinden kippen.
       try {
