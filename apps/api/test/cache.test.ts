@@ -175,3 +175,22 @@ describe("SwrCache", () => {
     expect(loader).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("SwrCache mit Dauer nach Uhrzeit", () => {
+  it("fragt die Dauer bei jedem Laden neu ab", async () => {
+    vi.useFakeTimers();
+    try {
+      let ttl = 1_000;
+      const loader = vi.fn().mockResolvedValue("A");
+      const cache = new SwrCache<string>({ ttlMs: () => ttl });
+      await cache.refresh("k", loader);
+      ttl = 10_000;
+      await cache.refresh("k", loader);
+      vi.setSystemTime(Date.now() + 9_000);
+      await cache.get("k", loader);
+      expect(loader).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

@@ -86,7 +86,7 @@ npm run dev
 | `ALLOWED_ORIGINS` | nein | erlaubte Herkunft für Browser, kommagetrennt |
 | `ADMIN_TOKEN` | nein | schaltet die Orts-Verwaltung unter `/admin` frei |
 | `DATA_DIR` | nein | Ablage der Ortskorrekturen aus `/admin` |
-| `PORT`, `CACHE_TTL_MS`, `DEFAULT_WINDOW_DAYS` | nein | Port, Zwischenspeicher, Zeitfenster |
+| `PORT`, `DEFAULT_WINDOW_DAYS` | nein | Port, Zeitfenster |
 
 **2. App starten.** Ohne Angabe spricht die App die öffentliche API an; für die
 eigene gilt `EXPO_PUBLIC_API_URL`. Die Herkunft der Web-App muss dann in

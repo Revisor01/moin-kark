@@ -7,8 +7,8 @@ interface Entry<T> {
 }
 
 export interface CacheOptions {
-  /** Wie lange ein Wert als „frisch" gilt (ms). */
-  ttlMs: number;
+  /** Wie lange ein Wert als „frisch" gilt (ms), fest oder je nach Uhrzeit. */
+  ttlMs: number | (() => number);
   /** Obergrenze der Einträge, weil jeder Tag einen neuen Key erzeugt. */
   maxEntries?: number;
 }
@@ -75,7 +75,9 @@ export class SwrCache<T> {
     const p = loader()
       .then((value) => {
         const now = Date.now();
-        this.entries.set(key, { value, freshUntil: now + this.opts.ttlMs, updatedAt: now });
+        const { ttlMs } = this.opts;
+        const ttl = typeof ttlMs === "function" ? ttlMs() : ttlMs;
+        this.entries.set(key, { value, freshUntil: now + ttl, updatedAt: now });
         this.evict();
         return value;
       })

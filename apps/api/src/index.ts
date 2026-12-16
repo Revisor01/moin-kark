@@ -14,6 +14,7 @@ import {
 } from "@moinkark/shared";
 import { buildFeatureCollection, extractCategories, EXCLUDED_CATEGORIES } from "./aggregate.js";
 import { fmtDate } from "./churchdesk.js";
+import { STALE_AFTER_MS, refreshIntervalMs, startRefreshLoop } from "./schedule.js";
 import { SwrCache } from "./cache.js";
 import { hasHighlightTag } from "./geojson.js";
 import { buildCalendar, calendarName, filterFeatures } from "./ics.js";
@@ -48,7 +49,6 @@ function envInt(name: string, fallback: number, min = 1): number {
 }
 
 const PORT = envInt("PORT", 8787);
-const TTL_MS = envInt("CACHE_TTL_MS", 20 * 60 * 1000); // 20 min
 const DEFAULT_DAYS = envInt("DEFAULT_WINDOW_DAYS", 60);
 
 /** Mindestlänge des Admin-Tokens; kürzer bleibt /admin aus. */
@@ -81,7 +81,7 @@ const ALLOWED_ORIGINS = (
   .map((s) => s.trim())
   .filter(Boolean);
 
-const cache = new SwrCache<EventFeatureCollection>({ ttlMs: TTL_MS });
+const cache = new SwrCache<EventFeatureCollection>({ ttlMs: () => refreshIntervalMs() });
 
 /** Festes Zeitfenster, weil jeder Parameter einen eigenen Cache-Eintrag samt Fetch-Kaskade erzeugte. */
 function currentWindow(): { from: Date; to: Date; key: string } {
@@ -131,7 +131,7 @@ function statusData(): StatusData & { orgsConfigured?: number; orgsMissing?: num
   const ageSeconds = (Date.now() - latest.updatedAt) / 1000;
   const orgsMissing = meta.orgsMissing ?? 0;
   const status: StatusData["status"] =
-    ageSeconds > (3 * TTL_MS) / 1000
+    ageSeconds > STALE_AFTER_MS / 1000
       ? "stale"
       : meta.orgsFailed > 0 || orgsMissing > 0
         ? "degraded"
@@ -577,16 +577,20 @@ app.put("/admin/api/locations", async (c) => {
   }
 });
 
-/** Hält den Standard-Zeitraum warm, damit niemand auf 14 ChurchDesk-Calls wartet. */
-function warmCache(afterChange = false): Promise<void> {
+/** Hält den Standard-Zeitraum warm, damit niemand auf 14 ChurchDesk-Calls wartet; `false`, wenn Gemeinden fehlen. */
+function warmCache(afterChange = false): Promise<boolean> {
   const { from, to, key } = currentWindow();
   const load = () => buildFeatureCollection(from, to);
   const p = afterChange ? cache.refreshAfterChange(key, load) : cache.refresh(key, load);
   return p
     .then((fc) => {
       console.log(`[moinkark-api] Cache erneuert: ${fc.features.length} Events`);
+      return (fc.meta?.orgsFailed ?? 0) === 0;
     })
-    .catch((e) => console.error("[moinkark-api] Cache-Refresh fehlgeschlagen:", e?.message ?? e));
+    .catch((e) => {
+      console.error("[moinkark-api] Cache-Refresh fehlgeschlagen:", e?.message ?? e);
+      return false;
+    });
 }
 
 export { app };
@@ -600,10 +604,5 @@ if (isMain)
     console.log(`[moinkark-api] CORS erlaubt: ${ALLOWED_ORIGINS.join(", ")}`);
     if (!ADMIN_TOKEN)
       console.warn("[moinkark-api] ADMIN_TOKEN nicht gesetzt — /admin ist deaktiviert.");
-    // Sofort einmal laden, danach im TTL-Takt.
-    void warmCache();
-    const timer = setInterval(() => void warmCache(), TTL_MS);
-    // Node soll wegen des Timers nicht am Beenden gehindert werden.
-    timer.unref?.();
-    console.log(`[moinkark-api] Auto-Refresh alle ${Math.round(TTL_MS / 60000)} min`);
+    startRefreshLoop(() => warmCache());
   });
