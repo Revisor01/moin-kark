@@ -79,7 +79,11 @@ paths:
 
         Nicht öffentliche Kategorien (interne Veranstaltungen, externe
         Raumbuchungen, Kirchengemeinderatssitzungen, Konfirmandenunterricht und
-        die über die Ortsverwaltung ausgeschlossenen) fehlen im Feed.
+        die über die Ortsverwaltung ausgeschlossenen) fehlen im Feed. Ebenso
+        fehlen Proben, Besprechungen, Andachten und Gottesdienste einzelner
+        Kitas und Schulen sowie Termine fremder Veranstalter in
+        Gemeinderäumen. Führen Kirchspiel und Gemeinde denselben Termin, steht
+        nur der Eintrag der Gemeinde im Feed.
 
         Antworten werden server-seitig zwischengespeichert. Fällt ChurchDesk
         vorübergehend aus, bleibt der letzte erfolgreiche Stand stehen, statt
@@ -366,7 +370,8 @@ paths:
         Orte auf, für die noch keine Koordinate gepflegt ist.
 
         Antwortet immer mit Status 200, auch beim Zustand `starting`. Dieselben
-        Daten gibt es unter `/status` als Seite zum Anschauen.
+        Daten gibt es unter `/status` als Seite zum Anschauen. Beide Antworten
+        tragen `X-Robots-Tag: noindex, nofollow`.
       operationId: getStatus
       responses:
         "200":
@@ -667,10 +672,15 @@ components:
         url:
           type: string
           format: uri
+          description: |
+            Adresse des Bildes. Sie bleibt gleich, solange das Bild dasselbe
+            ist: der Abruf-Zeitstempel der Quelle (`t`) wird seit 13.12.2026
+            weggelassen.
         title:
           type: string
         copyright:
           type: string
+          description: Bildnachweis, wie ihn die Gemeinde eingetragen hat.
 
     Category:
       type: object

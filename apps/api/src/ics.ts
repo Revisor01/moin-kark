@@ -88,6 +88,12 @@ function nextDay(yyyymmdd: string): string {
   return d.toISOString().slice(0, 10).replace(/-/g, "");
 }
 
+/** Zeichen zu einem Code; ungültige Codes fallen weg, weil `String.fromCodePoint` sonst wirft. */
+function charFromCode(code: number): string {
+  const valid = Number.isInteger(code) && code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff);
+  return valid ? String.fromCodePoint(code) : "";
+}
+
 /** HTML grob zu Text, wie im Termin-Blatt; Redaktions-Marker fallen weg. */
 function htmlToText(html?: string): string {
   if (!html) return "";
@@ -100,7 +106,7 @@ function htmlToText(html?: string): string {
   } while (text !== vorher);
   return text
     .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (_, c) => String.fromCodePoint(Number(c)))
+    .replace(/&#(\d+);/g, (_, c) => charFromCode(Number(c)))
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')

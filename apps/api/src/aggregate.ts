@@ -9,6 +9,7 @@ import {
 import { fetchOrgEvents, fmtDate } from "./churchdesk.js";
 import { toFeature } from "./geojson.js";
 import { isDynamicallyExcludedCategory } from "./locations.js";
+import { dropCrossOrgDuplicates, isExcludedEvent } from "./ausschluss.js";
 import { loadOrgs, missingOrgIds } from "./orgs.js";
 
 /** Spezifität einer Org fürs Kirchspiel-Label bei Doppel-Events. */
@@ -22,9 +23,19 @@ function specificity(orgId: number): number {
 export const EXCLUDED_CATEGORIES = new Set<string>([
   "externe buchung",
   "interne veranstaltungen",
+  "mitarbeiterbesprechung",
   "kirchengemeinderatssitzung",
   "amtshandlungen -intern-",
   "konfirmanden",
+  "konfirmand:innen",
+  "konfirmand*innen",
+  "konfirmand_innen",
+  "konfirmand/innen",
+  "konfirmandinnen",
+  "konfirmandinnen und konfirmanden",
+  "konfirmandenunterricht",
+  "konfirmandenarbeit",
+  "konfis",
 ]);
 
 /** Kategorie-Vergleich mit derselben Normalisierung wie /admin, sonst greifen Ausschlüsse bei doppelten Leerzeichen nicht. */
@@ -63,7 +74,7 @@ export async function buildFeatureCollection(
     for (const ev of events) {
       // Ein kaputter Datensatz darf nicht den Refresh aller Gemeinden kippen.
       try {
-        if (isExcluded(ev)) continue; // ausgeschlossene Kategorien (z.B. „Externe Buchung")
+        if (isExcluded(ev) || isExcludedEvent(ev)) continue;
         const spec = specificity(org.id);
         const existing = byId.get(ev.id);
         if (existing && existing.spec >= spec) continue; // schon spezifischer erfasst
@@ -82,7 +93,7 @@ export async function buildFeatureCollection(
     throw new Error(`Alle ${orgs.length} Org-Fetches fehlgeschlagen — alter Datenstand bleibt stehen.`);
   }
 
-  const features = [...byId.values()].map((v) => v.feature);
+  const features = dropCrossOrgDuplicates([...byId.values()]);
   const withEventCoords = features.filter((f) => f.properties.coordSource === "event").length;
 
   return {

@@ -427,6 +427,29 @@ describe("GET /healthz und /status.json", () => {
   });
 });
 
+describe("Betriebsseiten und Suchmaschinen", () => {
+  it.each(["/admin", "/status", "/status.json", "/admin/api/locations"])(
+    "%s verbietet die Aufnahme in Suchmaschinen",
+    async (path) => {
+      const res = await app.request(path);
+      expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
+  );
+
+  it.each(["/admin", "/status"])("%s trägt die Angabe auch in der Seite", async (path) => {
+    const html = await (await app.request(path)).text();
+    expect(html).toContain('<meta name="robots" content="noindex,nofollow">');
+  });
+
+  it.each(["/", "/events.geojson", "/event/1"])(
+    "%s bleibt für Suchmaschinen offen",
+    async (path) => {
+      const res = await app.request(path);
+      expect(res.headers.get("x-robots-tag")).toBeNull();
+    }
+  );
+});
+
 describe("GET /", () => {
   // Daran erkennt der Deploy das neue Image.
   const saved = process.env.GIT_SHA;

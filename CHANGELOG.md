@@ -10,6 +10,12 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ### Hinzugefügt
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
+### Geändert
+- Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
+
+### Behoben
+- Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+
 ## [Unreleased] - 1.1.0
 
 ### Hinzugefügt
@@ -32,6 +38,9 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Landingpage: Kalender-Abos je Kirchspiel, Helgoland genannt, keine feste Gemeindezahl mehr, „Datensparsam“ beschreibt die anonyme Nutzungszählung genau, Knöpfe mit besserem Kontrast.
 
 ### Behoben
+- Konfirmanden-Termine erscheinen nicht mehr in Karte und Liste, auch wenn die Gemeinde die Kategorie „Konfirmand:innen“ schreibt.
+- Die offene App lädt die Termine und ihre Bilder nur noch neu, wenn sich wirklich etwas geändert hat, statt alle fünf Minuten.
+- Ein Kalender-Abo fällt nicht mehr aus, wenn eine Terminbeschreibung ein ungültiges Sonderzeichen enthält.
 - Helgoland liegt jetzt auf der Karte: Die Insel ist erreichbar und nicht mehr ausgegraut, ihre Termine erscheinen auf der Karte und in der Liste.
 - iPhone: Die App meldet sich jetzt als deutschsprachig; Datumsauswahl und Systemknöpfe erscheinen auf Deutsch, der App Store nennt Deutsch als Sprache.
 
