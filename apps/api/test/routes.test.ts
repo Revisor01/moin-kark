@@ -1042,7 +1042,7 @@ describe("Strukturierte Daten der Teilen-Seite", () => {
           addressCountry: "DE",
         },
       },
-      image: "https://moin-kark.de/og.jpg",
+      image: "https://moin-kark.de/heide.jpg",
       url: "https://karte.moin-kark.de/?event=42",
       organizer: { "@type": "Organization", name: "Kirchengemeinde Heide" },
     });

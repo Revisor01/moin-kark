@@ -461,7 +461,7 @@ export function eventPreviewPage(p: EventPreview): string {
               : undefined,
         }
       : p.place || undefined,
-    image: bild,
+    image: bild.url,
     url,
     // Veranstalter ist die Gemeinde; Moin Kark zeigt den Termin nur.
     organizer: p.organizer
