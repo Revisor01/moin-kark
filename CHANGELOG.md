@@ -18,22 +18,19 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Geändert
 - Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.
+- Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 
 ### Behoben
 - Ein Termin mit einem ungültigen Sonderzeichen in der Beschreibung lässt sich wieder öffnen.
 - Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
+- Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+- Das Startbild zeigt das Zeichen der App mit sauberem Rand, ohne ausgefransten Schatten, und in denselben Farben wie das App-Symbol.
 
 ### Sonstiges
 - Die Android-App verlangt keine Berechtigungen mehr für Speicher und für Einblendungen über anderen Apps; gebraucht hat sie beide nie. Auf dem iPhone entfällt die Angabe zu Bewegungsdaten.
 - Die anonyme Nutzungszählung unterscheidet jetzt richtig, ob ein Termin aus Karte, Liste oder Merkliste geöffnet wurde, zählt jeden Filter und das Teilen nur, wenn wirklich geteilt wurde.
 
-### Geändert
-- Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
-
-### Behoben
-- Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
-
-## [Unreleased] - 1.1.0
+## [1.1.0] - 2026-12-16
 
 ### Hinzugefügt
 - „In den Kalender“ im Termin: In der App öffnet sich der Kalender des Geräts zum Anlegen des Termins, im Browser gibt es eine Kalenderdatei oder auf Android Google Kalender.
