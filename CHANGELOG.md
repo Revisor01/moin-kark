@@ -26,6 +26,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Ein Termin mit einem ungültigen Sonderzeichen in der Beschreibung lässt sich wieder öffnen.
 - Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
 - Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+- Geteilte Termine ohne eigenes Bild zeigen in der Vorschau die Kirche der Gemeinde statt immer den Deich.
 - „Zu meinem Standort“ funktioniert auch auf Helgoland.
 - Terminänderungen in den ersten Minuten nach dem Öffnen erreichen jetzt auch die offene App.
 - Das Startbild zeigt das Zeichen der App mit sauberem Rand, ohne ausgefransten Schatten, und in denselben Farben wie das App-Symbol.

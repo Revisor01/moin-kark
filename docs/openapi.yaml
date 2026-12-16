@@ -223,6 +223,9 @@ paths:
         (Titel, Zeit und Ort, Bild) und leitet Aufrufende per JavaScript
         (`location.replace`) weiter auf `https://karte.moin-kark.de/?event={id}`.
 
+        Ohne eigenes Bild trägt die Vorschau das Kirchenmotiv der Gemeinde, sonst
+        das des Ortes; gibt es keins, das allgemeine Motiv. Seit 16.12.2026.
+
         Diese Route verlinkt die Teilen-Funktion der App; Menschen sehen die
         Zwischenseite nicht. Die Weiterleitung läuft über ein Skript, nicht über
         `meta refresh`.

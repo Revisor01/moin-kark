@@ -15,6 +15,7 @@ import {
 import { buildFeatureCollection, extractCategories, EXCLUDED_CATEGORIES } from "./aggregate.js";
 import { fmtDate } from "./churchdesk.js";
 import { SwrCache } from "./cache.js";
+import { vorschauMotiv } from "./motive.js";
 import { hasHighlightTag } from "./geojson.js";
 import { buildCalendar, calendarName, filterFeatures } from "./ics.js";
 import {
@@ -432,6 +433,7 @@ app.get("/event/:id", async (c) => {
       time: previewTime(p.startUtc, p.allDay),
       place,
       imageUrl: vorschauBild(p.image?.url),
+      motiv: vorschauMotiv(p.parish, p.city),
       startIso: p.startUtc,
       endIso: p.endUtc,
       organizer: gemeinde ? `Kirchengemeinde ${gemeinde}` : p.orgName,
