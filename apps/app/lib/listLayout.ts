@@ -14,10 +14,12 @@ const CARD_TEXT_PX = 80;
 export const CARD_OUTER_HEIGHT = CARD_FIXED_PX + CARD_TEXT_PX;
 /** Abstand zwischen zwei Karten (EventList ItemSeparator). */
 export const CARD_GAP = spacing.md;
-/** Oberer Innenabstand der Liste (EventList contentContainerStyle). */
-export const LIST_PADDING_TOP = spacing.lg;
+/** Oberer Innenabstand der Liste; 0, weil die Tages-Überschrift ihren Abstand selbst mitbringt. */
+export const LIST_PADDING_TOP = 0;
 /** Höhe des Griffbereichs am Listen-Sheet. */
-export const HANDLE_HEIGHT = 44;
+export const HANDLE_HEIGHT = 32;
+/** Sichtbare Höhe des zugeklappten Sheets, mindestens ein voller Fingertipp. */
+export const SHEET_SMALL_PX = 44;
 
 /** Systemschrift-Faktor auf den Bereich begrenzen, in dem die Karte mitwächst. */
 export function clampFontScale(fontScale: number): number {

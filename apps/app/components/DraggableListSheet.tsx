@@ -9,6 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import {
   HANDLE_HEIGHT,
+  SHEET_SMALL_PX,
   SHEET_STAGES,
   adjacentStage,
   sheetSnapPx,
@@ -42,7 +43,7 @@ export default function DraggableListSheet({
   const heights = useMemo(() => {
     const snap = sheetSnapPx(fontScale);
     // Stufe 1: nur Griff, aber über dem Home-Indicator (sonst nicht wischbar).
-    const small = HANDLE_HEIGHT + bottomInset;
+    const small = SHEET_SMALL_PX + bottomInset;
     // Obergrenze: nie höher als verfügbarer Platz (kleine Screens).
     const cap = availableHeight * SNAP_FULL_FRACTION;
     const full = cap;

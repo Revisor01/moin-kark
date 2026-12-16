@@ -72,19 +72,19 @@ describe("rowLayouts", () => {
     expect(dayHeaderHeight(1)).toBe(30);
     const rows = buildRows([ev(1, "2026-12-24T15:00:00Z"), ev(2, "2026-12-24T21:00:00Z"), ev(3, "2026-12-25T09:00:00Z")], NOW);
     expect(rowLayouts(rows, 1)).toEqual([
-      { length: 30, offset: 16 },
-      { length: 118, offset: 46 },
-      { length: 118, offset: 164 },
-      { length: 30, offset: 282 },
-      { length: 118, offset: 312 },
+      { length: 30, offset: 0 },
+      { length: 118, offset: 30 },
+      { length: 118, offset: 148 },
+      { length: 30, offset: 266 },
+      { length: 118, offset: 296 },
     ]);
   });
 
   it("folgt der Systemschrift bis zur Obergrenze", () => {
     const rows = buildRows([ev(1, "2026-12-24T15:00:00Z")], NOW);
     expect(rowLayouts(rows, 1.5)).toEqual([
-      { length: 39, offset: 16 },
-      { length: 158, offset: 55 },
+      { length: 39, offset: 0 },
+      { length: 158, offset: 39 },
     ]);
     expect(rowLayouts(rows, 3)).toEqual(rowLayouts(rows, 1.5));
   });

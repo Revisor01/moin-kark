@@ -279,6 +279,9 @@ export function applyFilters(
 /** Mindestmaß des Ausschnitts in Grad, damit ein einzelner Ort nicht bis auf die Straße zoomt. */
 const MIN_SPAN = 0.08;
 
+/** Luft um ein gewähltes Gebiet, je Seite als Anteil seiner Größe. */
+const AREA_MARGIN = 0.25;
+
 /** Westlich davon liegt nur Helgoland. */
 const MAINLAND_WEST = 8.2;
 
@@ -303,7 +306,7 @@ function widen(min: number, max: number): [number, number] {
 
 /**
  * Wohin die Karte nach einer Filteränderung zoomt: auf das gewählte Gebiet, bei „Alle“ auf die Übersicht,
- * sonst `undefined` (stehen bleiben). Ohne Treffer im Zeitraum zählen alle kommenden Termine des Gebiets.
+ * sonst `undefined` (stehen bleiben). Es zählen alle kommenden Termine des Gebiets, mit Luft ringsum.
  */
 export function areaFocus(
   features: EventFeature[],
@@ -314,10 +317,12 @@ export function areaFocus(
 ): Bounds | "overview" | undefined {
   if (prev.kirchspiel === next.kirchspiel && prev.parish === next.parish) return undefined;
   if (next.kirchspiel === null && next.parish === null) return "overview";
-  const hits = boundsOf(applyFilters(features, next, { now }), within);
-  if (hits) return hits;
   const whole: Filters = { ...DEFAULT_FILTERS, date: "all", kirchspiel: next.kirchspiel, parish: next.parish };
-  return boundsOf(applyFilters(features, whole, { now }), within) ?? "overview";
+  const area = boundsOf(applyFilters(features, whole, { now }), within);
+  if (!area) return "overview";
+  const dx = (area.east - area.west) * AREA_MARGIN;
+  const dy = (area.north - area.south) * AREA_MARGIN;
+  return { west: area.west - dx, south: area.south - dy, east: area.east + dx, north: area.north + dy };
 }
 
 const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {

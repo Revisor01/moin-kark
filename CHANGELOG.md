@@ -18,6 +18,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Geändert
 - Wer ein Kirchspiel oder eine Gemeinde wählt, sieht alle Termine dort; die Karte zoomt auf das Gebiet und bei „Alle“ zurück auf den ganzen Kirchenkreis.
+- Die Liste beginnt dichter unter dem Griff, dadurch ist mehr von der Karte zu sehen.
 - Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.
 - Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 - Neue und geänderte Termine erscheinen tagsüber nach höchstens etwa 20 Minuten, zwischen 21 und 7 Uhr nach höchstens einer Stunde.

@@ -37,18 +37,23 @@ describe("Kartenausschnitt und Gebiet", () => {
 });
 
 describe("areaFocus", () => {
-  it("zoomt auf die Treffer des Kirchspiels", () => {
+  it("zoomt mit Luft auf das ganze Kirchspiel, auch wenn diese Woche nicht überall etwas ist", () => {
     const b = areaFocus(alle, DEFAULT_FILTERS, mit({ kirchspiel: "West" }), KARTE, NOW);
-    expect(b).toEqual({ west: expect.closeTo(8.85), east: expect.closeTo(8.93), south: 54.13, north: 54.21 });
+    expect(b).toEqual({
+      west: expect.closeTo(8.8275, 4),
+      east: expect.closeTo(9.0225, 4),
+      south: expect.closeTo(54.1025, 4),
+      north: expect.closeTo(54.2675, 4),
+    });
   });
 
-  it("nimmt ohne Treffer im Zeitraum die späteren Termine des Gebiets", () => {
+  it("zoomt bei einer Gemeinde auf deren Ort", () => {
     const b = areaFocus(alle, mit({ kirchspiel: "West" }), mit({ kirchspiel: "West", parish: "Neuenkirchen" }), KARTE, NOW);
     expect(b).toEqual({
-      west: expect.closeTo(8.95),
-      east: expect.closeTo(9.03),
-      south: expect.closeTo(54.2),
-      north: expect.closeTo(54.28),
+      west: expect.closeTo(8.93, 4),
+      east: expect.closeTo(9.05, 4),
+      south: expect.closeTo(54.18, 4),
+      north: expect.closeTo(54.3, 4),
     });
   });
 

@@ -44,7 +44,7 @@ describe("cardOuterHeight", () => {
 
 describe("rowHeight", () => {
   it("rechnet Karte, Rahmen und Abstand zusammen", () => {
-    expect(LIST_PADDING_TOP).toBe(16);
+    expect(LIST_PADDING_TOP).toBe(0);
     expect(CARD_GAP).toBe(12);
     expect(rowHeight(1)).toBe(118);
     expect(rowHeight(1.5)).toBe(158);
@@ -62,15 +62,15 @@ describe("dayHeaderHeight", () => {
 
 describe("sheetSnapPx", () => {
   it("liefert bei 100 % die bekannten Stufen für einen und drei Einträge", () => {
-    expect(HANDLE_HEIGHT).toBe(44);
-    // 44 + 16 + 30 (Tages-Überschrift) + 20 + 106 = 216.
-    expect(sheetSnapPx(1)).toEqual({ mid: 216, large: 452 });
+    expect(HANDLE_HEIGHT).toBe(32);
+    // 32 + 30 (Tages-Überschrift) + 20 + 106 = 188.
+    expect(sheetSnapPx(1)).toEqual({ mid: 188, large: 424 });
   });
 
   it("macht bei großer Schrift Platz für drei volle Karten", () => {
     const { mid, large } = sheetSnapPx(1.5);
-    expect(mid).toBe(265);
-    expect(large).toBe(44 + 16 + 39 + 20 + 146 * 3 + 12 * 2);
+    expect(mid).toBe(237);
+    expect(large).toBe(32 + 39 + 20 + 146 * 3 + 12 * 2);
   });
 });
 
