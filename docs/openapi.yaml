@@ -79,7 +79,11 @@ paths:
 
         Nicht öffentliche Kategorien (interne Veranstaltungen, externe
         Raumbuchungen, Kirchengemeinderatssitzungen, Konfirmandenunterricht und
-        die über die Ortsverwaltung ausgeschlossenen) fehlen im Feed.
+        die über die Ortsverwaltung ausgeschlossenen) fehlen im Feed. Ebenso
+        fehlen Proben, Besprechungen, Andachten und Gottesdienste einzelner
+        Kitas und Schulen sowie Termine fremder Veranstalter in
+        Gemeinderäumen. Führen Kirchspiel und Gemeinde denselben Termin, steht
+        nur der Eintrag der Gemeinde im Feed.
 
         Antworten werden server-seitig zwischengespeichert. Fällt ChurchDesk
         vorübergehend aus, bleibt der letzte erfolgreiche Stand stehen, statt

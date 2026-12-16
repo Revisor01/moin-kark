@@ -86,6 +86,18 @@ describe("buildFeatureCollection", () => {
     });
   });
 
+  it("lässt Proben, Besprechungen und doppelt geführte Termine weg", async () => {
+    const parishes = [{ id: 1, title: "St. Michaelisdonn" }];
+    withOrgs({
+      2720: [cdEvent({ id: 1, title: "Christvesper", parishes }), cdEvent({ id: 2, title: "Chorprobe" })],
+      2936: [cdEvent({ id: 3, title: "Christvesper", parishes })],
+      2753: [cdEvent({ id: 4, title: "Runde", categories: [{ id: 1, title: "Mitarbeiterbesprechung", color: 1 }] })],
+    });
+    const fc = await buildFeatureCollection(FROM, TO);
+    expect(fc.features.map((f) => f.properties.id)).toEqual([3]);
+    expect(fc.meta?.total).toBe(1);
+  });
+
   it("liefert genau die Meta-Felder, die die Doku beschreibt", async () => {
     withOrgs({ 2729: [cdEvent({ id: 1 })] });
     const fc = await buildFeatureCollection(FROM, TO);
@@ -228,7 +240,7 @@ describe("buildFeatureCollection", () => {
       2729: [
         cdEvent({
           id: 1,
-          title: "Konfi-Zeit",
+          title: "Vorstellungsgottesdienst der Konfirmanden",
           categories: [{ id: 1, title: "Kinder & Jugend", color: 2 }],
         }),
       ],
@@ -301,6 +313,7 @@ describe("buildFeatureCollection", () => {
       "konfirmandinnen",
       "konfirmandinnen und konfirmanden",
       "konfis",
+      "mitarbeiterbesprechung",
     ]);
   });
 });

@@ -10,6 +10,12 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ### Hinzugefügt
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
+### Geändert
+- Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
+
+### Behoben
+- Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+
 ## [Unreleased] - 1.1.0
 
 ### Hinzugefügt
