@@ -392,11 +392,11 @@ describe("GET /healthz und /status.json", () => {
     buildFeatureCollection.mockResolvedValue(collection([feature()]));
     await app.request("/events.geojson");
 
-    // Eine Stunde alt ist nachts normal.
-    vi.setSystemTime(Date.now() + 61 * 60_000);
+    // Zwei ausgefallene Abrufe sind noch kein Alarm.
+    vi.setSystemTime(Date.now() + 14 * 60_000);
     expect((await app.request("/healthz")).status).toBe(200);
 
-    vi.setSystemTime(Date.now() + 70 * 60_000);
+    vi.setSystemTime(Date.now() + 2 * 60_000);
     const res = await app.request("/healthz");
     expect(res.status).toBe(503);
     expect(((await res.json()) as { status: string }).status).toBe("stale");

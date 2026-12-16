@@ -88,7 +88,8 @@ paths:
         Antworten werden server-seitig zwischengespeichert. Fällt ChurchDesk
         vorübergehend aus, bleibt der letzte erfolgreiche Stand stehen, statt
         eine leere Sammlung zu liefern. Fällt eine einzelne Organisation aus,
-        fehlen ihre Termine — welche das ist, steht in `meta.orgsFailedIds`.
+        bleiben ihre zuletzt gelesenen Termine stehen — welche das ist, steht in
+        `meta.orgsFailedIds`.
 
         Die Antwort trägt einen `ETag` (dieselbe Kennung wie `/version.json`);
         mit `If-None-Match` antwortet der Server bei unverändertem Stand mit
@@ -761,9 +762,10 @@ components:
         orgsFailed:
           type: integer
           description: |
-            Organisationen, die ausgefallen sind. Deren Termine fehlen im Feed,
-            ohne dass die Antwort sonst darauf hinweist — welche es sind, steht
-            in `orgsFailedIds`.
+            Organisationen, die ausgefallen sind. Ihre Termine stammen aus dem
+            letzten erfolgreichen Abruf; nach einem Neustart des Dienstes
+            fehlen sie, bis die Organisation antwortet. Welche es sind, steht in
+            `orgsFailedIds`.
         orgsFailedIds:
           type: array
           description: |
@@ -865,8 +867,8 @@ components:
       description: |
         `ok` — Daten liegen vor, alle Organisationen haben geantwortet.
         `degraded` — Daten liegen vor, mindestens eine Organisation ist
-        ausgefallen oder hat keinen hinterlegten Zugang; deren Termine fehlen
-        im Feed.
+        ausgefallen (ihre letzten Termine bleiben stehen) oder hat keinen
+        hinterlegten Zugang (ihre Termine fehlen).
         `stale` — der letzte erfolgreiche Abruf liegt zu lange zurück.
         `starting` — es liegt noch kein Datenstand vor (Kaltstart).
       enum: [ok, degraded, stale, starting]

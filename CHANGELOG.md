@@ -12,10 +12,10 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Geändert
 - Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
-- Neue und geänderte Termine erscheinen tagsüber nach höchstens etwa 20 Minuten, zwischen 21 und 7 Uhr nach höchstens einer Stunde.
 
 ### Behoben
 - Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+- Antwortet eine Gemeinde vorübergehend nicht, bleiben ihre Termine stehen, statt von der Karte zu verschwinden.
 
 ## [Unreleased] - 1.1.0
 
