@@ -9,3 +9,10 @@
     Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
   </FilesMatch>
 </IfModule>
+
+# Eine Adresse für Suchmaschinen und geteilte Links: www leitet auf die Hauptadresse.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.moin-kark\.de$ [NC]
+  RewriteRule ^ https://moin-kark.de%{REQUEST_URI} [R=301,L]
+</IfModule>

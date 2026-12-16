@@ -3,7 +3,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { serve } from "@hono/node-server";
-import { Hono, type Context } from "hono";
+import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { compress } from "hono/compress";
 import { cors } from "hono/cors";
 import {
@@ -110,6 +110,13 @@ app.use(
     origin: (origin) => (ALLOWED_ORIGINS.includes(origin) ? origin : null),
   })
 );
+
+/** Betriebsseiten gehören nicht in Suchmaschinen. */
+const noIndex: MiddlewareHandler = async (c, next) => {
+  await next();
+  c.header("X-Robots-Tag", "noindex, nofollow");
+};
+for (const path of ["/admin", "/admin/*", "/status", "/status.json"]) app.use(path, noIndex);
 
 // Daran prüft der Deploy, ob wirklich das neue Image antwortet.
 app.get("/", (c) =>

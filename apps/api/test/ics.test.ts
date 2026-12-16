@@ -126,6 +126,25 @@ describe("HTML in der Beschreibung", () => {
   });
 });
 
+describe("Zeichencodes in der Beschreibung", () => {
+  const beschreibung = (html: string) =>
+    veventLines(feature({ descriptionHtml: html }), STAMP)
+      .map(unfold)
+      .find((l) => l.startsWith("DESCRIPTION:"));
+
+  it("wandelt gültige Zeichencodes um", () => {
+    expect(beschreibung("<p>10&#8211;12 Uhr</p>")).toBe(
+      "DESCRIPTION:10–12 Uhr\\n\\nKirchengemeinde Büsum\\n\\nhttps://moin-kark.de/event/7"
+    );
+  });
+
+  it("lässt einen ungültigen Zeichencode weg, statt den ganzen Kalender zu kippen", () => {
+    expect(beschreibung("<p>Vor&#99999999;her und &#55296;nachher</p>")).toBe(
+      "DESCRIPTION:Vorher und nachher\\n\\nKirchengemeinde Büsum\\n\\nhttps://moin-kark.de/event/7"
+    );
+  });
+});
+
 describe("buildCalendar", () => {
   it("hat Kopf, Zeitzone, CRLF überall und keine Zeile über 75 Oktette", () => {
     const ics = buildCalendar([feature({ summary: "x".repeat(300) })], { name: "Moin Kark", stamp: STAMP });

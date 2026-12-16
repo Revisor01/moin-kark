@@ -27,6 +27,12 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Die Android-App verlangt keine Berechtigungen mehr für Speicher und für Einblendungen über anderen Apps; gebraucht hat sie beide nie. Auf dem iPhone entfällt die Angabe zu Bewegungsdaten.
 - Die anonyme Nutzungszählung unterscheidet jetzt richtig, ob ein Termin aus Karte, Liste oder Merkliste geöffnet wurde, zählt jeden Filter und das Teilen nur, wenn wirklich geteilt wurde.
 
+### Geändert
+- Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
+
+### Behoben
+- Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+
 ## [Unreleased] - 1.1.0
 
 ### Hinzugefügt
@@ -44,9 +50,14 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Karte im Browser: Ein geöffneter Termin steht in der Adresszeile und im Seitentitel, Screenreader erfahren Namen und Stufe von Willkommen und Liste, das Herz in der Liste ist größer, Kategorien sind besser lesbar.
 - Geteilte Termin-Links tragen für Suchmaschinen den kurzen Titel, das Ende, den Ort mit Anschrift und die Gemeinde als Veranstalter.
 - Die Landingpage lädt auf dem Handy kleinere Bilder.
+- Landingpage: Die Knöpfe für App Store und Google Play führen in die Stores.
+- Landingpage: beschreibt die Suche, nennt die Gemeinden ohne eigenes Bild und trägt keine veraltete Versionsnummer mehr; die Adresse mit „www“ führt auf die Hauptadresse.
 - Landingpage: Kalender-Abos je Kirchspiel, Helgoland genannt, keine feste Gemeindezahl mehr, „Datensparsam“ beschreibt die anonyme Nutzungszählung genau, Knöpfe mit besserem Kontrast.
 
 ### Behoben
+- Konfirmanden-Termine erscheinen nicht mehr in Karte und Liste, auch wenn die Gemeinde die Kategorie „Konfirmand:innen“ schreibt.
+- Die offene App lädt die Termine und ihre Bilder nur noch neu, wenn sich wirklich etwas geändert hat, statt alle fünf Minuten.
+- Ein Kalender-Abo fällt nicht mehr aus, wenn eine Terminbeschreibung ein ungültiges Sonderzeichen enthält.
 - Helgoland liegt jetzt auf der Karte: Die Insel ist erreichbar und nicht mehr ausgegraut, ihre Termine erscheinen auf der Karte und in der Liste.
 - iPhone: Die App meldet sich jetzt als deutschsprachig; Datumsauswahl und Systemknöpfe erscheinen auf Deutsch, der App Store nennt Deutsch als Sprache.
 

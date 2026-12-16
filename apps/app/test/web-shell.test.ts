@@ -145,6 +145,36 @@ describe("Landingpage: Texte, Kontrast, Kalender-Abos", () => {
     ]);
   });
 
+  it("nennt die Hauptadresse als maßgeblich und leitet www dorthin um", () => {
+    expect(landing).toContain('<link rel="canonical" href="https://moin-kark.de/">');
+    const htaccess = readFileSync(`${webDir}.htaccess`, "utf8");
+    expect(htaccess).toContain("RewriteCond %{HTTP_HOST} ^www\\.moin-kark\\.de$ [NC]");
+    expect(htaccess).toContain("RewriteRule ^ https://moin-kark.de%{REQUEST_URI} [R=301,L]");
+  });
+
+  it("trägt im Fuß keine Versionsnummer, die von Hand veraltet", () => {
+    expect(landing).toContain('<p class="appver">Moin Kark</p>');
+    expect(landing).not.toMatch(/Moin Kark v?\d/);
+  });
+
+  it("beschreibt Suche und Filter und nennt die Gemeinden ohne Bild", () => {
+    expect(landing).toContain("<h3>Suchen und filtern</h3>");
+    expect(landing).not.toContain("Filtern statt suchen");
+    expect(landing).toMatch(
+      /Noch ohne Bild, aber auf der Karte: Helgoland, Lunden, Tellingstedt,\s+Nordhastedt, Süderhastedt und Lohe-Rickelshof\./
+    );
+  });
+
+  it("führt mit den Store-Knöpfen in beide Stores", () => {
+    const ziele = [...landing.matchAll(/<a class="store-badge" href="([^"]+)">/g)].map((m) => m[1]);
+    expect(ziele).toEqual([
+      "https://apps.apple.com/de/app/id6781438884",
+      "https://play.google.com/store/apps/details?id=de.godsapp.moinkark",
+    ]);
+    expect(landing).not.toContain('aria-disabled="true"');
+    expect(landing).not.toMatch(/Bald (im|bei)|demnächst/);
+  });
+
   it("hat robots.txt und Sitemap auf beiden Seiten", () => {
     expect(readFileSync(`${webDir}robots.txt`, "utf8")).toContain("Sitemap: https://moin-kark.de/sitemap.xml");
     expect(readFileSync(`${webDir}sitemap.xml`, "utf8")).toContain("<loc>https://moin-kark.de/</loc>");
