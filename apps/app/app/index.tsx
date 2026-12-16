@@ -32,6 +32,7 @@ import { shouldShowOnboarding } from "../lib/onboardingGate";
 import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
 import { staleNoticeText } from "../lib/staleNotice";
+import { DITHMARSCHEN } from "../lib/mapStyle";
 import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
   cancelForEvent,
@@ -48,6 +49,7 @@ import {
   activeFilterLabels,
   applyFilters,
   categoryTitles,
+  areaFocus,
   isInDithmarschen,
   isPast,
   sortByStart,
@@ -57,6 +59,12 @@ import {
 import { colors, glyph, mapColors, radius, sizes, spacing, text } from "../lib/theme";
 
 const WIDE_BREAKPOINT = 900;
+
+/** Vom Listen-Blatt in Ruhestellung verdeckte Höhe der Karte. */
+const SHEET_COVER = 184;
+
+const [WEST, SOUTH, EAST, NORTH] = DITHMARSCHEN.bounds;
+const MAP_BOUNDS: Bounds = { west: WEST, south: SOUTH, east: EAST, north: NORTH };
 
 /** Erinnerungs-Stufe → Messwert als Tabelle, damit der Typecheck neue Stufen meldet. */
 const VORLAUF: Record<ReminderPref, string> = {
@@ -85,6 +93,7 @@ export default function Home() {
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [flyToken, setFlyToken] = useState(0);
   const [overviewToken, setOverviewToken] = useState(0);
+  const [focusBounds, setFocusBounds] = useState<Bounds | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [licensesOpen, setLicensesOpen] = useState(false);
@@ -142,6 +151,9 @@ export default function Home() {
     const next = { ...filters, ...patch };
     for (const filter of filterUsage(filters, next, reset)) track("filter-genutzt", { filter });
     setFilters(next);
+    const focus = areaFocus(allFeatures, filters, next, MAP_BOUNDS);
+    if (focus === "overview") setOverviewToken((t) => t + 1);
+    else if (focus) setFocusBounds(focus);
   };
   const queryAtOpen = useRef("");
   const openFilters = () => {
@@ -270,7 +282,7 @@ export default function Home() {
   const visibleBounds = useMemo<Bounds | null>(() => {
     if (!bounds || isWide) return bounds;
     const span = bounds.north - bounds.south;
-    const frac = mapAreaHeight > 0 ? Math.min(0.5, 184 / mapAreaHeight) : 0.28;
+    const frac = mapAreaHeight > 0 ? Math.min(0.5, SHEET_COVER / mapAreaHeight) : 0.28;
     return { ...bounds, south: bounds.south + span * frac };
   }, [bounds, isWide, mapAreaHeight]);
 
@@ -467,6 +479,8 @@ export default function Home() {
       onBoundsChange={setBounds}
       flyToUserToken={flyToken}
       flyToOverviewToken={overviewToken}
+      focusBounds={focusBounds}
+      coveredBottom={isWide ? 0 : SHEET_COVER}
     />
   );
 

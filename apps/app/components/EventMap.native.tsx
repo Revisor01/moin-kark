@@ -34,6 +34,8 @@ export default function EventMap({
   onBoundsChange,
   flyToUserToken,
   flyToOverviewToken,
+  focusBounds,
+  coveredBottom = 0,
 }: EventMapProps) {
   const cameraRef = useRef<CameraRef>(null);
   const sourceRef = useRef<GeoJSONSourceRef>(null);
@@ -69,6 +71,12 @@ export default function EventMap({
       duration: 700,
     });
   }, [flyToOverviewToken]);
+
+  useEffect(() => {
+    if (!focusBounds) return;
+    const { west, south, east, north } = focusBounds;
+    cameraRef.current?.fitBounds([west, south, east, north], { padding: { top: 72, right: 32, bottom: 32 + coveredBottom, left: 32 }, duration: 700 });
+  }, [focusBounds]);
 
   // Zeitfenster nach einem Pin-Tap, falls eine Plattform ihn ohne `features` weiterreicht.
   const lastPinPressRef = useRef(0);

@@ -52,9 +52,9 @@ export interface Bounds {
   north: number;
 }
 
-/** Ob ein Punkt grob in Dithmarschen liegt; sonst fällt „Zu meinem Standort“ auf die Übersicht zurück. */
+/** Ob ein Punkt grob in Dithmarschen oder auf Helgoland liegt; sonst fällt „Zu meinem Standort“ auf die Übersicht zurück. */
 export function isInDithmarschen(loc: LatLng): boolean {
-  return loc.lat >= 53.7 && loc.lat <= 54.6 && loc.lng >= 8.2 && loc.lng <= 9.7;
+  return loc.lat >= 53.7 && loc.lat <= 54.6 && loc.lng >= 7.7 && loc.lng <= 9.7;
 }
 
 function inBounds(f: EventFeature, b: Bounds): boolean {
@@ -253,6 +253,8 @@ export function applyFilters(
 ): EventFeature[] {
   const now = ctx.now ?? new Date();
   const searching = searchKey(filters.query ?? "") !== "";
+  // Wer ein Gebiet wählt, will alle Termine dort, nicht nur die im Ausschnitt.
+  const area = filters.kirchspiel !== null || filters.parish !== null;
   return features.filter((f) => {
     // Vergangene Events IMMER raus (Endzeit liegt in der Vergangenheit).
     if (isPast(f, now)) return false;
@@ -269,9 +271,53 @@ export function applyFilters(
     if (filters.kirchspiel && f.properties.kirchspiel !== filters.kirchspiel) return false;
     // Mehrfach zugeordnete Events zählen zu jeder ihrer Gemeinden.
     if (filters.parish && !eventParishes(f.properties).includes(filters.parish)) return false;
-    if (ctx.bounds && !searching && !inBounds(f, ctx.bounds)) return false;
+    if (ctx.bounds && !searching && !area && !inBounds(f, ctx.bounds)) return false;
     return true;
   });
+}
+
+/** Mindestmaß des Ausschnitts in Grad, damit ein einzelner Ort nicht bis auf die Straße zoomt. */
+const MIN_SPAN = 0.08;
+
+/** Westlich davon liegt nur Helgoland. */
+const MAINLAND_WEST = 8.2;
+
+/** Ausschnitt um alle Termine innerhalb von `within`; null, wenn keiner darin liegt. */
+export function boundsOf(features: EventFeature[], within: Bounds): Bounds | null {
+  const inside = features.filter((f) => inBounds(f, within)).map((f) => f.geometry.coordinates);
+  if (inside.length === 0) return null;
+  // Festland und Insel zusammen ergäben einen Ausschnitt voller Nordsee.
+  const mainland = inside.filter(([lng]) => lng >= MAINLAND_WEST);
+  const points = mainland.length > 0 ? mainland : inside;
+  const lngs = points.map(([lng]) => lng);
+  const lats = points.map(([, lat]) => lat);
+  const [west, east] = widen(Math.min(...lngs), Math.max(...lngs));
+  const [south, north] = widen(Math.min(...lats), Math.max(...lats));
+  return { west, south, east, north };
+}
+
+function widen(min: number, max: number): [number, number] {
+  const missing = Math.max(0, MIN_SPAN - (max - min)) / 2;
+  return [min - missing, max + missing];
+}
+
+/**
+ * Wohin die Karte nach einer Filteränderung zoomt: auf das gewählte Gebiet, bei „Alle“ auf die Übersicht,
+ * sonst `undefined` (stehen bleiben). Ohne Treffer im Zeitraum zählen alle kommenden Termine des Gebiets.
+ */
+export function areaFocus(
+  features: EventFeature[],
+  prev: Filters,
+  next: Filters,
+  within: Bounds,
+  now: Date = new Date()
+): Bounds | "overview" | undefined {
+  if (prev.kirchspiel === next.kirchspiel && prev.parish === next.parish) return undefined;
+  if (next.kirchspiel === null && next.parish === null) return "overview";
+  const hits = boundsOf(applyFilters(features, next, { now }), within);
+  if (hits) return hits;
+  const whole: Filters = { ...DEFAULT_FILTERS, date: "all", kirchspiel: next.kirchspiel, parish: next.parish };
+  return boundsOf(applyFilters(features, whole, { now }), within) ?? "overview";
 }
 
 const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {

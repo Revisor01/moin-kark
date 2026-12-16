@@ -42,6 +42,8 @@ export default function EventMap({
   onBoundsChange,
   flyToUserToken,
   flyToOverviewToken,
+  focusBounds,
+  coveredBottom = 0,
 }: EventMapProps) {
   const mapRef = useRef<MapRef>(null);
 
@@ -86,6 +88,12 @@ export default function EventMap({
       duration: 700,
     });
   }, [flyToOverviewToken]);
+
+  useEffect(() => {
+    if (!focusBounds) return;
+    const { west, south, east, north } = focusBounds;
+    mapRef.current?.fitBounds([west, south, east, north], { padding: { top: 72, right: 32, bottom: 32 + coveredBottom, left: 32 }, duration: 700 });
+  }, [focusBounds]);
 
   const onClick = useCallback(
     (e: MapLayerMouseEvent) => {

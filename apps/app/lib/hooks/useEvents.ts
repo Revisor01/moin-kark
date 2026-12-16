@@ -60,13 +60,13 @@ export function useEvents() {
   const versionRef = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
-    const check = async () => {
-      if (AppState.currentState !== "active") return;
+    const check = async (atStart = false) => {
+      if (!atStart && AppState.currentState !== "active") return;
       try {
         const v = await fetchVersion();
         if (cancelled) return;
         if (versionRef.current === null) {
-          versionRef.current = v; // erster Lauf: nur merken
+          versionRef.current = v; // erster Erfolg: nur merken
         } else if (versionRef.current !== v) {
           versionRef.current = v;
           refetch();
@@ -75,7 +75,9 @@ export function useEvents() {
         // Netzfehler ignorieren — beim nächsten Durchlauf erneut versuchen.
       }
     };
-    const id = setInterval(check, 5 * 60 * 1000);
+    // Schon beim Start merken, sonst fiele eine Änderung in den ersten 5 Minuten nicht auf.
+    void check(true);
+    const id = setInterval(() => void check(), 5 * 60 * 1000);
     return () => {
       cancelled = true;
       clearInterval(id);

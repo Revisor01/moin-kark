@@ -17,6 +17,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung: frühestens drei Tage nach dem ersten Start, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
 ### Geändert
+- Wer ein Kirchspiel oder eine Gemeinde wählt, sieht alle Termine dort; die Karte zoomt auf das Gebiet und bei „Alle“ zurück auf den ganzen Kirchenkreis.
 - Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.
 - Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 
@@ -24,6 +25,8 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Ein Termin mit einem ungültigen Sonderzeichen in der Beschreibung lässt sich wieder öffnen.
 - Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
 - Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+- „Zu meinem Standort“ funktioniert auch auf Helgoland.
+- Terminänderungen in den ersten Minuten nach dem Öffnen erreichen jetzt auch die offene App.
 - Das Startbild zeigt das Zeichen der App mit sauberem Rand, ohne ausgefransten Schatten, und in denselben Farben wie das App-Symbol.
 
 ### Sonstiges
