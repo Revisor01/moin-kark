@@ -52,6 +52,8 @@ describe("Platzhalter-Motive", () => {
     for (const m of MOTIVE) {
       expect(existsSync(join(ASSETS, `ph-${m}.jpg`)), `ph-${m}.jpg fehlt`).toBe(true);
       expect(existsSync(join(ASSETS, `ph-${m}-wide.jpg`)), `ph-${m}-wide.jpg fehlt`).toBe(true);
+      expect(existsSync(join(ASSETS, `ph-${m}-abend.jpg`)), `ph-${m}-abend.jpg fehlt`).toBe(true);
+      expect(existsSync(join(ASSETS, `ph-${m}-abend-wide.jpg`)), `ph-${m}-abend-wide.jpg fehlt`).toBe(true);
     }
   });
 
@@ -103,7 +105,7 @@ describe("Zuordnung Gemeinde → Motiv", () => {
     for (const k of schluessel) {
       const muster = new RegExp(`(^|[{,\\s])"?${k.replace(".", "\\.")}"?:`, "gu");
       const treffer = quelle.match(muster)?.length ?? 0;
-      expect(treffer, `„${k}" steht ${treffer}× statt 2× (Liste + Detail)`).toBe(2);
+      expect(treffer, `„${k}" steht ${treffer}× statt 4× (Liste + Detail, Tag + Abend)`).toBe(4);
     }
   });
 
@@ -112,7 +114,23 @@ describe("Zuordnung Gemeinde → Motiv", () => {
     for (const m of MOTIVE) {
       expect(quelle, `ph-${m}.jpg wird nirgends eingebunden`).toContain(`ph-${m}.jpg`);
       expect(quelle, `ph-${m}-wide.jpg wird nirgends eingebunden`).toContain(`ph-${m}-wide.jpg`);
+      expect(quelle, `ph-${m}-abend.jpg wird nirgends eingebunden`).toContain(`ph-${m}-abend.jpg`);
+      expect(quelle, `ph-${m}-abend-wide.jpg wird nirgends eingebunden`).toContain(`ph-${m}-abend-wide.jpg`);
     }
+  });
+
+  it("nimmt abends je Gemeinde dasselbe Motiv wie am Tag", () => {
+    const tabelle = (name: string) => {
+      const block = new RegExp(`const ${name}: [^{]*\\{([^}]*)\\}`).exec(quelle)?.[1] ?? "";
+      return [...block.matchAll(/^ {2}"?([^":\n]+)"?: require\("\.\.\/assets\/ph-([\w-]+)\.jpg"\)/gm)].map(
+        (m) => [m[1], m[2]]
+      );
+    };
+    const tag = tabelle("ORT_PLACEHOLDERS");
+    expect(tag).toHaveLength(schluessel.length);
+    expect(tabelle("ORT_PLACEHOLDERS_WIDE")).toEqual(tag.map(([k, v]) => [k, `${v}-wide`]));
+    expect(tabelle("ORT_ABEND")).toEqual(tag.map(([k, v]) => [k, `${v}-abend`]));
+    expect(tabelle("ORT_ABEND_WIDE")).toEqual(tag.map(([k, v]) => [k, `${v}-abend-wide`]));
   });
 
   it("schreibt Schlüssel klein — sonst greift der Abgleich nie", () => {

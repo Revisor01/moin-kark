@@ -27,6 +27,7 @@ import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
 import { placeholderFor } from "../lib/placeholders";
+import { useAbend } from "../lib/abend";
 import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
 import { badgeColorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
@@ -75,6 +76,7 @@ const DESC_MIN_HEIGHT = 132;
 export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggleSave }: Props) {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
+  const abend = useAbend();
   // Feste Höhe, nur so scrollt die ScrollView zuverlässig bis zum Maps-Button.
   const sheetHeight = Math.min(winH * 0.88, winH - insets.top - spacing.xl);
 
@@ -159,7 +161,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
       {/* Kein Event-Bild → wechselndes Dithmarschen-Motiv, stabil pro Event. */}
       <Image
         source={
-          p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide")
+          p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide", abend)
         }
         style={styles.hero}
         resizeMode="cover"

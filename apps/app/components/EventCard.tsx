@@ -5,6 +5,7 @@ import { formatEventTime } from "../lib/filters";
 import { CARD_MAX_FONT_SCALE, cardOuterHeight } from "../lib/listLayout";
 import { colorForCategory, colors, glyph, radius, shadow, spacing, text, textColorForCategory } from "../lib/theme";
 import { placeholderFor } from "../lib/placeholders";
+import { useAbend } from "../lib/abend";
 
 interface Props {
   feature: EventFeature;
@@ -21,6 +22,7 @@ function EventCard({ feature, active, onPress, saved, onToggleSave }: Props) {
   const p = feature.properties;
   // fontScale aus dem Hook, damit eine geänderte Systemschrift ohne Neustart greift.
   const { fontScale } = useWindowDimensions();
+  const abend = useAbend();
   const height = cardOuterHeight(fontScale);
   const cat = p.categories[0]?.title;
   const accent = colorForCategory(cat);
@@ -53,7 +55,7 @@ function EventCard({ feature, active, onPress, saved, onToggleSave }: Props) {
         {/* Kein Foto → wechselndes Dithmarschen-Motiv (stabil pro Event, s.
             lib/placeholders.ts), hier quadratisch mittig zugeschnitten. */}
         <Image
-          source={p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city)}
+          source={p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "card", abend)}
           // Höhe inline, sonst zieht das Bild im Web die Zelle auf seine eigene Höhe.
           style={[styles.thumb, { height }]}
           resizeMode="cover"

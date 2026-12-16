@@ -83,9 +83,9 @@ describe("Bildnachweise", () => {
   });
 
   it("decken jedes Bild im Asset-Ordner ab", () => {
-    const eigen = /^(ph-[a-z]+(-wide)?\.jpg|kkd-logo\.png|bird\.png|favicon\.png|splash-icon\.(png|svg)|notification-icon\.png|icon(-ios-(dark|light|tinted))?\.png|android-icon-(background|foreground|monochrome)\.png)$/;
+    const eigen = /^(ph-[a-z]+(-abend)?(-wide)?\.jpg|kkd-logo\.png|bird\.png|favicon\.png|splash-icon\.(png|svg)|notification-icon\.png|icon(-ios-(dark|light|tinted))?\.png|android-icon-(background|foreground|monochrome)\.png)$/;
     const bilder = readdirSync(new URL("../assets/", import.meta.url)).filter((f) => /\.(jpe?g|png|webp|gif|svg)$/i.test(f));
-    expect(bilder.filter((f) => f.startsWith("ph-"))).toHaveLength(40);
+    expect(bilder.filter((f) => f.startsWith("ph-"))).toHaveLength(80);
     expect(bilder.filter((f) => !eigen.test(f))).toEqual([]);
   });
 });
