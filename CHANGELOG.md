@@ -33,6 +33,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Sonstiges
 - Die Android-App verlangt keine Berechtigungen mehr für Speicher und für Einblendungen über anderen Apps; gebraucht hat sie beide nie. Auf dem iPhone entfällt die Angabe zu Bewegungsdaten.
+- Die technischen Bausteine der App sind auf dem neuesten Stand, bekannte Sicherheitslücken darin sind geschlossen.
 - Die anonyme Nutzungszählung unterscheidet jetzt richtig, ob ein Termin aus Karte, Liste oder Merkliste geöffnet wurde, zählt jeden Filter und das Teilen nur, wenn wirklich geteilt wurde.
 
 ## [1.1.0] - 2026-12-16
