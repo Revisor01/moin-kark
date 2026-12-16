@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type RefObject } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { EventFeature } from "@moinkark/shared";
 import EventCard from "./EventCard";
 import { CARD_GAP, CARD_MAX_FONT_SCALE, LIST_PADDING_TOP, dayHeaderHeight } from "../lib/listLayout";
 import { buildRows, rowLayouts, type ListRow } from "../lib/listRows";
 import { colors, spacing, text } from "../lib/theme";
+import type { ViewRef } from "../lib/tour";
 
 /** Kleine Atempause unter dem letzten Eintrag; die Liste endet exakt an der Sheet-Kante. */
 const TAIL_SPACE = spacing.xl;
@@ -24,6 +25,8 @@ interface Props {
   refreshing?: boolean;
   /** Liste steckt im ziehbaren Sheet → kein RefreshControl (blockiert dort das Scrollen). */
   inSheet?: boolean;
+  /** Geht an das Herz der ersten Karte. */
+  firstHeartRef?: RefObject<ViewRef | null>;
 }
 
 export default function EventList({
@@ -37,10 +40,12 @@ export default function EventList({
   onRefresh,
   refreshing = false,
   inSheet = false,
+  firstHeartRef,
 }: Props) {
   const { fontScale } = useWindowDimensions();
 
   const rows = useMemo(() => buildRows(features, new Date(now)), [features, now]);
+  const firstId = features[0]?.properties.id;
   const layouts = useMemo(() => rowLayouts(rows, fontScale), [rows, fontScale]);
 
   // Handler direkt durchreichen, eine Hülle mit eigenen Funktionen hebelte das memo der Karte aus.
@@ -63,10 +68,11 @@ export default function EventList({
             onPress={onSelect}
             saved={isSaved?.(item.feature.properties.id)}
             onToggleSave={onToggleSave}
+            heartRef={item.feature.properties.id === firstId ? firstHeartRef : undefined}
           />
         </View>
       ),
-    [selectedId, onSelect, isSaved, onToggleSave, fontScale]
+    [selectedId, onSelect, isSaved, onToggleSave, fontScale, firstId, firstHeartRef]
   );
 
   // Feste Höhen je Zeilenart, damit FlatList rechnet statt misst.

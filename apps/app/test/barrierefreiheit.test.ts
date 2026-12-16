@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
 
 describe("Barrierefreiheit der Karte", () => {
-  it("gibt dem Willkommen-Dialog einen Namen", () => {
-    expect(read("components/OnboardingOverlay.tsx")).toContain('"aria-label": "Willkommen bei Moin Kark"');
+  it("gibt der Einführung einen Namen", () => {
+    expect(read("components/Tour.tsx")).toContain('"aria-label": "Einführung"');
   });
 
   it("nennt dem Listen-Griff Wert und Bereich auch im Browser", () => {
@@ -52,7 +52,7 @@ describe("Barrierefreiheit der Karte", () => {
     expect(read("app/index.tsx")).not.toContain("OpenStreetMap");
   });
 
-  it("erklärt im Willkommen, wo die Merkliste liegt", () => {
-    expect(read("components/OnboardingOverlay.tsx")).toContain("oben rechts mit dem Herz");
+  it("erklärt in der Einführung, wo die Merkliste liegt", () => {
+    expect(read("components/Tour.tsx")).toContain("Das Herz oben rechts öffnet deine Merkliste.");
   });
 });

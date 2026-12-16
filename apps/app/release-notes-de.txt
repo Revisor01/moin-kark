@@ -1,8 +1,8 @@
 Neu in 1.2:
 – Wird es dunkel, geht in den Kirchen das Licht an.
+– Neu beim ersten Start: eine kurze Einführung zum Mitmachen.
 – Die Liste ist nach Tagen gegliedert, die geltenden Filter stehen darüber.
 – Kirchspiel oder Gemeinde wählen: Die Karte zoomt dorthin, die Liste zeigt alle Termine dort.
 – Links, Mailadressen und Telefonnummern im Termin lassen sich antippen.
-– Bildnachweis unter dem Bild.
 – Ohne Verbindung siehst du, von wann der Stand ist.
 – Besser lesbare Marken, sauberes Startbild, weniger Berechtigungen.

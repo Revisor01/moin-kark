@@ -21,6 +21,9 @@ export const HANDLE_HEIGHT = 32;
 /** Sichtbare Höhe des zugeklappten Sheets, mindestens ein voller Fingertipp. */
 export const SHEET_SMALL_PX = 44;
 
+/** Höchste Stufe des Sheets als Anteil der Kartenfläche. */
+export const SHEET_FULL_FRACTION = 0.92;
+
 /** Systemschrift-Faktor auf den Bereich begrenzen, in dem die Karte mitwächst. */
 export function clampFontScale(fontScale: number): number {
   if (!Number.isFinite(fontScale) || fontScale < 1) return 1;

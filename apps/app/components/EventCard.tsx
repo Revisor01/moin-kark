@@ -1,9 +1,10 @@
-import { memo } from "react";
+import { memo, type RefObject } from "react";
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { displayTitle, eventParishLabels, type EventFeature } from "@moinkark/shared";
 import { formatEventTime } from "../lib/filters";
 import { CARD_MAX_FONT_SCALE, cardOuterHeight } from "../lib/listLayout";
 import { colorForCategory, colors, glyph, radius, shadow, spacing, text, textColorForCategory } from "../lib/theme";
+import type { ViewRef } from "../lib/tour";
 import { placeholderFor } from "../lib/placeholders";
 import { useAbend } from "../lib/abend";
 
@@ -16,9 +17,11 @@ interface Props {
   saved?: boolean;
   /** Herz antippen → merken/entfernen. Wenn nicht gesetzt, kein Herz. */
   onToggleSave?: (id: number) => void;
+  /** Herz der ersten Karte, darauf zeigt die Einführung. */
+  heartRef?: RefObject<ViewRef | null>;
 }
 
-function EventCard({ feature, active, onPress, saved, onToggleSave }: Props) {
+function EventCard({ feature, active, onPress, saved, onToggleSave, heartRef }: Props) {
   const p = feature.properties;
   // fontScale aus dem Hook, damit eine geänderte Systemschrift ohne Neustart greift.
   const { fontScale } = useWindowDimensions();
@@ -87,6 +90,7 @@ function EventCard({ feature, active, onPress, saved, onToggleSave }: Props) {
       </Pressable>
       {onToggleSave ? (
         <Pressable
+          ref={heartRef}
           style={styles.heart}
           onPress={() => onToggleSave(p.id)}
           hitSlop={4}

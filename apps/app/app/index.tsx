@@ -21,7 +21,7 @@ import FilterBar from "../components/FilterBar";
 import FilterSheet from "../components/FilterSheet";
 import ProfileSheet from "../components/ProfileSheet";
 import DraggableListSheet from "../components/DraggableListSheet";
-import OnboardingOverlay from "../components/OnboardingOverlay";
+import Tour from "../components/Tour";
 import { useCategories, useEvents } from "../lib/hooks/useEvents";
 import { useLocation } from "../lib/hooks/useLocation";
 import { useSavedSync } from "../lib/hooks/useSavedSync";
@@ -57,6 +57,7 @@ import {
   type Bounds,
   type Filters,
 } from "../lib/filters";
+import type { ViewRef } from "../lib/tour";
 import { colors, glyph, mapColors, radius, sizes, spacing, text } from "../lib/theme";
 
 const WIDE_BREAKPOINT = 900;
@@ -102,17 +103,22 @@ export default function Home() {
   const [sheetHiddenPx, setSheetHiddenPx] = useState(0);
   const [didInitialZoom, setDidInitialZoom] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [raisedCount, setRaisedCount] = useState(0);
+  const [raiseToken, setRaiseToken] = useState(0);
+  const handleRef = useRef<ViewRef>(null);
+  const heartRef = useRef<ViewRef>(null);
+  const profileRef = useRef<ViewRef>(null);
   const [onboardingChecked, setOnboardingChecked] = useState(false);
 
-  // Vor dem Onboarding-Effekt, weil die Begrüßung auch über einem geöffneten Termin liegt.
+  // Vor dem Effekt der Einführung, weil er den Link kennen muss.
   const incomingUrl = useURL();
   const { event: eventParam } = useLocalSearchParams<{ event?: string }>();
   const hasDeepLink =
     (incomingUrl != null && eventIdFromUrl(incomingUrl) !== null) ||
     (typeof eventParam === "string" && /^\d+$/.test(eventParam));
 
-  // Onboarding nur beim allerersten Start zeigen — und nie über einem Termin.
-  const ONBOARDING_KEY = "kkd:onboardingSeen";
+  // Eigener Merker, damit auch Nutzer der alten Begrüßung die Einführung einmal sehen.
+  const ONBOARDING_KEY = "kkd:tourSeen";
   useEffect(() => {
     AsyncStorage.getItem(ONBOARDING_KEY)
       .then((v) => {
@@ -127,13 +133,6 @@ export default function Home() {
   useEffect(() => {
     trackScreen("start");
   }, []);
-
-  const dismissOnboarding = () => {
-    setShowOnboarding(false);
-    AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(() => {});
-    // Jetzt ist der Bildschirm frei und die Erklärung gelesen.
-    requestLocation();
-  };
 
   const allFeatures = data?.features ?? [];
 
@@ -174,12 +173,13 @@ export default function Home() {
       track("termin-gemerkt", { aktion: wasSaved ? "entfernt" : "gemerkt" });
       if (wasSaved) {
         cancelForEvent(id).catch(() => {});
-      } else if (reminderPref !== "off") {
+      } else if (reminderPref !== "off" && !showOnboarding) {
+        // In der Einführung kommt die Frage nach Mitteilungen erst beim Erinnerungs-Schritt.
         const f = allFeatures.find((x) => x.properties.id === id);
         if (f && (await ensurePermission())) scheduleForEvent(f, reminderPref).catch(() => {});
       }
     },
-    [isSaved, rawToggleSave, reminderPref, allFeatures]
+    [isSaved, rawToggleSave, reminderPref, allFeatures, showOnboarding]
   );
 
   // Erinnerungs-Präferenz ändern → alle gemerkten Events neu planen.
@@ -188,6 +188,18 @@ export default function Home() {
     track("erinnerung-gesetzt", { vorlauf: VORLAUF[p] });
     if (p !== "off") await ensurePermission();
     rescheduleAll(savedFeatures, p).catch(() => {});
+  };
+
+  const tourOpen =
+    showOnboarding && savedLoaded && reminderLoaded && !isLoading && !isError && selectedId === null && !filtersOpen && !profileOpen;
+  const endTour = async (chosen: ReminderPref | null) => {
+    setShowOnboarding(false);
+    AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(() => {});
+    // Übersprungen, aber schon etwas gemerkt: die Voreinstellung soll trotzdem erinnern.
+    const pref = chosen ?? (Platform.OS !== "web" && saved.size > 0 && reminderPref !== "off" ? reminderPref : null);
+    if (pref) await onReminderPref(pref).catch(() => {});
+    // Erst jetzt nach dem Standort fragen, zwei Systemdialoge zugleich gehen nicht.
+    requestLocation();
   };
 
   // Außerhalb Dithmarschens auf die Übersicht, sonst filtert der Ausschnitt die Liste auf 0.
@@ -264,19 +276,21 @@ export default function Home() {
     if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       const target = resolveBackPress({
+        tourOpen,
         eventOpen: selectedId !== null,
         filtersOpen,
         profileOpen,
         licensesOpen,
       });
-      if (target === "event") setSelectedId(null);
+      if (target === "tour") endTour(null);
+      else if (target === "event") setSelectedId(null);
       else if (target === "filters") closeFilters();
       else if (target === "licenses") setLicensesOpen(false);
       else if (target === "profile") setProfileOpen(false);
       return target !== null;
     });
     return () => sub.remove();
-  }, [selectedId, filtersOpen, profileOpen, licensesOpen]);
+  }, [selectedId, filtersOpen, profileOpen, licensesOpen, tourOpen, endTour]);
 
   // Die Liste folgt nur dem sichtbaren Teil über dem Sheet (etwa 0.28 der Höhe).
   const visibleBounds = useMemo<Bounds | null>(() => {
@@ -370,6 +384,7 @@ export default function Home() {
         </Text>
       </View>
       <TouchableOpacity
+        ref={profileRef}
         style={styles.profileBtn}
         onPress={() => { setProfileOpen(true); track("bereich-geoeffnet", { bereich: "profil" }); }}
         accessibilityRole="button"
@@ -406,6 +421,24 @@ export default function Home() {
       onToggleSave={toggleSave}
     />
   );
+
+  const tour = tourOpen && (isWide || mapAreaHeight > 0) ? (
+    <Tour
+      wide={isWide}
+      hasEvents={filtered.length > 0}
+      mapAreaHeight={mapAreaHeight}
+      sheetHiddenPx={sheetHiddenPx}
+      handleRef={handleRef}
+      heartRef={heartRef}
+      profileRef={profileRef}
+      firstEventId={filtered[0]?.properties.id}
+      raisedCount={raisedCount}
+      savedSize={saved.size}
+      onRaise={() => setRaiseToken((t) => t + 1)}
+      reminderPref={reminderPref}
+      onDone={endTour}
+    />
+  ) : null;
 
   if (isLoading) {
     return (
@@ -496,7 +529,7 @@ export default function Home() {
               einem offenen Sheet gelten. */}
           <View style={styles.listPane} collapsable={false}>
             {filterBar}
-            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
+            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} firstHeartRef={heartRef} onRefresh={refetch} refreshing={isFetching} />
           </View>
           <View style={styles.mapPane}>{map}</View>
         </View>
@@ -509,7 +542,7 @@ export default function Home() {
           isSaved={selectedFeature ? isSaved(selectedFeature.properties.id) : false}
           onToggleSave={toggleSave}
         />
-        <OnboardingOverlay visible={showOnboarding} onDone={dismissOnboarding} />
+        {tour}
       </View>
     );
   }
@@ -538,11 +571,14 @@ export default function Home() {
             availableHeight={mapAreaHeight}
             bottomInset={insets.bottom}
             onHiddenBottomChange={setSheetHiddenPx}
+            onRaised={() => setRaisedCount((n) => n + 1)}
+            raiseToken={raiseToken}
+            handleRef={handleRef}
           >
             {/* Endabstand = Safe Area + verdeckter Sheet-Anteil: als Scroll-Inhalt,
                 nicht als Container-Padding — sonst sind die letzten Einträge
                 nicht erreichbar. */}
-            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} inSheet />
+            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} firstHeartRef={heartRef} inSheet />
           </DraggableListSheet>
         ) : null}
       </View>
@@ -555,7 +591,7 @@ export default function Home() {
         isSaved={selectedFeature ? isSaved(selectedFeature.properties.id) : false}
         onToggleSave={toggleSave}
       />
-      <OnboardingOverlay visible={showOnboarding} onDone={dismissOnboarding} />
+      {tour}
     </View>
   );
 }
