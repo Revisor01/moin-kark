@@ -7,7 +7,6 @@ services:
     environment:
       TZ: "Europe/Berlin"
       PORT: "8787"
-      CACHE_TTL_MS: "300000"
       DEFAULT_WINDOW_DAYS: "60"
       # Admin-Oberfläche (/admin) für Orts-Korrekturen; ohne Token deaktiviert.
       ADMIN_TOKEN: "${ADMIN_TOKEN}"
