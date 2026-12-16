@@ -392,8 +392,11 @@ describe("GET /healthz und /status.json", () => {
     buildFeatureCollection.mockResolvedValue(collection([feature()]));
     await app.request("/events.geojson");
 
-    // Über 3×TTL (Standard 20 min) hinaus altern lassen.
+    // Eine Stunde alt ist nachts normal.
     vi.setSystemTime(Date.now() + 61 * 60_000);
+    expect((await app.request("/healthz")).status).toBe(200);
+
+    vi.setSystemTime(Date.now() + 70 * 60_000);
     const res = await app.request("/healthz");
     expect(res.status).toBe(503);
     expect(((await res.json()) as { status: string }).status).toBe("stale");
