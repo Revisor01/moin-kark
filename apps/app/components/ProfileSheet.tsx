@@ -4,18 +4,23 @@ import {
   Linking,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
+// Legacy, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
+import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EventFeature } from "@moinkark/shared";
 import type { MapsApp } from "../lib/store";
 import type { ReminderPref } from "../lib/reminders";
+import { REMINDER_CHOICES } from "../lib/reminderChoices";
 import { rateApp, shareApp } from "../lib/share";
 import { colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import { useSwipeClose } from "../lib/swipeClose";
 import Constants from "expo-constants";
 import EventCard from "./EventCard";
 import LicensesSheet from "./LicensesSheet";
@@ -56,6 +61,8 @@ export default function ProfileSheet({
 }: Props) {
   // Vor dem frühen Return: Hooks müssen in jedem Render laufen.
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
+  const swipe = useSwipeClose(visible ? "profil" : null, onClose, winH);
   // Beim nächsten Öffnen des Profils wieder mit dem Profil beginnen.
   useEffect(() => {
     if (!visible) onLicensesOpen(false);
@@ -66,10 +73,13 @@ export default function ProfileSheet({
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>
       {/* Untere Safe Area dazurechnen — sonst liegt die letzte Zeile hinter dem Home-Indicator. */}
+      <Animated.View style={[styles.sheet, swipe.sheetAnim]}>
       <Pressable
-        style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]}
+        style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}
         onPress={(e) => e.stopPropagation()}
       >
+        <GestureDetector gesture={swipe.headGesture}>
+        <View collapsable={false}>
         <View style={styles.grabber} />
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Profil</Text>
@@ -82,8 +92,14 @@ export default function ProfileSheet({
             <Text style={styles.close}>×</Text>
           </TouchableOpacity>
         </View>
+        </View>
+        </GestureDetector>
 
+        <GestureDetector gesture={swipe.bodyGesture}>
         <ScrollView
+          ref={swipe.scrollRef}
+          onScroll={swipe.onScroll}
+          scrollEventThrottle={16}
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scroll}
@@ -128,14 +144,7 @@ export default function ProfileSheet({
             </View>
           ) : (
             <View style={styles.segment}>
-              {(
-                [
-                  ["evening", "Vorabend"],
-                  ["2h", "2 Std vorher"],
-                  ["both", "Beides"],
-                  ["off", "Aus"],
-                ] as [ReminderPref, string][]
-              ).map(([val, label]) => (
+              {REMINDER_CHOICES.map(([val, label]) => (
                 <TouchableOpacity
                   key={val}
                   style={[styles.segmentBtn, reminderPref === val && styles.segmentBtnActive]}
@@ -283,7 +292,9 @@ export default function ProfileSheet({
             </Text>
           </View>
         </ScrollView>
+        </GestureDetector>
       </Pressable>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -319,6 +330,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderStrong,
     marginTop: spacing.sm,
   },
+  inner: { flexShrink: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",

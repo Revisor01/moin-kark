@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
   Image,
   Linking,
@@ -11,13 +11,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 // LegacyScrollView, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
-import { Gesture, GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
@@ -30,6 +25,7 @@ import { placeholderFor } from "../lib/placeholders";
 import { useAbend } from "../lib/abend";
 import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
+import { useSwipeClose } from "../lib/swipeClose";
 import { badgeColorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
 
@@ -80,46 +76,13 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   // Feste Höhe, nur so scrollt die ScrollView zuverlässig bis zum Maps-Button.
   const sheetHeight = Math.min(winH * 0.88, winH - insets.top - spacing.xl);
 
-  // Swipe zum Schließen simultan zur ScrollView, aber nur ganz oben.
-  const translateY = useSharedValue(0);
-  const scrollRef = useRef<ScrollView>(null);
-  // Shared Value, weil der Gesture-Callback auf dem UI-Thread läuft.
-  const atTop = useSharedValue(true);
-  // Im close nicht zurücksetzen, sonst blitzt das Sheet einen Frame auf.
-  const swipeDown = Gesture.Pan()
-    .simultaneousWithExternalGesture(scrollRef)
-    // Erst bei klarer Vertikalbewegung, damit Tipps nicht als Swipe gelten.
-    .activeOffsetY(12)
-    .failOffsetY(-12)
-    .onUpdate((e) => {
-      // Nur mitziehen, wenn oben angekommen UND nach unten gewischt wird.
-      if (!atTop.value || e.translationY <= 0) return;
-      translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (atTop.value && (e.translationY > 120 || e.velocityY > 800)) {
-        translateY.value = withTiming(sheetHeight, { duration: 180 }, () => runOnJS(onClose)());
-      } else {
-        translateY.value = withTiming(0, { duration: 150 });
-      }
-    });
-
-  // Hält atTop aktuell — bei beiden Scroll-Varianten (scrollAll / nur Beschreibung).
-  const onScroll = (e: any) => {
-    atTop.value = e.nativeEvent.contentOffset.y <= 0;
-  };
-  const sheetAnim = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
-
   // An der ID statt am Objekt, sonst wirkt nach einem Refetch jedes Event neu und der Text springt.
   const featureId = feature?.properties.id ?? null;
+  const { bodyGesture, scrollRef, onScroll, sheetAnim } = useSwipeClose(featureId, onClose, sheetHeight);
   useEffect(() => {
-    if (featureId !== null) {
-      translateY.value = 0;
-      atTop.value = true;
-      // Auch die ScrollView zurücksetzen, sonst beginnt ein direkt gewähltes Event mittendrin.
-      scrollRef.current?.scrollTo({ y: 0, animated: false });
-    }
-  }, [featureId, translateY, atTop]);
+    // Sonst beginnt ein direkt gewähltes Event mittendrin.
+    if (featureId !== null) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [featureId, scrollRef]);
 
   if (!feature) return null;
   const p = feature.properties;
@@ -294,7 +257,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               ~37pt = keine zwei Zeilen), weil Bild + Meta-Block den Kopf sehr hoch
               machen. Reicht die Höhe nicht, scrollt stattdessen das ganze Sheet —
               so bleibt der Text immer erreichbar. */}
-          <GestureDetector gesture={swipeDown}>
+          <GestureDetector gesture={bodyGesture}>
             {scrollAll ? (
               <ScrollView
                 ref={scrollRef}

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Linking, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+// Legacy, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
+import { GestureDetector, LegacyFlatList as FlatList } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   DATA_CREDIT,
@@ -14,6 +17,7 @@ import {
   type LicensePackage,
 } from "../lib/credits";
 import { colors, glyph, overlays, radius, sizes, spacing, text } from "../lib/theme";
+import { useSwipeClose } from "../lib/swipeClose";
 
 interface Props {
   onClose: () => void;
@@ -22,6 +26,8 @@ interface Props {
 /** Seite „Bildnachweise und Lizenzen“; liegt in der App, damit sie ohne Netz lesbar ist. */
 export default function LicensesSheet({ onClose }: Props) {
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
+  const swipe = useSwipeClose("lizenzen", onClose, winH);
   const [data, setData] = useState<LicenseData | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -136,7 +142,10 @@ export default function LicensesSheet({ onClose }: Props) {
 
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>
-      <Pressable style={[styles.sheet, { paddingBottom: insets.bottom }]} onPress={(e) => e.stopPropagation()}>
+      <Animated.View style={[styles.sheet, swipe.sheetAnim]}>
+      <Pressable style={[styles.inner, { paddingBottom: insets.bottom }]} onPress={(e) => e.stopPropagation()}>
+        <GestureDetector gesture={swipe.headGesture}>
+        <View collapsable={false}>
         <View style={styles.grabber} />
         <View style={styles.headerRow}>
           <Text style={styles.heading} accessibilityRole="header">{PAGE_TITLE}</Text>
@@ -144,7 +153,13 @@ export default function LicensesSheet({ onClose }: Props) {
             <Text style={styles.close}>×</Text>
           </TouchableOpacity>
         </View>
+        </View>
+        </GestureDetector>
+        <GestureDetector gesture={swipe.bodyGesture}>
         <FlatList
+          ref={swipe.scrollRef}
+          onScroll={swipe.onScroll}
+          scrollEventThrottle={16}
           style={styles.list}
           contentContainerStyle={styles.content}
           data={data?.packages ?? []}
@@ -154,7 +169,9 @@ export default function LicensesSheet({ onClose }: Props) {
           initialNumToRender={20}
           showsVerticalScrollIndicator
         />
+        </GestureDetector>
       </Pressable>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -187,6 +204,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderStrong,
     marginTop: spacing.sm,
   },
+  inner: { flex: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
