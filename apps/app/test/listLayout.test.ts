@@ -65,6 +65,8 @@ describe("sheetSnapPx", () => {
     expect(HANDLE_HEIGHT).toBe(32);
     // 32 + 30 (Tages-Überschrift) + 20 + 106 = 188.
     expect(sheetSnapPx(1)).toEqual({ mid: 188, large: 424 });
+    // Mit Filterzeile bleibt derselbe Eintrag zu sehen.
+    expect(sheetSnapPx(1, 42)).toEqual({ mid: 230, large: 466 });
   });
 
   it("macht bei großer Schrift Platz für drei volle Karten", () => {

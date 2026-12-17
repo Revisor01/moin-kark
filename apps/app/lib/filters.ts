@@ -26,7 +26,7 @@ export interface Filters {
 }
 
 export const DEFAULT_FILTERS: Filters = {
-  date: "week", // Vorauswahl: diese Woche — sonst sind die Cluster riesig
+  date: "week", // Vorauswahl: die nächsten 7 Tage, sonst sind die Cluster riesig
   category: null,
   kirchspiel: null,
   parish: null,
@@ -259,7 +259,7 @@ export function applyFilters(
     // Vergangene Events IMMER raus (Endzeit liegt in der Vergangenheit).
     if (isPast(f, now)) return false;
     if (searching) {
-      // Wer „Krippenspiel“ sucht, will auch die Termine nach dieser Woche finden.
+      // Wer „Krippenspiel“ sucht, will auch die Termine nach den nächsten 7 Tagen finden.
       if (!matchesQuery(f, filters.query)) return false;
     } else if (filters.highlightsOnly) {
       if (!f.properties.highlight) return false;
@@ -330,7 +330,7 @@ export function areaFocus(
 const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {
   all: "Alle Termine",
   today: "Heute",
-  week: "Diese Woche",
+  week: "7 Tage",
   weekend: "Wochenende",
 };
 
@@ -347,20 +347,37 @@ function rangeName(von?: string, bis?: string): string {
   return (von as string) <= (bis as string) ? `${a}–${b}` : `${b}–${a}`;
 }
 
+export interface ActiveFilter {
+  key: "query" | "tips" | "date" | "parish" | "kirchspiel" | "category";
+  label: string;
+  /** Änderung, die nur diesen Filter aufhebt. */
+  clear: Partial<Filters>;
+}
+
 /** Was gerade gilt, in der Reihenfolge der Wirkung; die Suche und die Tipps setzen den Zeitraum außer Kraft. */
-export function activeFilterLabels(filters: Filters, categories: string[] = []): string[] {
-  const labels: string[] = [];
+export function activeFilters(filters: Filters, categories: string[] = []): ActiveFilter[] {
+  const active: ActiveFilter[] = [];
   const query = (filters.query ?? "").replace(/\s+/g, " ").trim();
-  if (searchKey(query) !== "") labels.push(`Suche „${query}“`);
-  else if (filters.highlightsOnly) labels.push("Tipps");
-  else labels.push(filters.date === "range" ? rangeName(filters.rangeFrom, filters.rangeTo) : DATE_NAMES[filters.date]);
-  if (filters.parish) labels.push(parishLabel(filters.parish));
-  else if (filters.kirchspiel) labels.push(`Kirchspiel ${filters.kirchspiel}`);
+  if (searchKey(query) !== "") active.push({ key: "query", label: `Suche „${query}“`, clear: { query: undefined } });
+  else if (filters.highlightsOnly) active.push({ key: "tips", label: "Tipps", clear: { highlightsOnly: false } });
+  else if (filters.date !== "all")
+    active.push({
+      key: "date",
+      label: filters.date === "range" ? rangeName(filters.rangeFrom, filters.rangeTo) : DATE_NAMES[filters.date],
+      clear: { date: "all", rangeFrom: undefined, rangeTo: undefined },
+    });
+  if (filters.parish) active.push({ key: "parish", label: parishLabel(filters.parish), clear: { parish: null } });
+  else if (filters.kirchspiel)
+    active.push({ key: "kirchspiel", label: `Kirchspiel ${filters.kirchspiel}`, clear: { kirchspiel: null } });
   if (filters.category) {
     const key = filters.category;
-    labels.push(categories.find((c) => c.trim().toLowerCase() === key) ?? key);
+    active.push({
+      key: "category",
+      label: categories.find((c) => c.trim().toLowerCase() === key) ?? key,
+      clear: { category: null },
+    });
   }
-  return labels;
+  return active;
 }
 
 /** Arten für den Filter: die Liste des Servers, ohne Netz aus den gespeicherten Terminen abgeleitet. */

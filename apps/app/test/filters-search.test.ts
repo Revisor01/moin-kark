@@ -75,7 +75,7 @@ describe("matchesQuery", () => {
 describe("applyFilters mit Suche", () => {
   const all = [krippenspiel, posaunen, yoga];
 
-  it("findet auch Termine nach „Diese Woche“", () => {
+  it("findet auch Termine nach den „Nächsten 7 Tagen“", () => {
     expect(ids(applyFilters(all, DEFAULT_FILTERS, { now: NOW }))).toEqual([2, 3]);
     expect(ids(applyFilters(all, { ...DEFAULT_FILTERS, query: "Krippenspiel" }, { now: NOW }))).toEqual([1]);
   });

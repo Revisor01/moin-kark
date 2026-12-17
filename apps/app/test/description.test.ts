@@ -239,3 +239,10 @@ describe("Beschreibung im Termin-Blatt", () => {
     expect(text).toContain("onPress={() => openLink(part.url as string)}");
   });
 });
+
+describe("Titel im Termin-Blatt", () => {
+  it("wird nicht gekürzt, weil der Ort manchmal nur dort steht", () => {
+    const sheet = readFileSync(new URL("../components/EventSheet.tsx", import.meta.url), "utf8");
+    expect(sheet).toContain("<Text style={[styles.title, title.length > LONG_TITLE && styles.titleLong]}>");
+  });
+});

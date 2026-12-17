@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { EventFeature } from "@moinkark/shared";
-import { DEFAULT_FILTERS, activeFilterLabels, type Filters } from "../lib/filters";
+import { DEFAULT_FILTERS, activeFilters, type Filters } from "../lib/filters";
 import { dayHeaderHeight } from "../lib/listLayout";
 import { buildRows, dayLabel, rowLayouts } from "../lib/listRows";
 
@@ -90,40 +90,52 @@ describe("rowLayouts", () => {
   });
 });
 
-describe("activeFilterLabels", () => {
+describe("activeFilters", () => {
+  const labels = (f: Filters, c?: string[]) => activeFilters(f, c).map((a) => a.label);
   const mit = (patch: Partial<Filters>): Filters => ({ ...DEFAULT_FILTERS, ...patch });
 
   it("nennt ohne weitere Wahl den Zeitraum", () => {
-    expect(activeFilterLabels(DEFAULT_FILTERS)).toEqual(["Diese Woche"]);
-    expect(activeFilterLabels(mit({ date: "all" }))).toEqual(["Alle Termine"]);
-    expect(activeFilterLabels(mit({ date: "today" }))).toEqual(["Heute"]);
-    expect(activeFilterLabels(mit({ date: "weekend" }))).toEqual(["Wochenende"]);
+    expect(labels(DEFAULT_FILTERS)).toEqual(["7 Tage"]);
+    expect(labels(mit({ date: "all" }))).toEqual([]);
+    expect(labels(mit({ date: "today" }))).toEqual(["Heute"]);
+    expect(labels(mit({ date: "weekend" }))).toEqual(["Wochenende"]);
   });
 
   it("schreibt einen eigenen Zeitraum aus", () => {
-    expect(activeFilterLabels(mit({ date: "range" }))).toEqual(["Zeitraum"]);
-    expect(activeFilterLabels(mit({ date: "range", rangeFrom: "2026-12-24" }))).toEqual(["24.12."]);
-    expect(activeFilterLabels(mit({ date: "range", rangeFrom: "2026-12-24", rangeTo: "2026-12-26" }))).toEqual(["24.12.–26.12."]);
-    expect(activeFilterLabels(mit({ date: "range", rangeFrom: "2026-12-26", rangeTo: "2026-12-24" }))).toEqual(["24.12.–26.12."]);
-    expect(activeFilterLabels(mit({ date: "range", rangeFrom: "2026-12-24", rangeTo: "2026-12-24" }))).toEqual(["24.12."]);
+    expect(labels(mit({ date: "range" }))).toEqual(["Zeitraum"]);
+    expect(labels(mit({ date: "range", rangeFrom: "2026-12-24" }))).toEqual(["24.12."]);
+    expect(labels(mit({ date: "range", rangeFrom: "2026-12-24", rangeTo: "2026-12-26" }))).toEqual(["24.12.–26.12."]);
+    expect(labels(mit({ date: "range", rangeFrom: "2026-12-26", rangeTo: "2026-12-24" }))).toEqual(["24.12.–26.12."]);
+    expect(labels(mit({ date: "range", rangeFrom: "2026-12-24", rangeTo: "2026-12-24" }))).toEqual(["24.12."]);
   });
 
   it("nennt Kirchspiel, Gemeinde und Art", () => {
-    expect(activeFilterLabels(mit({ kirchspiel: "West" }))).toEqual(["Diese Woche", "Kirchspiel West"]);
-    expect(activeFilterLabels(mit({ kirchspiel: "Heide und Umgebung", parish: "KG Heide" }))).toEqual(["Diese Woche", "Heide"]);
-    expect(activeFilterLabels(mit({ category: "kinder & jugend" }), ["Gottesdienst", "Kinder & Jugend"])).toEqual([
-      "Diese Woche",
+    expect(labels(mit({ kirchspiel: "West" }))).toEqual(["7 Tage", "Kirchspiel West"]);
+    expect(labels(mit({ kirchspiel: "Heide und Umgebung", parish: "KG Heide" }))).toEqual(["7 Tage", "Heide"]);
+    expect(labels(mit({ category: "kinder & jugend" }), ["Gottesdienst", "Kinder & Jugend"])).toEqual([
+      "7 Tage",
       "Kinder & Jugend",
     ]);
   });
 
   it("zeigt bei Suche und Tipps nicht den Zeitraum, der dann nicht gilt", () => {
-    expect(activeFilterLabels(mit({ query: "  Krippenspiel " }))).toEqual(["Suche „Krippenspiel“"]);
-    expect(activeFilterLabels(mit({ highlightsOnly: true, date: "today" }))).toEqual(["Tipps"]);
-    expect(activeFilterLabels(mit({ query: "Chor", highlightsOnly: true, kirchspiel: "West" }))).toEqual([
+    expect(labels(mit({ query: "  Krippenspiel " }))).toEqual(["Suche „Krippenspiel“"]);
+    expect(labels(mit({ highlightsOnly: true, date: "today" }))).toEqual(["Tipps"]);
+    expect(labels(mit({ query: "Chor", highlightsOnly: true, kirchspiel: "West" }))).toEqual([
       "Suche „Chor“",
       "Kirchspiel West",
     ]);
+  });
+
+  it("hebt mit jedem Chip nur den eigenen Filter auf", () => {
+    const alle = mit({ date: "range", rangeFrom: "2026-12-24", rangeTo: "2026-12-26", kirchspiel: "West", parish: "Büsum", category: "musik" });
+    const ohne = (key: string, f = alle) => ({ ...f, ...activeFilters(f).find((a) => a.key === key)!.clear });
+    expect(ohne("date")).toEqual({ ...alle, date: "all", rangeFrom: undefined, rangeTo: undefined });
+    expect(ohne("parish")).toEqual({ ...alle, parish: null });
+    expect(ohne("kirchspiel", mit({ kirchspiel: "West" }))).toEqual(mit({}));
+    expect(ohne("category")).toEqual({ ...alle, category: null });
+    expect(ohne("query", mit({ query: "Chor" }))).toEqual({ ...DEFAULT_FILTERS, query: undefined });
+    expect(ohne("tips", mit({ highlightsOnly: true }))).toEqual(mit({}));
   });
 });
 
@@ -136,9 +148,10 @@ describe("Liste und Kopf", () => {
     expect(list).not.toContain("ItemSeparatorComponent");
   });
 
-  it("nennt die geltenden Filter in der Zählzeile", () => {
+  it("zeigt die geltenden Filter als Chips über der Liste, in beiden Anordnungen", () => {
     const home = read("app/index.tsx");
-    expect(home).toContain("activeFilterLabels(filters, categoryOptions)");
-    expect(home).toContain('{[count, ...filterLabels].join(" · ")}');
+    expect(home.match(/\{filterChips\}\n[\s\S]*?<EventList/g)).toHaveLength(2);
+    expect(home).toContain("above={active.length > 0 ? CHIP_ROW_HEIGHT : 0}");
+    expect(read("components/FilterChips.tsx")).toContain("onPress={() => onClear(f.clear)}");
   });
 });

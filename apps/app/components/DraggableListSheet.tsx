@@ -26,6 +26,8 @@ interface Props {
   /** Untere Safe-Area (Home-Indicator) — Griff muss darüber greifbar bleiben. */
   bottomInset?: number;
   children: React.ReactNode;
+  /** Höhe fester Zeilen über der Liste; die Stufen wachsen um sie. */
+  above?: number;
   /** Meldet nach dem Einrasten, wie viele Pixel unter der Kante liegen. */
   onHiddenBottomChange?: (px: number) => void;
   /** Meldet, wenn jemand die Liste selbst größer gezogen oder getippt hat. */
@@ -43,6 +45,7 @@ export default function DraggableListSheet({
   availableHeight,
   bottomInset = 0,
   children,
+  above = 0,
   onHiddenBottomChange,
   onRaised,
   raiseToken = 0,
@@ -50,7 +53,7 @@ export default function DraggableListSheet({
 }: Props) {
   const { fontScale } = useWindowDimensions();
   const heights = useMemo(() => {
-    const snap = sheetSnapPx(fontScale);
+    const snap = sheetSnapPx(fontScale, above);
     // Stufe 1: nur Griff, aber über dem Home-Indicator (sonst nicht wischbar).
     const small = SHEET_SMALL_PX + bottomInset;
     // Obergrenze: nie höher als verfügbarer Platz (kleine Screens).
@@ -59,7 +62,7 @@ export default function DraggableListSheet({
     const large = Math.min(snap.large + bottomInset, cap);
     const mid = Math.min(snap.mid + bottomInset, large);
     return { small, mid, large, full };
-  }, [availableHeight, bottomInset, fontScale]);
+  }, [availableHeight, bottomInset, fontScale, above]);
 
   // Feste Höhe und translateY, weil animierte Höhen auf iOS nicht zuverlässig im Layout ankamen.
   const sheetHeight = useSharedValue(heights.mid);

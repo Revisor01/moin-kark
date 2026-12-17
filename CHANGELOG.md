@@ -7,7 +7,12 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ## [Unreleased] - 1.2.2
 
+### Hinzugefügt
+- Die geltenden Filter stehen als Chips direkt über der Liste. Ein Tipp hebt den einzelnen Filter auf.
+
 ### Geändert
+- Im Termin steht der Titel immer ganz da, auch wenn er lang ist.
+- „Diese Woche“ heißt jetzt „7 Tage“: die nächsten sieben Tage ab jetzt.
 - Steht die Pastorin oder der Pastor im Titel eines Termins, erscheint der Name jetzt unter „Mitwirkung“, und der Titel wird kürzer.
 - Ab dem 11. Januar 2027 erscheinen Bilder der Gemeinden nur noch mit Bildnachweis. Fehlt er, zeigt der Termin die Kirche der Gemeinde.
 

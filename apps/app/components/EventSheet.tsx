@@ -64,6 +64,8 @@ const IS_WEB = Platform.OS === "web";
 const IS_ANDROID = Platform.OS === "android";
 // Darunter wären die Knöpfe auf dem Bild nicht mehr ganz zu sehen.
 const HERO_MIN_HEIGHT = 84;
+/** Ab so vielen Zeichen steht der Titel kleiner, sonst füllt er auf kleinen Handys das halbe Blatt. */
+const LONG_TITLE = 50;
 
 const CAL_PLATFORM = Platform.OS as CalendarPlatform;
 const USER_AGENT = IS_WEB && typeof navigator !== "undefined" ? navigator.userAgent : undefined;
@@ -125,7 +127,8 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
       {/* Kopfsektion (Titel, Badges, Meta). */}
       <View style={styles.content}>
           <Text style={styles.time}>{time}</Text>
-          <Text style={styles.title} numberOfLines={2}>
+          {/* Ungekürzt: Manche Gemeinden nennen den Ort nur im Titel. */}
+          <Text style={[styles.title, title.length > LONG_TITLE && styles.titleLong]}>
             {title}
           </Text>
 
@@ -432,6 +435,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     marginBottom: spacing.xs,
   },
+  titleLong: { ...text.heading },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   highlightBadge: {
     borderRadius: radius.sm,
