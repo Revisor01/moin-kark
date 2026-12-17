@@ -40,9 +40,8 @@ describe("imageCreditLine", () => {
 describe("Bildnachweis im Termin-Blatt", () => {
   const sheet = readFileSync(new URL("../components/EventSheet.tsx", import.meta.url), "utf8");
 
-  it("steht direkt unter dem Bild und rechnet in die Kopfhöhe ein", () => {
+  it("steht direkt unter dem Bild", () => {
     expect(sheet).toContain("const credit = p.image?.url ? imageCreditLine(p.image.copyright) : null;");
     expect(sheet).toMatch(/<View style=\{styles\.grabber\} pointerEvents="none" \/>\s*\{credit \? <Text style=\{styles\.credit\} numberOfLines=\{1\}>\{credit\}<\/Text> : null\}/);
-    expect(sheet).toContain("(credit ? CREDIT_ROW : 0)");
   });
 });

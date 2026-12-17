@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import {
   Image,
   Linking,
@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribableParish, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
-import { descriptionSegments, type DescriptionSegment } from "../lib/description";
+import { PREVIEW_LINES, descriptionSegments, needsFullView } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
@@ -27,6 +27,8 @@ import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
 import { useSwipeClose } from "../lib/swipeClose";
 import BarIcon from "./BarIcon";
+import Description from "./Description";
+import DescriptionModal from "./DescriptionModal";
 import { badgeColorForCategory, colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
 import type { ViewRef } from "../lib/tour";
@@ -36,6 +38,8 @@ export interface EventTourRefs {
   share: RefObject<ViewRef | null>;
   calendar: RefObject<ViewRef | null>;
   abo: RefObject<ViewRef | null>;
+  /** Beginn des festen unteren Teils, darüber scrollt der Termin. */
+  bottom: RefObject<ViewRef | null>;
   scroll: RefObject<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>;
 }
 
@@ -58,6 +62,9 @@ function formatPrice(raw?: string): string {
 }
 
 const IS_WEB = Platform.OS === "web";
+const IS_ANDROID = Platform.OS === "android";
+// Anteil des Bildes am Blatt, damit auf kleinen Bildschirmen der Titel sichtbar bleibt.
+const HERO_SHARE = 0.27;
 const CAL_PLATFORM = Platform.OS as CalendarPlatform;
 const USER_AGENT = IS_WEB && typeof navigator !== "undefined" ? navigator.userAgent : undefined;
 
@@ -71,25 +78,17 @@ function openCalendar(url: string, google: boolean) {
   Linking.openURL(url).catch(() => {});
 }
 
-// Grobe Maße zur Entscheidung „fixer Kopf“ oder „alles scrollt“.
-const HERO_HEIGHT = sizes.heroHeight; // styles.hero
-const HEAD_BASE = 130; // Padding + Zeit + Titel + Badges + Trenner
-const META_ROW = 24; // eine Meta-Zeile inkl. Abstand
-const CREDIT_ROW = 23; // Bildnachweis unter dem Bild
-const FOOTER_BASE = 86; // Maps-Button + Padding (ohne Safe Area)
-// Unter etwa 6 Zeilen scrollt besser das ganze Sheet.
-const DESC_MIN_HEIGHT = 132;
-
 export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggleSave, tourRefs }: Props) {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const abend = useAbend();
+  const [descFor, setDescFor] = useState<number | null>(null);
   // Feste Höhe, nur so scrollt die ScrollView zuverlässig bis zum Maps-Button.
   const sheetHeight = Math.min(winH * 0.88, winH - insets.top - spacing.xl);
 
   // An der ID statt am Objekt, sonst wirkt nach einem Refetch jedes Event neu und der Text springt.
   const featureId = feature?.properties.id ?? null;
-  const { bodyGesture, scrollRef, onScroll, sheetAnim } = useSwipeClose(featureId, onClose, sheetHeight);
+  const { headGesture, bodyGesture, scrollRef, onScroll, sheetAnim } = useSwipeClose(featureId, onClose, sheetHeight);
   useEffect(() => {
     // Sonst beginnt ein direkt gewähltes Event mittendrin.
     if (featureId !== null) scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -103,6 +102,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const time = formatEventTime(p.startUtc, p.endUtc, p.allDay, p.showEndtime);
   const descParts = descriptionSegments(p.summary, p.descriptionHtml);
   const desc = descParts.map((part) => part.text).join("");
+  const long = needsFullView(desc);
   const address = [p.address, [p.zipcode, p.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
@@ -119,16 +119,6 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const aboGemeinde = subscribableParish(p);
   const googleKalender = usesGoogleCalendar(CAL_PLATFORM, USER_AGENT);
 
-  // Höhe des fixen Kopfes grob schätzen.
-  const metaCount =
-    (multiParish ? 2 : (p.parish ? 1 : 0) + 1) + (p.locationName ? 1 : 0) + (address ? 1 : 0) +
-    (p.contributor ? 1 : 0) + (price ? 1 : 0) + (aboGemeinde ? 1 : 0);
-  const headerEstimate = HERO_HEIGHT + HEAD_BASE + metaCount * META_ROW + (credit ? CREDIT_ROW : 0);
-  const footerHeight = FOOTER_BASE + insets.bottom;
-  const descSpace = sheetHeight - headerEstimate - footerHeight;
-  // Zu wenig Raum: alles scrollen, sonst sind die letzten Zeilen unerreichbar.
-  const scrollAll = !!desc && descSpace < DESC_MIN_HEIGHT;
-
   // Kopfbereich (Bild + Grabber + Kopfsektion).
   const headerArea = (
     <View>
@@ -137,7 +127,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
         source={
           p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide", abend)
         }
-        style={styles.hero}
+        style={[styles.hero, { height: Math.min(sizes.heroHeight, sheetHeight * HERO_SHARE) }]}
         resizeMode="cover"
       />
       <View style={styles.grabber} pointerEvents="none" />
@@ -213,6 +203,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   );
 
   return (
+    <>
     <Pressable style={styles.backdrop} onPress={onClose}>
       <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetAnim]}>
         {/* Tap auf das Sheet schließt NICHT (stopPropagation), Swipe-down am Kopf schließt. */}
@@ -262,53 +253,46 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             <BarIcon name="close" size={sizes.icon.md} color={colors.ink} />
           </TouchableOpacity>
 
-          {/* Kopfbereich fix, NUR die Beschreibung scrollt.
-              Wichtig: descArea bekommt eine Mindesthöhe (DESC_MIN_HEIGHT). Ohne die
-              blieb auf kleinen Geräten fast kein Platz für den Text übrig (iPhone SE:
-              ~37pt = keine zwei Zeilen), weil Bild + Meta-Block den Kopf sehr hoch
-              machen. Reicht die Höhe nicht, scrollt stattdessen das ganze Sheet —
-              so bleibt der Text immer erreichbar. */}
-          <GestureDetector gesture={bodyGesture}>
-            {scrollAll ? (
-              <ScrollView
-                ref={scrollRef}
-                onScroll={onScroll}
-                scrollEventThrottle={16}
-                style={styles.descScroll}
-                showsVerticalScrollIndicator
-                contentContainerStyle={styles.descScrollInner}
-              >
-                {headerArea}
-                {desc ? (
-                  <>
-                    <View style={styles.descDivider} />
-                    <Description parts={descParts} />
-                  </>
-                ) : null}
-              </ScrollView>
-            ) : (
-              <View style={styles.flex}>
-                {headerArea}
-                <View style={styles.descArea}>
-                  {desc ? (
-                    <>
-                      <View style={styles.descDivider} />
-                      <ScrollView
-                        ref={scrollRef}
-                        onScroll={onScroll}
-                        scrollEventThrottle={16}
-                        style={styles.descScroll}
-                        showsVerticalScrollIndicator
-                        contentContainerStyle={styles.descOnlyInner}
-                      >
-                        <Description parts={descParts} />
-                      </ScrollView>
-                    </>
-                  ) : null}
-                </View>
-              </View>
-            )}
+          {/* Auf Android behinderte die Geste über dem Inhalt das Scrollen; dort schließt nur der Griff. */}
+          {IS_ANDROID ? (
+            <GestureDetector gesture={headGesture}>
+              <View collapsable={false} style={styles.gripZone} />
+            </GestureDetector>
+          ) : null}
+          <GestureDetector gesture={bodyGesture.enabled(!IS_ANDROID)}>
+            <ScrollView
+              ref={scrollRef}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              style={styles.scroll}
+              showsVerticalScrollIndicator
+            >
+              {headerArea}
+            </ScrollView>
           </GestureDetector>
+
+          {/* Beschreibung außerhalb der ScrollView, damit sie auf jedem Bildschirm ohne Scrollen erreichbar ist. */}
+          <View ref={tourRefs.bottom} collapsable={false} style={styles.bottom}>
+          {desc ? (
+            <View style={styles.descArea}>
+              <View style={styles.descDivider} />
+              {long ? (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setDescFor(p.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ganze Beschreibung lesen"
+                >
+                  <Text style={styles.descPreview} numberOfLines={PREVIEW_LINES}>{desc.replace(/\s*\n\s*/g, " ")}</Text>
+                  <View style={styles.descButton}>
+                    <Text style={styles.descButtonText}>Ganze Beschreibung lesen</Text>
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <Description parts={descParts} />
+              )}
+            </View>
+          ) : <View />}
 
           {/* Kalender und Karte, fix unten. */}
           <View style={[styles.footer, { paddingBottom: spacing.lg + insets.bottom }]}>
@@ -350,39 +334,14 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               </Text>
             </TouchableOpacity>
           </View>
+          </View>
         </Pressable>
       </Animated.View>
     </Pressable>
-  );
-}
-
-/** Adressen im Browser in neuem Tab, Mail und Telefon über das System. */
-function openLink(url: string) {
-  if (IS_WEB && typeof window !== "undefined" && /^https?:/i.test(url)) {
-    window.open(url, "_blank", "noopener");
-    return;
-  }
-  Linking.openURL(url).catch(() => {});
-}
-
-function Description({ parts }: { parts: DescriptionSegment[] }) {
-  return (
-    <Text style={styles.desc}>
-      {parts.map((part, i) =>
-        part.url ? (
-          <Text
-            key={i}
-            style={styles.descLink}
-            accessibilityRole="link"
-            onPress={() => openLink(part.url as string)}
-          >
-            {part.text}
-          </Text>
-        ) : (
-          part.text
-        )
-      )}
-    </Text>
+    {descFor === p.id ? (
+      <DescriptionModal title={title} parts={descParts} onClose={() => setDescFor(null)} />
+    ) : null}
+    </>
   );
 }
 
@@ -425,10 +384,29 @@ const styles = StyleSheet.create({
     backgroundColor: overlays.onImage,
     zIndex: 2,
   },
-  descScroll: { flex: 1 },
-  // minHeight:0, sonst bläht sich die ScrollView auf statt zu scrollen.
-  descArea: { flex: 1, minHeight: 0 },
-  descOnlyInner: { paddingBottom: spacing.md },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  // Bis an den Teilen-Knopf, sonst fängt die Fläche dessen Tipps ab.
+  gripZone: {
+    position: "absolute",
+    zIndex: 5,
+    top: 0,
+    left: 0,
+    right: spacing.md + (sizes.sheetButton + spacing.sm) * 3,
+    height: spacing.md + sizes.sheetButton + spacing.sm,
+  },
+  bottom: { flexGrow: 1, justifyContent: "space-between" },
+  descArea: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
+  descPreview: { ...text.body, color: colors.ink },
+  descButton: {
+    marginTop: spacing.md,
+    minHeight: 44,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  descButtonText: { ...text.labelStrong, color: colors.primary },
   // Web-Hinweis unter den Meta-Angaben, sobald das Event gemerkt ist.
   savedNote: {
     marginTop: spacing.md,
@@ -438,11 +416,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
   },
   savedNoteText: { ...text.label, color: colors.muted },
-  descScrollInner: { paddingBottom: spacing.xl },
   descDivider: {
     height: 1,
     backgroundColor: colors.border,
-    marginHorizontal: spacing.xl,
     marginBottom: spacing.md,
   },
   footer: {
@@ -456,7 +432,6 @@ const styles = StyleSheet.create({
   },
   hero: {
     width: "100%",
-    height: sizes.heroHeight,
     flexShrink: 0, // im Scroll-Container nicht zusammendrücken lassen
     // Bild selbst auf die obere Sheet-Rundung clippen (Web-Subpixel-Glitch vermeiden)
     borderTopLeftRadius: radius.lg,
@@ -509,12 +484,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   metaValueHighlight: { ...text.labelStrong, color: colors.primary },
-  desc: {
-    ...text.body,
-    color: colors.ink,
-    paddingHorizontal: spacing.xl, // kam vorher vom Container (descScrollInner)
-  },
-  descLink: { color: colors.primary, textDecorationLine: "underline" },
   mapButton: {
     flex: 1,
     marginTop: spacing.lg,

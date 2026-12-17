@@ -5,7 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
-## [Unreleased] - 1.2.0
+## [Unreleased] - 1.2.1
+
+### Behoben
+- Lange Beschreibungen sind wieder ganz zu lesen: Der Termin zeigt eine kurze Vorschau, der Knopf „Ganze Beschreibung lesen“ öffnet den vollen Text in einem eigenen Fenster.
+
+## [1.2.0] - 2026-12-17
 
 ### Hinzugefügt
 - Eine kurze Einführung zum Mitmachen zeigt auf der echten Oberfläche, wie man sich auf der Karte bewegt, sucht und filtert, die Tipps findet, die Liste größer zieht, Termine merkt, teilt und in den Kalender einträgt, eine Gemeinde abonniert und die Erinnerung einstellt. Wer die App schon nutzt, sieht sie nach dem Update einmal. Im Profil lässt sie sich jederzeit noch einmal ansehen.

@@ -6,4 +6,4 @@ Neu in 1.2:
 – Links, Mailadressen und Telefonnummern im Termin lassen sich antippen.
 – Ohne Verbindung siehst du, von wann der Stand ist.
 – Der Stern zeigt die Tipps aus ganz Dithmarschen.
-– Profil und Filter nach unten wegwischen.
+– Beschreibungen in eigenem Fenster lesen.

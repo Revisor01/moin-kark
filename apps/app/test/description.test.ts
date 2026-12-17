@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { descriptionSegments, descriptionText, htmlToText, stripMarkers } from "../lib/description";
+import { needsFullView, descriptionSegments, descriptionText, htmlToText, stripMarkers } from "../lib/description";
 
 describe("htmlToText", () => {
   it("macht aus Absätzen und Umbrüchen Zeilen", () => {
@@ -145,12 +145,43 @@ describe("descriptionSegments", () => {
   });
 });
 
-describe("Beschreibung im Termin-Blatt", () => {
-  const sheet = readFileSync(new URL("../components/EventSheet.tsx", import.meta.url), "utf8");
+describe("needsFullView", () => {
+  it("lässt kurze Texte ganz im Termin stehen", () => {
+    expect(needsFullView("Mit Punsch und Keksen.")).toBe(false);
+    expect(needsFullView("Eins\nZwei\nDrei")).toBe(false);
+  });
 
-  it("zeigt die Beschreibung in beiden Scroll-Fassungen mit antippbaren Stücken", () => {
-    expect(sheet.match(/<Description parts=\{descParts\} \/>/g)).toHaveLength(2);
-    expect(sheet).toContain('accessibilityRole="link"');
-    expect(sheet).toContain("onPress={() => openLink(part.url as string)}");
+  it("öffnet lange Texte und Texte mit vielen Zeilen im Fenster", () => {
+    expect(needsFullView("a".repeat(103))).toBe(true);
+    expect(needsFullView("Eins\nZwei\nDrei\nVier")).toBe(true);
+  });
+});
+
+describe("Beschreibung im Termin-Blatt", () => {
+  const read = (f: string) => readFileSync(new URL(`../components/${f}`, import.meta.url), "utf8");
+  const sheet = read("EventSheet.tsx");
+  const modal = read("DescriptionModal.tsx");
+
+  it("steht außerhalb der ScrollView und öffnet das Fenster per Knopf", () => {
+    expect(sheet.indexOf("Ganze Beschreibung lesen")).toBeGreaterThan(sheet.indexOf("</ScrollView>"));
+    expect(sheet).toContain("onPress={() => setDescFor(p.id)}");
+    expect(sheet).toContain("{descFor === p.id ? (");
+  });
+
+  it("scrollt im Fenster mit der ScrollView von React Native, ohne Wischgeste und ohne Pressable darum", () => {
+    expect(modal).not.toContain("react-native-gesture-handler");
+    expect(modal).toMatch(/<Pressable [^>]*\/>/);
+    expect(modal).toContain("onRequestClose={onClose}");
+  });
+
+  it("lässt auf Android den Termin ohne Wischgeste scrollen, der Griff schließt weiter", () => {
+    expect(sheet).toContain("gesture={bodyGesture.enabled(!IS_ANDROID)}");
+    expect(sheet).toMatch(/IS_ANDROID \? \(\s*<GestureDetector gesture=\{headGesture\}>/);
+  });
+
+  it("macht Adressen im Text antippbar", () => {
+    const text = read("Description.tsx");
+    expect(text).toContain('accessibilityRole="link"');
+    expect(text).toContain("onPress={() => openLink(part.url as string)}");
   });
 });
