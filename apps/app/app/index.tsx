@@ -20,6 +20,7 @@ import EventList from "../components/EventList";
 import EventSheet, { type EventTourRefs } from "../components/EventSheet";
 import { subscribableParish } from "../lib/calendar";
 import FilterBar from "../components/FilterBar";
+import FilterChips from "../components/FilterChips";
 import FilterSheet from "../components/FilterSheet";
 import ProfileSheet from "../components/ProfileSheet";
 import DraggableListSheet from "../components/DraggableListSheet";
@@ -35,7 +36,7 @@ import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
 import { staleNoticeText } from "../lib/staleNotice";
 import { DITHMARSCHEN } from "../lib/mapStyle";
-import { sheetSnapPx } from "../lib/listLayout";
+import { CHIP_ROW_HEIGHT, sheetSnapPx } from "../lib/listLayout";
 import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
   cancelForEvent,
@@ -49,7 +50,7 @@ import {
 import { resolveBackPress } from "../lib/backNavigation";
 import {
   DEFAULT_FILTERS,
-  activeFilterLabels,
+  activeFilters,
   applyFilters,
   categoryTitles,
   areaFocus,
@@ -79,7 +80,7 @@ export default function Home() {
   const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Vom Listen-Blatt in Ruhestellung verdeckte Höhe der Karte.
-  const sheetCover = sheetSnapPx(fontScale).mid + insets.bottom;
+  const sheetCover = sheetSnapPx(fontScale, CHIP_ROW_HEIGHT).mid + insets.bottom;
   const isWide = width >= WIDE_BREAKPOINT;
 
   const { data, dataUpdatedAt, isLoading, isError, refetch, isFetching, staleAt } = useEvents();
@@ -406,7 +407,7 @@ export default function Home() {
   }, [selectedId, selectedTitle]);
 
   const count = `${filtered.length} ${filtered.length === 1 ? "Veranstaltung" : "Veranstaltungen"}`;
-  const filterLabels = useMemo(() => activeFilterLabels(filters, categoryOptions), [filters, categoryOptions]);
+  const active = useMemo(() => activeFilters(filters, categoryOptions), [filters, categoryOptions]);
 
   const header = (
     <>
@@ -414,8 +415,8 @@ export default function Home() {
       <View style={styles.headerText}>
         <Text style={styles.kicker}>Evangelische Kirche Dithmarschen</Text>
         <Text style={styles.h1}>Kirche. In deiner Nähe.</Text>
-        <Text style={styles.sub} numberOfLines={2}>
-          {[count, ...filterLabels].join(" · ")}
+        <Text style={styles.sub} numberOfLines={1}>
+          {count}
         </Text>
       </View>
       <TouchableOpacity
@@ -505,9 +506,9 @@ export default function Home() {
     );
   }
 
-  // „Diese Woche“ ist der Standard → zählt NICHT als aktiver Filter (kein Badge dafür).
+  // Der Standard und „Alle“ schränken nichts weiter ein, deshalb kein Badge dafür.
   const activeCount =
-    (filters.date !== DEFAULT_FILTERS.date ? 1 : 0) +
+    (filters.date !== DEFAULT_FILTERS.date && filters.date !== "all" ? 1 : 0) +
     (filters.kirchspiel ? 1 : 0) +
     (filters.parish ? 1 : 0) +
     (filters.category ? 1 : 0) +
@@ -524,6 +525,8 @@ export default function Home() {
       onToggleHighlights={() => changeFilters({ highlightsOnly: !filters.highlightsOnly })}
     />
   );
+
+  const filterChips = <FilterChips active={active} onClear={changeFilters} />;
 
   const filterSheet = (
     <FilterSheet
@@ -576,6 +579,7 @@ export default function Home() {
               einem offenen Sheet gelten. */}
           <View style={styles.listPane} collapsable={false}>
             {filterBar}
+            {filterChips}
             <EventList key={tourRun} features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} firstHeartRef={heartRef} onRefresh={refetch} refreshing={isFetching} />
           </View>
           <View ref={mapRef} style={styles.mapPane} collapsable={false}>{map}</View>
@@ -624,7 +628,9 @@ export default function Home() {
             onRaised={() => setRaisedCount((n) => n + 1)}
             raiseToken={raiseToken}
             handleRef={handleRef}
+            above={active.length > 0 ? CHIP_ROW_HEIGHT : 0}
           >
+            {filterChips}
             {/* Endabstand = Safe Area + verdeckter Sheet-Anteil: als Scroll-Inhalt,
                 nicht als Container-Padding — sonst sind die letzten Einträge
                 nicht erreichbar. */}

@@ -1,6 +1,6 @@
 // Die einzige Quelle für die Kartenhöhe der Terminliste.
 
-import { spacing } from "./theme";
+import { sizes, spacing } from "./theme";
 
 /** Bis zu dieser Schriftgröße wächst die Karte mit, darüber würde die Liste unbrauchbar. */
 export const CARD_MAX_FONT_SCALE = 1.5;
@@ -18,6 +18,8 @@ export const CARD_GAP = spacing.md;
 export const LIST_PADDING_TOP = 0;
 /** Höhe des Griffbereichs am Listen-Sheet. */
 export const HANDLE_HEIGHT = 32;
+/** Höhe der Zeile mit den geltenden Filtern. */
+export const CHIP_ROW_HEIGHT = sizes.chipMinHeight + spacing.xs;
 /** Sichtbare Höhe des zugeklappten Sheets, mindestens ein voller Fingertipp. */
 export const SHEET_SMALL_PX = 44;
 
@@ -45,10 +47,10 @@ export function rowHeight(fontScale = 1): number {
   return cardOuterHeight(fontScale) + CARD_GAP;
 }
 
-/** Sichtbare Sheet-Höhe der Stufen „ein Eintrag“ und „drei Einträge“ unter der ersten Tages-Überschrift, mit 20 px Luft. */
-export function sheetSnapPx(fontScale = 1): { mid: number; large: number } {
+/** Sichtbare Sheet-Höhe der Stufen „ein Eintrag“ und „drei Einträge“ unter der ersten Tages-Überschrift, mit 20 px Luft; `above` ist die Höhe fester Zeilen über der Liste. */
+export function sheetSnapPx(fontScale = 1, above = 0): { mid: number; large: number } {
   const card = cardOuterHeight(fontScale);
-  const base = HANDLE_HEIGHT + LIST_PADDING_TOP + dayHeaderHeight(fontScale) + 20;
+  const base = HANDLE_HEIGHT + above + LIST_PADDING_TOP + dayHeaderHeight(fontScale) + 20;
   return { mid: base + card, large: base + card * 3 + CARD_GAP * 2 };
 }
 
