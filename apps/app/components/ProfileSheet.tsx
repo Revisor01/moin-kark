@@ -41,6 +41,7 @@ interface Props {
   savedFeatures: EventFeature[];
   onSelectEvent: (id: number) => void;
   onToggleSave: (id: number) => void;
+  onRestartTour: () => void;
 }
 
 /** Nur iOS hat eine Wahl zwischen Karten-Apps, sonst entfällt der Abschnitt. */
@@ -58,6 +59,7 @@ export default function ProfileSheet({
   savedFeatures,
   onSelectEvent,
   onToggleSave,
+  onRestartTour,
 }: Props) {
   // Vor dem frühen Return: Hooks müssen in jedem Render laufen.
   const insets = useSafeAreaInsets();
@@ -192,9 +194,9 @@ export default function ProfileSheet({
           {/* App weitersagen und bewerten. Auf Web fehlt beides: der
               System-Teilen-Dialog ist dort nicht verlässlich, und eine
               Store-Bewertung ergibt ohne installierte App keinen Sinn. */}
+          <Text style={[styles.sectionLabel, { marginTop: spacing.xl }]}>Moin Kark</Text>
           {IS_WEB ? null : (
             <>
-              <Text style={[styles.sectionLabel, { marginTop: spacing.xl }]}>Moin Kark</Text>
               {/* Zwei gleich breite Knöpfe nebeneinander. Als Listenzeilen
                   gingen die beiden Aktionen zwischen Einstellungen und Footer
                   unter — als Knöpfe sind sie das, was sie sind: etwas zum
@@ -223,6 +225,17 @@ export default function ProfileSheet({
               </View>
             </>
           )}
+
+          <View style={styles.actionRow}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.actionButtonGhost]}
+              onPress={onRestartTour}
+              accessibilityRole="button"
+              activeOpacity={0.85}
+            >
+              <Text style={[styles.actionButtonText, styles.actionButtonGhostText]}>Rundgang noch mal ansehen</Text>
+            </TouchableOpacity>
+          </View>
 
           {/* Footer — drei klar getrennte Blöcke: Träger · Karte/Daten · Autor */}
           <View style={styles.footer}>

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { resolveBackPress } from "../lib/backNavigation";
 import { cardPlacement, handleRect, mapHole, onSheet, scrollToReveal, tourSteps, type TourStep } from "../lib/tour";
@@ -54,5 +55,17 @@ describe("Einführung: Zurücktaste", () => {
     expect(
       resolveBackPress({ tourOpen: true, eventOpen: true, filtersOpen: true, profileOpen: true, licensesOpen: true })
     ).toBe("tour");
+  });
+});
+
+describe("Rundgang aus dem Profil", () => {
+  const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  it("lässt sich auf jeder Plattform neu starten und beginnt von vorn", () => {
+    expect(read("components/ProfileSheet.tsx")).toContain("onPress={onRestartTour}");
+    const home = read("app/index.tsx");
+    expect(home).toContain("onRestartTour={restartTour}");
+    expect(home.match(/key=\{tourRun\}/g)).toHaveLength(2);
+    // Sonst zöge die neu aufgebaute Liste sich sofort wieder auf.
+    expect(home).toContain("setRaiseToken(0);");
   });
 });

@@ -59,7 +59,7 @@ const TEXTS: Record<TourStep, { title: string; body: string }> = {
   },
   tipps: {
     title: "Unsere Tipps",
-    body: "Der Stern zeigt nur besondere Termine, auch die der nächsten Wochen. Noch einmal antippen, und du siehst wieder alle.",
+    body: "Der Stern zeigt besondere Termine aus ganz Dithmarschen, auch die der nächsten Wochen. Noch einmal antippen, und du siehst wieder alle.",
   },
   liste: {
     title: "Zieh die Liste hoch",
@@ -85,7 +85,7 @@ const TEXTS: Record<TourStep, { title: string; body: string }> = {
   },
   erinnerung: {
     title: "Wann sollen wir dich erinnern?",
-    body: "Das gilt für alle gemerkten Termine. Ändern kannst du es jederzeit hier oben beim Herz.",
+    body: "Das gilt für alle gemerkten Termine. Ändern kannst du es jederzeit hier oben beim Herz. Dort findest du auch diesen Rundgang wieder.",
   },
   merkliste: {
     title: "Hier findest du sie wieder",

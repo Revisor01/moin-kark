@@ -8,7 +8,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ## [Unreleased] - 1.2.0
 
 ### Hinzugefügt
-- Eine kurze Einführung zum Mitmachen zeigt auf der echten Oberfläche, wie man sich auf der Karte bewegt, sucht und filtert, die Tipps findet, die Liste größer zieht, Termine merkt, teilt und in den Kalender einträgt, eine Gemeinde abonniert und die Erinnerung einstellt. Wer die App schon nutzt, sieht sie nach dem Update einmal.
+- Eine kurze Einführung zum Mitmachen zeigt auf der echten Oberfläche, wie man sich auf der Karte bewegt, sucht und filtert, die Tipps findet, die Liste größer zieht, Termine merkt, teilt und in den Kalender einträgt, eine Gemeinde abonniert und die Erinnerung einstellt. Wer die App schon nutzt, sieht sie nach dem Update einmal. Im Profil lässt sie sich jederzeit noch einmal ansehen.
 - Wenn es in Dithmarschen dunkel wird, geht in der App in den Kirchen das Licht an: Termine ohne eigenes Foto zeigen dann das Abendbild ihrer Kirche.
 - Im Profil gibt es die Seite „Bildnachweise und Lizenzen“: von wem Fotos, Karte und Schriften sind und unter welchen Lizenzen die verwendete freie Software steht. Sie ist auch ohne Verbindung lesbar.
 - Unter dem Bild eines Termins steht der Bildnachweis, den die Gemeinde eingetragen hat.
@@ -19,6 +19,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung: frühestens drei Tage nach dem ersten Start, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
 ### Geändert
+- Der Stern zeigt jetzt immer alle Tipps in ganz Dithmarschen; die Karte zoomt dafür heraus.
 - Wer ein Kirchspiel oder eine Gemeinde wählt, sieht alle Termine dort; die Karte zoomt auf das Gebiet und bei „Alle“ zurück auf den ganzen Kirchenkreis.
 - Die Liste beginnt dichter unter dem Griff, dadurch ist mehr von der Karte zu sehen.
 - Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.

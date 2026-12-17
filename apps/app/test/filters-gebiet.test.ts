@@ -34,6 +34,11 @@ describe("Kartenausschnitt und Gebiet", () => {
     expect(ids(applyFilters(alle, mit({ kirchspiel: "West" }), { now: NOW, bounds: nurMarne }))).toEqual([1, 2]);
     expect(ids(applyFilters(alle, mit({ parish: "Büsum" }), { now: NOW, bounds: nurMarne }))).toEqual([1]);
   });
+
+  it("zeigt alle Tipps unabhängig vom Ausschnitt", () => {
+    const tipp = { ...buesum, properties: { ...buesum.properties, highlight: true } };
+    expect(ids(applyFilters([tipp, marne], mit({ highlightsOnly: true }), { now: NOW, bounds: nurMarne }))).toEqual([1]);
+  });
 });
 
 describe("areaFocus", () => {
@@ -60,6 +65,13 @@ describe("areaFocus", () => {
   it("geht bei „Alle“ und bei einem Gebiet ohne Termine auf die Übersicht", () => {
     expect(areaFocus(alle, mit({ kirchspiel: "West" }), DEFAULT_FILTERS, KARTE, NOW)).toBe("overview");
     expect(areaFocus(alle, DEFAULT_FILTERS, mit({ kirchspiel: "Eider" }), KARTE, NOW)).toBe("overview");
+  });
+
+  it("zeigt beim Einschalten der Tipps ganz Dithmarschen und bleibt sonst stehen", () => {
+    const tipps = mit({ highlightsOnly: true });
+    expect(areaFocus(alle, DEFAULT_FILTERS, tipps, KARTE, NOW)).toBe("overview");
+    expect(areaFocus(alle, tipps, DEFAULT_FILTERS, KARTE, NOW)).toBeUndefined();
+    expect(areaFocus(alle, mit({ kirchspiel: "West" }), mit({ kirchspiel: "West", highlightsOnly: true }), KARTE, NOW)).toBeUndefined();
   });
 
   it("lässt die Karte bei anderen Filtern stehen", () => {

@@ -253,8 +253,8 @@ export function applyFilters(
 ): EventFeature[] {
   const now = ctx.now ?? new Date();
   const searching = searchKey(filters.query ?? "") !== "";
-  // Wer ein Gebiet wählt, will alle Termine dort, nicht nur die im Ausschnitt.
-  const area = filters.kirchspiel !== null || filters.parish !== null;
+  // Wer ein Gebiet oder die Tipps wählt, will alle davon, nicht nur die im Ausschnitt.
+  const area = filters.kirchspiel !== null || filters.parish !== null || filters.highlightsOnly;
   return features.filter((f) => {
     // Vergangene Events IMMER raus (Endzeit liegt in der Vergangenheit).
     if (isPast(f, now)) return false;
@@ -315,8 +315,10 @@ export function areaFocus(
   within: Bounds,
   now: Date = new Date()
 ): Bounds | "overview" | undefined {
+  const noArea = next.kirchspiel === null && next.parish === null;
+  if (next.highlightsOnly && !prev.highlightsOnly && noArea) return "overview";
   if (prev.kirchspiel === next.kirchspiel && prev.parish === next.parish) return undefined;
-  if (next.kirchspiel === null && next.parish === null) return "overview";
+  if (noArea) return "overview";
   const whole: Filters = { ...DEFAULT_FILTERS, date: "all", kirchspiel: next.kirchspiel, parish: next.parish };
   const area = boundsOf(applyFilters(features, whole, { now }), within);
   if (!area) return "overview";

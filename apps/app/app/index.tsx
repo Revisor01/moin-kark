@@ -106,6 +106,8 @@ export default function Home() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [raisedCount, setRaisedCount] = useState(0);
   const [raiseToken, setRaiseToken] = useState(0);
+  // Zählt Wiederholungen aus dem Profil; als key setzt er Liste und Griff auf Anfang.
+  const [tourRun, setTourRun] = useState(0);
   const handleRef = useRef<ViewRef>(null);
   const heartRef = useRef<ViewRef>(null);
   const profileRef = useRef<ViewRef>(null);
@@ -168,6 +170,8 @@ export default function Home() {
     if (focus === "overview") setOverviewToken((t) => t + 1);
     else if (focus) setFocusBounds(focus);
   };
+  const clearFilters = () =>
+    changeFilters({ ...DEFAULT_FILTERS, rangeFrom: undefined, rangeTo: undefined, query: undefined }, true);
   const queryAtOpen = useRef("");
   const openFilters = () => {
     queryAtOpen.current = filters.query ?? "";
@@ -210,11 +214,21 @@ export default function Home() {
     setShowOnboarding(false);
     setTourEventOpen(false);
     AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(() => {});
-    // Übersprungen, aber schon etwas gemerkt: die Voreinstellung soll trotzdem erinnern.
-    const pref = chosen ?? (Platform.OS !== "web" && saved.size > 0 && reminderPref !== "off" ? reminderPref : null);
+    // Beim ersten Mal übersprungen, aber schon etwas gemerkt: die Voreinstellung soll trotzdem erinnern.
+    const pref = chosen ?? (tourRun === 0 && Platform.OS !== "web" && saved.size > 0 && reminderPref !== "off" ? reminderPref : null);
     if (pref) await onReminderPref(pref).catch(() => {});
     // Erst jetzt nach dem Standort fragen, zwei Systemdialoge zugleich gehen nicht.
     requestLocation();
+  };
+
+  // Wie beim ersten Start: ohne Filter, ganze Karte, Liste auf halber Höhe.
+  const restartTour = () => {
+    setProfileOpen(false);
+    clearFilters();
+    setOverviewToken((t) => t + 1);
+    setRaiseToken(0);
+    setTourRun((n) => n + 1);
+    setShowOnboarding(true);
   };
 
   // Außerhalb Dithmarschens auf die Übersicht, sonst filtert der Ausschnitt die Liste auf 0.
@@ -437,6 +451,7 @@ export default function Home() {
       onReminderPref={onReminderPref}
       savedFeatures={savedFeatures}
       onSelectEvent={(id) => openEvent(id, "gemerkt")}
+      onRestartTour={restartTour}
       onToggleSave={toggleSave}
     />
   );
@@ -526,7 +541,7 @@ export default function Home() {
       categories={categoryOptions}
       activeCategory={filters.category}
       onCategory={(c) => changeFilters({ category: c })}
-      onReset={() => changeFilters({ ...DEFAULT_FILTERS, rangeFrom: undefined, rangeTo: undefined, query: undefined }, true)}
+      onReset={clearFilters}
       resultCount={filtered.length}
       query={filters.query ?? ""}
       onQuery={(q) => changeFilters({ query: q })}
@@ -559,7 +574,7 @@ export default function Home() {
               einem offenen Sheet gelten. */}
           <View style={styles.listPane} collapsable={false}>
             {filterBar}
-            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} firstHeartRef={heartRef} onRefresh={refetch} refreshing={isFetching} />
+            <EventList key={tourRun} features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} firstHeartRef={heartRef} onRefresh={refetch} refreshing={isFetching} />
           </View>
           <View ref={mapRef} style={styles.mapPane} collapsable={false}>{map}</View>
         </View>
@@ -600,6 +615,7 @@ export default function Home() {
         </View>
         {mapAreaHeight > 0 ? (
           <DraggableListSheet
+            key={tourRun}
             availableHeight={mapAreaHeight}
             bottomInset={insets.bottom}
             onHiddenBottomChange={setSheetHiddenPx}
