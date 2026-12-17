@@ -94,6 +94,16 @@ function charFromCode(code: number): string {
   return valid ? String.fromCodePoint(code) : "";
 }
 
+/** Text ohne die Redaktions-Marker aus ChurchDesk. */
+function stripMarkers(text: string): string {
+  return text
+    .split("\n")
+    .filter((l) => !/^\s*(KAT|URL|INFO|TAG|TAGS|LINK|BILD|FOTO|INTERN)\s*:/i.test(l))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /** HTML grob zu Text, wie im Termin-Blatt; Redaktions-Marker fallen weg. */
 function htmlToText(html?: string): string {
   if (!html) return "";
@@ -105,18 +115,14 @@ function htmlToText(html?: string): string {
     vorher = text;
     text = text.replace(/<[^<>]*>/g, "");
   } while (text !== vorher);
-  return text
+  const plain = text
     .replace(/&nbsp;/g, " ")
     .replace(/&#(\d+);/g, (_, c) => charFromCode(Number(c)))
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .split("\n")
-    .filter((l) => !/^\s*(KAT|URL|INFO|TAG|TAGS|LINK|BILD|FOTO|INTERN)\s*:/i.test(l))
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/&amp;/g, "&");
+  return stripMarkers(plain);
 }
 
 function prop(name: string, value: string): string {
@@ -154,7 +160,7 @@ export function veventLines(f: EventFeature, stamp: Date): string[] {
   lines.push(`GEO:${lat.toFixed(6)};${lng.toFixed(6)}`);
 
   const gemeinde = p.parishLabel ?? (p.parish ? parishLabel(p.parish) : undefined);
-  const text = (p.summary?.trim() || htmlToText(p.descriptionHtml)).trim();
+  const text = stripMarkers(p.summary ?? "") || htmlToText(p.descriptionHtml);
   const desc = [
     title !== p.title ? p.title : "",
     text,

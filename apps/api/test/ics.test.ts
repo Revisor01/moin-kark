@@ -119,6 +119,13 @@ describe("veventLines", () => {
 });
 
 describe("HTML in der Beschreibung", () => {
+  it("lässt Redaktions-Marker auch in der Kurzfassung weg", () => {
+    const desc = (p: object) => unfold(veventLines(feature(p), STAMP).join("\r\n"));
+    expect(desc({ summary: "KAT: Infoscreen, Slider\nOrgelmusik am Abend." })).toContain("DESCRIPTION:Orgelmusik am Abend.\\n\\nKirchengemeinde Büsum");
+    // Nur ein Marker: dann gilt die Beschreibung, wie in der App.
+    expect(desc({ summary: "KAT: Blog", descriptionHtml: "<p>Auf Platt.</p>" })).toContain("DESCRIPTION:Auf Platt.\\n\\nKirchengemeinde Büsum");
+  });
+
   it("lässt Bildunterschriften weg und behält ein © im Text", () => {
     const lines = veventLines(
       feature({ descriptionHtml: '<figure><img src="a.jpg"><figcaption class="c">© Peggy Müller</figcaption></figure><p>Musik © Crossline</p>' }),

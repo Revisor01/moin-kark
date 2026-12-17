@@ -14,6 +14,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ### Behoben
 - Lange Beschreibungen sind wieder ganz zu lesen: „Beschreibung lesen“ öffnet den vollen Text in einem eigenen Fenster.
 - In Beschreibungen steht kein einzelnes „© Name“ mehr, wenn die Gemeinde dort ein Bild eingefügt hat. Der Bildnachweis unter dem Terminbild bleibt. Das gilt auch für abonnierte Kalender.
+- In abonnierten Kalendern stehen keine internen Vermerke der Redaktion mehr.
 - Termin, Profil, Filter und Lizenzseite lassen sich überall scrollen, auch wenn der Finger auf einer leeren Stelle liegt.
 - Wiederholt eine Beschreibung in der ersten Zeile nur den Titel, steht er nicht mehr doppelt da.
 
