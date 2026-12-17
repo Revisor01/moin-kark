@@ -55,7 +55,7 @@ Ein npm-Workspace mit vier Teilen:
 
 | Teil | Was |
 |---|---|
-| [`apps/api`](apps/api) | Server (Hono). Holt die Termine aus ChurchDesk, ordnet Orte und Kirchspiele zu und liefert sie als GeoJSON und als Kalender (ICS). |
+| [`apps/api`](apps/api) | Server (Hono). Holt die Termine aus den Kalendern der Gemeinden, ordnet Orte und Kirchspiele zu und liefert sie als GeoJSON und als Kalender (ICS). |
 | [`apps/app`](apps/app) | Die App (Expo, React Native, MapLibre), auch für den Browser. |
 | [`apps/web`](apps/web) | Homepage moin-kark.de, statisches HTML. |
 | [`packages/shared`](packages/shared) | Gemeinsame Typen, Kirchspiele, Koordinaten der Kirchen, Gestaltung. |
@@ -72,7 +72,7 @@ cd moin-kark
 npm install
 ```
 
-**API starten.** Sie braucht je ChurchDesk-Organisation ein Lese-Token. Ohne
+**API starten.** Sie braucht für jeden Kalender ein Lese-Token. Ohne
 Tokens startet sie trotzdem und liefert eine leere Karte.
 
 ```bash
