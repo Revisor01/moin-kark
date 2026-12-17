@@ -409,5 +409,6 @@ describe("öffentliche Termine in internen Kategorien", () => {
     });
     const fc = await buildFeatureCollection(FROM, TO);
     expect(fc.features.map((f) => f.properties.id)).toEqual([1]);
+    expect(fc.features[0]!.properties.categories.map((c) => c.title)).toEqual(["Treffpunkt"]);
   });
 });

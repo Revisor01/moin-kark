@@ -11,7 +11,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
 ### Geändert
-- Chor- und Musikproben, der Lebendige Adventskalender und die Adventsoase in Heide stehen wieder auf Karte und Liste.
+- Chor- und Musikproben, der Lebendige Adventskalender und die Adventsoase in Heide stehen wieder auf Karte und Liste, die beiden letzten unter „Treffpunkt“.
 - Karte und Liste zeigen keine Krippenspielproben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 
 ### Behoben
