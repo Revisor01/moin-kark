@@ -162,10 +162,19 @@ describe("Beschreibung im Termin-Blatt", () => {
   const sheet = read("EventSheet.tsx");
   const modal = read("DescriptionModal.tsx");
 
-  it("steht außerhalb der ScrollView und öffnet das Fenster per Knopf", () => {
-    expect(sheet.indexOf("Ganze Beschreibung lesen")).toBeGreaterThan(sheet.indexOf("</ScrollView>"));
-    expect(sheet).toContain("onPress={() => setDescFor(p.id)}");
+  it("zeigt lange Texte nur über den Knopf in der Fußleiste, nie über den Angaben", () => {
+    const footer = sheet.slice(sheet.indexOf("<View ref={tourRefs.bottom}"));
+    expect(footer).toContain("Beschreibung lesen");
+    expect(footer).toContain("onPress={() => setDescFor(p.id)}");
+    expect(sheet).toContain("{desc && !long ? (");
     expect(sheet).toContain("{descFor === p.id ? (");
+  });
+
+  it("lässt bei wenig Platz das Bild schrumpfen, nicht die Angaben", () => {
+    const style = (name: string) => sheet.match(new RegExp(`\\n  ${name}: \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(style("hero")).toContain("flexShrink: 1000");
+    expect(style("hero")).toContain("minHeight: HERO_MIN_HEIGHT");
+    expect(style("scroll")).toContain("flexShrink: 1 ");
   });
 
   it("scrollt im Fenster mit der ScrollView von React Native, ohne Wischgeste und ohne Pressable darum", () => {
@@ -174,9 +183,9 @@ describe("Beschreibung im Termin-Blatt", () => {
     expect(modal).toContain("onRequestClose={onClose}");
   });
 
-  it("lässt auf Android den Termin ohne Wischgeste scrollen, der Griff schließt weiter", () => {
+  it("lässt auf Android den Termin ohne Wischgeste scrollen, das Bild schließt weiter", () => {
     expect(sheet).toContain("gesture={bodyGesture.enabled(!IS_ANDROID)}");
-    expect(sheet).toMatch(/IS_ANDROID \? \(\s*<GestureDetector gesture=\{headGesture\}>/);
+    expect(sheet).toMatch(/<GestureDetector gesture=\{headGesture\}>\s*<View collapsable=\{false\} style=\{styles\.hero\}>/);
   });
 
   it("macht Adressen im Text antippbar", () => {

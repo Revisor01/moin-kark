@@ -7,8 +7,11 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ## [Unreleased] - 1.2.1
 
+### Geändert
+- Im Termin stehen Zeit, Ort, Adresse und Mitwirkende immer zuerst; bei wenig Platz wird das Bild kleiner. Das Kirchspiel steht nur noch als Marke unter dem Titel.
+
 ### Behoben
-- Lange Beschreibungen sind wieder ganz zu lesen: Der Termin zeigt eine kurze Vorschau, der Knopf „Ganze Beschreibung lesen“ öffnet den vollen Text in einem eigenen Fenster.
+- Lange Beschreibungen sind wieder ganz zu lesen: „Beschreibung lesen“ öffnet den vollen Text in einem eigenen Fenster.
 
 ## [1.2.0] - 2026-12-17
 

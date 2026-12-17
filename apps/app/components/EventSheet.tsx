@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribableParish, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
-import { PREVIEW_LINES, descriptionSegments, needsFullView } from "../lib/description";
+import { descriptionSegments, needsFullView } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
@@ -63,8 +63,9 @@ function formatPrice(raw?: string): string {
 
 const IS_WEB = Platform.OS === "web";
 const IS_ANDROID = Platform.OS === "android";
-// Anteil des Bildes am Blatt, damit auf kleinen Bildschirmen der Titel sichtbar bleibt.
-const HERO_SHARE = 0.27;
+// Darunter wären die Knöpfe auf dem Bild nicht mehr ganz zu sehen.
+const HERO_MIN_HEIGHT = 84;
+
 const CAL_PLATFORM = Platform.OS as CalendarPlatform;
 const USER_AGENT = IS_WEB && typeof navigator !== "undefined" ? navigator.userAgent : undefined;
 
@@ -119,20 +120,9 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const aboGemeinde = subscribableParish(p);
   const googleKalender = usesGoogleCalendar(CAL_PLATFORM, USER_AGENT);
 
-  // Kopfbereich (Bild + Grabber + Kopfsektion).
-  const headerArea = (
+  // Angaben zum Termin; sie haben Vorrang vor Bild und Beschreibung.
+  const facts = (
     <View>
-      {/* Kein Event-Bild → wechselndes Dithmarschen-Motiv, stabil pro Event. */}
-      <Image
-        source={
-          p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide", abend)
-        }
-        style={[styles.hero, { height: Math.min(sizes.heroHeight, sheetHeight * HERO_SHARE) }]}
-        resizeMode="cover"
-      />
-      <View style={styles.grabber} pointerEvents="none" />
-      {credit ? <Text style={styles.credit} numberOfLines={1}>{credit}</Text> : null}
-
       {/* Kopfsektion (Titel, Badges, Meta). */}
       <View style={styles.content}>
           <Text style={styles.time}>{time}</Text>
@@ -165,8 +155,6 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
                 value={gemeindeValue}
               />
             ) : null}
-            {/* Bei Mehrfachzuordnung steckt das Kirchspiel schon in der Gemeindezeile. */}
-            {multiParish ? null : <Meta label="Kirchspiel" value={p.kirchspiel} />}
             {p.locationName ? <Meta label="Ort" value={p.locationName} /> : null}
             {address ? <Meta label="Adresse" value={address} /> : null}
             {p.contributor ? <Meta label="Mitwirkung" value={p.contributor} /> : null}
@@ -253,12 +241,21 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             <BarIcon name="close" size={sizes.icon.md} color={colors.ink} />
           </TouchableOpacity>
 
-          {/* Auf Android behinderte die Geste über dem Inhalt das Scrollen; dort schließt nur der Griff. */}
-          {IS_ANDROID ? (
-            <GestureDetector gesture={headGesture}>
-              <View collapsable={false} style={styles.gripZone} />
-            </GestureDetector>
-          ) : null}
+          {/* Bild außerhalb der ScrollView: Es schrumpft zuerst, damit alle Angaben zu sehen sind. */}
+          <GestureDetector gesture={headGesture}>
+            <View collapsable={false} style={styles.hero}>
+              <Image
+                source={
+                  p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide", abend)
+                }
+                style={styles.heroImage}
+                resizeMode="cover"
+              />
+              <View style={styles.grabber} pointerEvents="none" />
+            </View>
+          </GestureDetector>
+          {credit ? <Text style={styles.credit} numberOfLines={1}>{credit}</Text> : null}
+          {/* Auf Android behinderte die Geste über dem Inhalt das Scrollen; dort schließt nur das Bild. */}
           <GestureDetector gesture={bodyGesture.enabled(!IS_ANDROID)}>
             <ScrollView
               ref={scrollRef}
@@ -267,35 +264,29 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               style={styles.scroll}
               showsVerticalScrollIndicator
             >
-              {headerArea}
+              {facts}
+              {desc && !long ? (
+                <View style={styles.descArea}>
+                  <View style={styles.descDivider} />
+                  <Description parts={descParts} />
+                </View>
+              ) : null}
             </ScrollView>
           </GestureDetector>
 
-          {/* Beschreibung außerhalb der ScrollView, damit sie auf jedem Bildschirm ohne Scrollen erreichbar ist. */}
-          <View ref={tourRefs.bottom} collapsable={false} style={styles.bottom}>
-          {desc ? (
-            <View style={styles.descArea}>
-              <View style={styles.descDivider} />
-              {long ? (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => setDescFor(p.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Ganze Beschreibung lesen"
-                >
-                  <Text style={styles.descPreview} numberOfLines={PREVIEW_LINES}>{desc.replace(/\s*\n\s*/g, " ")}</Text>
-                  <View style={styles.descButton}>
-                    <Text style={styles.descButtonText}>Ganze Beschreibung lesen</Text>
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                <Description parts={descParts} />
-              )}
-            </View>
-          ) : <View />}
-
           {/* Kalender und Karte, fix unten. */}
-          <View style={[styles.footer, { paddingBottom: spacing.lg + insets.bottom }]}>
+          <View ref={tourRefs.bottom} collapsable={false} style={[styles.footer, { paddingBottom: spacing.lg + insets.bottom }]}>
+            {long ? (
+              <TouchableOpacity
+                style={styles.descButton}
+                activeOpacity={0.7}
+                onPress={() => setDescFor(p.id)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.descButtonText}>Beschreibung lesen</Text>
+              </TouchableOpacity>
+            ) : null}
+            <View style={styles.footerRow}>
             <TouchableOpacity
               ref={tourRefs.calendar}
               style={[styles.mapButton, styles.calendarButton]}
@@ -385,28 +376,14 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   scroll: { flexGrow: 0, flexShrink: 1 },
-  // Bis an den Teilen-Knopf, sonst fängt die Fläche dessen Tipps ab.
-  gripZone: {
-    position: "absolute",
-    zIndex: 5,
-    top: 0,
-    left: 0,
-    right: spacing.md + (sizes.sheetButton + spacing.sm) * 3,
-    height: spacing.md + sizes.sheetButton + spacing.sm,
-  },
-  bottom: { flexGrow: 1, justifyContent: "space-between" },
   descArea: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
-  descPreview: { ...text.body, color: colors.ink },
   descButton: {
-    marginTop: spacing.md,
-    minHeight: 44,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    paddingVertical: spacing.md,
     alignItems: "center",
-    justifyContent: "center",
   },
-  descButtonText: { ...text.labelStrong, color: colors.primary },
+  descButtonText: { ...text.bodyStrong, color: colors.primary },
   // Web-Hinweis unter den Meta-Angaben, sobald das Event gemerkt ist.
   savedNote: {
     marginTop: spacing.md,
@@ -422,21 +399,25 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   footer: {
-    flexDirection: "row",
+    marginTop: "auto",
     gap: spacing.md,
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: colors.surface,
   },
   hero: {
     width: "100%",
-    flexShrink: 0, // im Scroll-Container nicht zusammendrücken lassen
+    height: sizes.heroHeight,
+    minHeight: HERO_MIN_HEIGHT,
+    flexShrink: 1000, // gibt vor den Angaben nach
+    overflow: "hidden",
     // Bild selbst auf die obere Sheet-Rundung clippen (Web-Subpixel-Glitch vermeiden)
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
   },
+  heroImage: { width: "100%", height: "100%" },
   credit: {
     ...text.caption,
     color: colors.faint,
@@ -484,9 +465,9 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
   metaValueHighlight: { ...text.labelStrong, color: colors.primary },
+  footerRow: { flexDirection: "row", gap: spacing.md },
   mapButton: {
     flex: 1,
-    marginTop: spacing.lg,
     backgroundColor: colors.primary,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
@@ -499,7 +480,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   calendarButtonText: { color: colors.primary },
-  aboLink: { marginTop: spacing.md, minHeight: 44, justifyContent: "center" },
+  aboLink: { marginTop: spacing.xs, minHeight: 44, justifyContent: "center" },
   aboLinkText: { ...text.labelMedium, color: colors.primary, textDecorationLine: "underline" },
   close: {
     position: "absolute",

@@ -166,15 +166,15 @@ export function descriptionSegments(summary?: string, descriptionHtml?: string):
   return out;
 }
 
-/** Zeilen der Vorschau im Termin. */
-export const PREVIEW_LINES = 3;
+/** So viele Zeilen stehen noch direkt im Termin. */
+const INLINE_LINES = 3;
 // Vorsichtig gerechnet: so viele Zeichen passen auch auf schmalen Geräten in eine Zeile.
 const CHARS_PER_LINE = 34;
 
-/** Passt der Text nicht in die Vorschau, öffnet ihn ein Knopf in voller Länge. */
+/** Längere Texte öffnet ein Knopf in eigenem Fenster. */
 export function needsFullView(description: string): boolean {
   const lines = description
     .split("\n")
     .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)), 0);
-  return lines > PREVIEW_LINES;
+  return lines > INLINE_LINES;
 }
