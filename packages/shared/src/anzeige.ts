@@ -54,9 +54,22 @@ function entschaerfeVersalien(s: string): string {
     .join(" ");
 }
 
+/** Amtsbezeichnung am Anfang eines angehängten Namens; ein Leerzeichen muss folgen, sonst träfe es „Pastorat“. */
+const MITWIRKENDE_AM_ENDE =
+  /,\s*((?:Team\s+(?:und|&)\s+)?(?:Pastor(?:in)?|Propst|Pröpstin|Diakon(?:in)?|Prädikant(?:in)?|Lektor(?:in)?|Vikar(?:in)?|Bischof|Bischöfin)\s[^,]+)$/;
+
+/** Trennt angehängte Geistliche ab („Christvesper, Pastor Dr. Hose“), weil manche Gemeinden sie in den Titel schreiben. */
+export function mitwirkendeAusTitel(title: string): { titel: string; mitwirkende?: string } {
+  const s = tidy(title);
+  const m = MITWIRKENDE_AM_ENDE.exec(s);
+  if (!m) return { titel: title };
+  const rest = tidy(s.slice(0, m.index));
+  return rest.length >= 3 ? { titel: rest, mitwirkende: tidy(m[1]) } : { titel: title };
+}
+
 /** Titel ohne Klammerzusätze, „(Kopie)“ und angehängte Leitung; Leerzeichen und Versalien bereinigt. */
 export function titleShort(title: string): string {
-  let s = tidy(title);
+  let s = tidy(mitwirkendeAusTitel(title).titel);
   // Klammern auch verschachtelt entfernen, innen zuerst.
   let vorher: string;
   do {
