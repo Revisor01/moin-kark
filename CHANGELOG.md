@@ -5,7 +5,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
-## [Unreleased] - 1.2.1
+## [1.2.1] - 2026-12-17
 
 ### Geändert
 - Im Termin stehen Zeit, Ort, Adresse und Mitwirkende immer zuerst; bei wenig Platz wird das Bild kleiner. Das Kirchspiel steht nur noch als Marke unter dem Titel.

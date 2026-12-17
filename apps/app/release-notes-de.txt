@@ -2,3 +2,5 @@ Termine sind jetzt übersichtlicher:
 – Zeit, Ort, Adresse und Mitwirkende stehen immer zuerst.
 – Lange Beschreibungen öffnest du mit „Beschreibung lesen“ in einem eigenen Fenster und kannst sie ganz durchlesen.
 – Auf kleinen Bildschirmen macht das Bild Platz für die Angaben.
+– Profil und Filter lassen sich überall scrollen.
+– Im Dunkeln geteilte Termine zeigen die Kirche bei Nacht.
