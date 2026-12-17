@@ -60,6 +60,8 @@ function htmlToMarkedText(html: string): string {
     stripTags(
       html
         .replace(CONTROL, "")
+        // Bilder im Text zeigt die App nicht, ihre Unterschrift („© Name“) stünde sonst allein da.
+        .replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "\n")
         .replace(ANCHOR, (_, _q, href, label) => `${A_OPEN}${label}${A_MID}${href}${A_CLOSE}`)
         .replace(/<br\s*\/?>/gi, "\n")
         .replace(/<\/p>/gi, "\n\n")
@@ -164,4 +166,34 @@ export function descriptionSegments(summary?: string, descriptionHtml?: string):
   }
   linkifyPlain(out, marked.slice(pos).replace(CONTROL, ""));
   return out;
+}
+
+/** Vergleichsform ohne Groß-/Kleinschreibung, Satzzeichen und doppelte Leerzeichen. */
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Lässt die erste Zeile weg, wenn sie nur den Titel oder seinen Anfang wiederholt; er steht schon darüber. */
+export function withoutTitleLine(parts: DescriptionSegment[], titles: string[]): DescriptionSegment[] {
+  const [first, ...rest] = parts;
+  if (!first || first.url) return parts;
+  const body = first.text.trimStart();
+  const end = body.indexOf("\n");
+  // Ohne Umbruch geht die Zeile in einem Verweis weiter, außer es folgt nichts mehr.
+  if (end < 0 && rest.length) return parts;
+  const line = plain(end < 0 ? body : body.slice(0, end));
+  if (!line || !titles.some((t) => `${plain(t)} `.startsWith(`${line} `))) return parts;
+  const text = end < 0 ? "" : body.slice(end).trimStart();
+  return text ? [{ ...first, text }, ...rest] : rest;
+}
+
+/** So viele Zeilen stehen noch direkt im Termin. */
+const INLINE_LINES = 3;
+// Vorsichtig gerechnet: so viele Zeichen passen auch auf schmalen Geräten in eine Zeile.
+const CHARS_PER_LINE = 34;
+
+/** Längere Texte öffnet ein Knopf in eigenem Fenster. */
+export function needsFullView(description: string): boolean {
+  const lines = description
+    .split("\n")
+    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)), 0);
+  return lines > INLINE_LINES;
 }

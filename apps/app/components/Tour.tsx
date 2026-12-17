@@ -102,15 +102,14 @@ function measure(ref: RefObject<ViewRef | null>): Promise<Rect | null> {
 
 /** Abo-Link im Termin; auf kleinen Bildschirmen erst in den sichtbaren Teil scrollen. */
 async function measureAbo(refs: EventTourRefs): Promise<Rect | null> {
-  const [link, footer] = await Promise.all([measure(refs.abo), measure(refs.calendar)]);
-  if (!link || !footer) return null;
-  const footerTop = footer.y - spacing.lg;
-  const by = scrollToReveal(link, footerTop);
+  const [link, bottom] = await Promise.all([measure(refs.abo), measure(refs.bottom)]);
+  if (!link || !bottom) return null;
+  const by = scrollToReveal(link, bottom.y);
   if (by === 0) return link;
   refs.scroll.current?.scrollTo({ y: by, animated: false });
   await new Promise((r) => setTimeout(r, 80));
   const moved = await measure(refs.abo);
-  return moved && scrollToReveal(moved, footerTop) < 1 ? moved : null;
+  return moved && scrollToReveal(moved, bottom.y) < 1 ? moved : null;
 }
 
 export default function Tour(props: Props) {

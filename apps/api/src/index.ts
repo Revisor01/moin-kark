@@ -10,6 +10,7 @@ import {
   LOCATION_COORD_FIXES,
   TITLE_COORD_FIXES,
   TITLE_OVERRIDES,
+  istAbend,
   type EventFeatureCollection,
 } from "@moinkark/shared";
 import { buildFeatureCollection, extractCategories, EXCLUDED_CATEGORIES } from "./aggregate.js";
@@ -433,7 +434,7 @@ app.get("/event/:id", async (c) => {
       time: previewTime(p.startUtc, p.allDay),
       place,
       imageUrl: vorschauBild(p.image?.url),
-      motiv: vorschauMotiv(p.parish, p.city),
+      motiv: vorschauMotiv(p.parish, p.city, istAbend(new Date())),
       startIso: p.startUtc,
       endIso: p.endUtc,
       organizer: gemeinde ? `Kirchengemeinde ${gemeinde}` : p.orgName,

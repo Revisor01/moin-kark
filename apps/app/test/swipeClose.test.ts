@@ -17,4 +17,9 @@ describe("Blätter nach unten wischen", () => {
     expect(source.match(/gesture=\{swipe\.bodyGesture\}/g)).toHaveLength(1);
     expect(source.match(/ref=\{swipe\.scrollRef\}/g)).toHaveLength(1);
   });
+  it.each(["ProfileSheet", "FilterSheet", "LicensesSheet", "EventSheet"])("%s: kein Pressable liegt um den scrollbaren Inhalt", (name) => {
+    const source = readFileSync(new URL(`../components/${name}.tsx`, import.meta.url), "utf8");
+    expect(source).not.toContain("stopPropagation");
+    expect(source.match(/<Pressable style=\{StyleSheet\.absoluteFill\} onPress=\{onClose\}[^>]*\/>/g)).toHaveLength(1);
+  });
 });

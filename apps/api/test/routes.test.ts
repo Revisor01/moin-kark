@@ -683,6 +683,7 @@ describe("GET /event/:id (Link-Vorschau beim Teilen)", () => {
   });
 
   it("gibt beim Standardmotiv dessen eigene Hoehe an", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-17T12:00+01:00") });
     // og.jpg ist 1200x630, nicht 676.
     buildFeatureCollection.mockResolvedValue(collection([feature({ id: 42, image: undefined, parish: "Helgoland" })]));
     const html = await (await app.request("/event/42")).text();
@@ -700,12 +701,25 @@ describe("GET /event/:id (Link-Vorschau beim Teilen)", () => {
   });
 
   it("faellt ohne Bild auf das Standardmotiv zurueck", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-17T12:00+01:00") });
     buildFeatureCollection.mockResolvedValue(collection([feature({ id: 42, image: undefined, parish: "Helgoland" })]));
     const html = await (await app.request("/event/42")).text();
     expect(html).toContain('property="og:image" content="https://moin-kark.de/og.jpg"');
   });
 
+  it("zeigt ohne Bild im Dunkeln die Nachtfassung", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-17T19:00+01:00") });
+    buildFeatureCollection.mockResolvedValue(
+      collection([feature({ id: 42, image: undefined, parish: "Wesselburen" })])
+    );
+    const html = await (await app.request("/event/42")).text();
+    expect(html).toContain('property="og:image" content="https://moin-kark.de/wesselburen-abend.jpg"');
+    expect(html).toContain('property="og:image:width" content="900"');
+    expect(html).toContain('property="og:image:height" content="381"');
+  });
+
   it("zeigt ohne Bild die Kirche der Gemeinde", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-17T12:00+01:00") });
     buildFeatureCollection.mockResolvedValue(
       collection([feature({ id: 42, image: undefined, parish: "Wesselburen" })])
     );

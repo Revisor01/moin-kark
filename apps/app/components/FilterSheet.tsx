@@ -153,14 +153,13 @@ export default function FilterSheet({
   if (!visible) return null;
 
   return (
-    <Pressable style={styles.backdrop} onPress={onClose}>
+    <View style={styles.backdrop}>
+      {/* Geschwister statt Hülle: Ein Pressable um die ScrollView fängt auf leeren Stellen das Scrollen ab. */}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
       {/* Untere Safe Area (Home-Indicator, Gesten-Navigation) dazurechnen —
           sonst liegt der Button „… zeigen“ in der Zone der System-Geste. */}
       <Animated.View style={[styles.sheet, swipe.sheetAnim]}>
-      <Pressable
-        style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}
-        onPress={(e) => e.stopPropagation()}
-      >
+      <View style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}>
         <GestureDetector gesture={swipe.headGesture}>
         <View collapsable={false}>
         <View style={styles.grabber} />
@@ -347,9 +346,9 @@ export default function FilterSheet({
             {resultCount} {resultCount === 1 ? "Veranstaltung" : "Veranstaltungen"} zeigen
           </Text>
         </TouchableOpacity>
-      </Pressable>
+      </View>
       </Animated.View>
-    </Pressable>
+    </View>
   );
 }
 

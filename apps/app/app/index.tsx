@@ -118,9 +118,10 @@ export default function Home() {
   const shareRef = useRef<ViewRef>(null);
   const calendarRef = useRef<ViewRef>(null);
   const aboRef = useRef<ViewRef>(null);
+  const eventBottomRef = useRef<ViewRef>(null);
   const eventScrollRef: EventTourRefs["scroll"] = useRef(null);
   const eventTourRefs = useMemo<EventTourRefs>(
-    () => ({ share: shareRef, calendar: calendarRef, abo: aboRef, scroll: eventScrollRef }),
+    () => ({ share: shareRef, calendar: calendarRef, abo: aboRef, bottom: eventBottomRef, scroll: eventScrollRef }),
     []
   );
   // Getrennt von `selectedId`, damit die Einführung weder Adresse noch Zählung berührt.
