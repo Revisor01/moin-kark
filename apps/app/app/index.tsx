@@ -109,6 +109,9 @@ export default function Home() {
   const handleRef = useRef<ViewRef>(null);
   const heartRef = useRef<ViewRef>(null);
   const profileRef = useRef<ViewRef>(null);
+  const mapRef = useRef<ViewRef>(null);
+  const filterRef = useRef<ViewRef>(null);
+  const tipsRef = useRef<ViewRef>(null);
   const shareRef = useRef<ViewRef>(null);
   const calendarRef = useRef<ViewRef>(null);
   const aboRef = useRef<ViewRef>(null);
@@ -129,7 +132,7 @@ export default function Home() {
     (typeof eventParam === "string" && /^\d+$/.test(eventParam));
 
   // Eigener Merker, damit auch Nutzer der alten Begrüßung die Einführung einmal sehen.
-  const ONBOARDING_KEY = "kkd:einfuehrungGesehen";
+  const ONBOARDING_KEY = "kkd:rundgangGesehen";
   useEffect(() => {
     AsyncStorage.getItem(ONBOARDING_KEY)
       .then((v) => {
@@ -447,6 +450,10 @@ export default function Home() {
       handleRef={handleRef}
       heartRef={heartRef}
       profileRef={profileRef}
+      mapRef={mapRef}
+      filterRef={filterRef}
+      tipsRef={tipsRef}
+      onMapDone={() => setOverviewToken((t) => t + 1)}
       eventRefs={eventTourRefs}
       hasAbo={!!tourEvent && !!subscribableParish(tourEvent.properties)}
       eventOpen={tourEventOpen}
@@ -494,6 +501,8 @@ export default function Home() {
       onOpenFilters={openFilters}
       activeCount={activeCount}
       onJumpToLocation={locStatus !== "denied" ? onJumpToLocation : undefined}
+      filterRef={filterRef}
+      tipsRef={tipsRef}
       highlightsOnly={filters.highlightsOnly}
       onToggleHighlights={() => changeFilters({ highlightsOnly: !filters.highlightsOnly })}
     />
@@ -527,7 +536,8 @@ export default function Home() {
   const map = (
     <EventMap
       features={mapFeatures}
-      onSelect={(id) => openEvent(id, "karte")}
+      // In der Einführung ist die Karte frei, ein Pin würde sie aber abbrechen.
+      onSelect={(id) => { if (!tourOpen) openEvent(id, "karte"); }}
       userLocation={location}
       onBoundsChange={setBounds}
       flyToUserToken={flyToken}
@@ -551,7 +561,7 @@ export default function Home() {
             {filterBar}
             <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} firstHeartRef={heartRef} onRefresh={refetch} refreshing={isFetching} />
           </View>
-          <View style={styles.mapPane}>{map}</View>
+          <View ref={mapRef} style={styles.mapPane} collapsable={false}>{map}</View>
         </View>
         {filterSheet}
         {profileSheet}
@@ -578,6 +588,7 @@ export default function Home() {
           (elevation), egal was oben gezeichnet ist — wo das Listen-Sheet
           verdeckt darunter lag, ließen sich Profil und Filter nicht scrollen. */}
       <View
+        ref={mapRef}
         style={styles.mapArea}
         collapsable={false}
         onLayout={(e) => setMapAreaHeight(e.nativeEvent.layout.height)}

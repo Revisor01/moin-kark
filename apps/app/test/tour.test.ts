@@ -1,25 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { resolveBackPress } from "../lib/backNavigation";
-import { cardPlacement, handleRect, onSheet, scrollToReveal, tourSteps, type TourStep } from "../lib/tour";
+import { cardPlacement, handleRect, mapHole, onSheet, scrollToReveal, tourSteps, type TourStep } from "../lib/tour";
 
 const steps = (o: Partial<Parameters<typeof tourSteps>[0]> = {}): TourStep[] =>
   tourSteps({ wide: false, web: false, hasEvents: true, canShare: true, hasAbo: true, ...o });
 
 describe("Einführung: Schritte", () => {
   it("zeigt auf dem Telefon alles, die Erinnerung zuletzt", () => {
-    expect(steps()).toEqual(["liste", "herz", "teilen", "kalender", "abo", "erinnerung"]);
+    expect(steps()).toEqual(["karte", "filter", "tipps", "liste", "herz", "teilen", "kalender", "abo", "erinnerung"]);
   });
   it("lässt neben der breiten Karte den Griff weg", () => {
-    expect(steps({ wide: true })).toEqual(["herz", "teilen", "kalender", "abo", "erinnerung"]);
+    expect(steps({ wide: true })).toEqual(["karte", "filter", "tipps", "herz", "teilen", "kalender", "abo", "erinnerung"]);
   });
   it("verspricht im Browser keine Erinnerung", () => {
-    expect(steps({ web: true })).toEqual(["liste", "herz", "teilen", "kalender", "abo", "merkliste"]);
+    expect(steps({ web: true })).toEqual(["karte", "filter", "tipps", "liste", "herz", "teilen", "kalender", "abo", "merkliste"]);
   });
   it("zeigt ohne Termine nichts, was einen Termin braucht", () => {
-    expect(steps({ hasEvents: false })).toEqual(["liste", "erinnerung"]);
+    expect(steps({ hasEvents: false })).toEqual(["karte", "filter", "tipps", "liste", "erinnerung"]);
   });
   it("lässt Teilen und Abo weg, wo es sie nicht gibt", () => {
-    expect(steps({ canShare: false, hasAbo: false })).toEqual(["liste", "herz", "kalender", "erinnerung"]);
+    expect(steps({ canShare: false, hasAbo: false })).toEqual(["karte", "filter", "tipps", "liste", "herz", "kalender", "erinnerung"]);
   });
 });
 
@@ -28,6 +28,11 @@ describe("Einführung: Lage", () => {
   it("rechnet den Griff aus dem sichtbaren Teil des Blatts", () => {
     // 600 px Karte, Blatt 552 px hoch, davon 352 verdeckt: 200 sichtbar.
     expect(handleRect(root, 600, 352)).toEqual({ x: 0, y: 600, width: 400, height: 32 });
+  });
+  it("gibt nur die Karte zwischen Knöpfen und Liste frei", () => {
+    const area = { x: 0, y: 100, width: 400, height: 700 };
+    expect(mapHole(area, 170, 600)).toEqual({ x: 0, y: 170, width: 400, height: 430 });
+    expect(mapHole(area, 170, 150).height).toBe(0);
   });
   it("gleicht eine Messung mitten in der Animation aus", () => {
     const grip = { x: 0, y: 500, width: 400, height: 32 };

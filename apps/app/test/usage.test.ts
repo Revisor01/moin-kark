@@ -89,7 +89,7 @@ describe("Verdrahtung im Startbildschirm", () => {
   const home = read("app/index.tsx");
 
   it("öffnet aus Karte, Liste und Merkliste mit der eigenen Quelle", () => {
-    expect(home).toContain('onSelect={(id) => openEvent(id, "karte")}');
+    expect(home).toContain('onSelect={(id) => { if (!tourOpen) openEvent(id, "karte"); }}');
     expect(home).toContain('const openFromList = useCallback((id: number) => openEvent(id, "liste"), [openEvent]);');
     expect(home).toContain('onSelectEvent={(id) => openEvent(id, "gemerkt")}');
   });

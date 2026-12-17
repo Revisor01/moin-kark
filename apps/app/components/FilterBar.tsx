@@ -1,6 +1,8 @@
+import type { RefObject } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import BarIcon from "./BarIcon";
 import { colors, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import type { ViewRef } from "../lib/tour";
 
 interface Props {
   onOpenFilters: () => void;
@@ -12,6 +14,9 @@ interface Props {
   highlightsOnly: boolean;
   /** Tipps-Modus umschalten. */
   onToggleHighlights: () => void;
+  /** Ziele der Einführung. */
+  filterRef: RefObject<ViewRef | null>;
+  tipsRef: RefObject<ViewRef | null>;
 }
 
 
@@ -22,10 +27,13 @@ export default function FilterBar({
   onJumpToLocation,
   highlightsOnly,
   onToggleHighlights,
+  filterRef,
+  tipsRef,
 }: Props) {
   return (
     <View style={styles.bar} pointerEvents="box-none">
       <TouchableOpacity
+        ref={filterRef}
         style={styles.iconBtn}
         onPress={onOpenFilters}
         activeOpacity={0.85}
@@ -44,6 +52,7 @@ export default function FilterBar({
 
       {/* Tipps-Toggle: nur Highlight-Events (★), über alle Zeiten */}
       <TouchableOpacity
+        ref={tipsRef}
         style={[styles.iconBtn, styles.tipBtn, highlightsOnly && styles.tipBtnActive]}
         onPress={onToggleHighlights}
         activeOpacity={0.85}

@@ -8,10 +8,11 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { REMINDER_CHOICES, type ReminderPref } from "../lib/reminderChoices";
 import { canShare } from "../lib/share";
 import type { EventTourRefs } from "./EventSheet";
-import { EVENT_STEPS, cardPlacement, handleRect, onSheet, scrollToReveal, tourSteps, type Rect, type TourStep, type ViewRef } from "../lib/tour";
+import { EVENT_STEPS, TRY_STEPS, cardPlacement, handleRect, mapHole, onSheet, scrollToReveal, tourSteps, type Rect, type TourStep, type ViewRef } from "../lib/tour";
 import { colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 
 interface Props {
@@ -23,6 +24,11 @@ interface Props {
   handleRef: RefObject<ViewRef | null>;
   heartRef: RefObject<ViewRef | null>;
   profileRef: RefObject<ViewRef | null>;
+  mapRef: RefObject<ViewRef | null>;
+  filterRef: RefObject<ViewRef | null>;
+  tipsRef: RefObject<ViewRef | null>;
+  /** Zurück auf die Übersicht, sonst fehlen nach dem Ausprobieren womöglich die Termine. */
+  onMapDone: () => void;
   eventRefs: EventTourRefs;
   hasAbo: boolean;
   /** Ob der Beispieltermin gerade offen ist; `onEventOpen` öffnet und schließt ihn. */
@@ -43,6 +49,18 @@ const WEB = Platform.OS === "web";
 const HOLE_PADDING = spacing.xs;
 
 const TEXTS: Record<TourStep, { title: string; body: string }> = {
+  karte: {
+    title: "Das ist deine Karte",
+    body: "Verschieb und zoome sie, ganz Dithmarschen ist drauf. Die Liste zeigt, was du gerade siehst. Mit Standort siehst du dich als Punkt, der Pfeil oben rechts bringt dich zurück.",
+  },
+  filter: {
+    title: "Such dir was aus",
+    body: "Mit der Lupe suchst du nach Titel oder Ort und filterst nach Zeitraum, Kirchspiel, Gemeinde und Art.",
+  },
+  tipps: {
+    title: "Unsere Tipps",
+    body: "Der Stern zeigt nur besondere Termine, auch die der nächsten Wochen. Noch einmal antippen, und du siehst wieder alle.",
+  },
   liste: {
     title: "Zieh die Liste hoch",
     body: "Wisch den Griff nach oben, dann siehst du mehr Termine. Nach unten ist wieder mehr Platz für die Karte.",
@@ -97,9 +115,11 @@ async function measureAbo(refs: EventTourRefs): Promise<Rect | null> {
 
 export default function Tour(props: Props) {
   const { wide, hasEvents, mapAreaHeight, sheetHiddenPx, handleRef, heartRef, profileRef, firstEventId } = props;
+  const { mapRef, filterRef, tipsRef, onMapDone } = props;
+  const insets = useSafeAreaInsets();
   const { eventRefs, hasAbo, eventOpen, onEventOpen } = props;
   const { raisedCount, savedSize, onRaise, reminderPref, onDone } = props;
-  // Einmal festgelegt, damit „1 von 6“ unterwegs nicht springt.
+  // Einmal festgelegt, damit „1 von 9“ unterwegs nicht springt.
   const [steps] = useState(() => tourSteps({ wide, web: WEB, hasEvents, canShare: canShare(), hasAbo }));
   const [index, setIndex] = useState(0);
   const [pref, setPref] = useState(reminderPref);
@@ -123,6 +143,9 @@ export default function Tour(props: Props) {
     const locate = async (): Promise<Rect | null> => {
       if (step === "liste") return handle;
       const findTarget = () => {
+        if (step === "karte") return measure(mapRef);
+        if (step === "filter") return measure(filterRef);
+        if (step === "tipps") return measure(tipsRef);
         if (step === "abo") return measureAbo(eventRefs);
         if (step === "teilen") return measure(eventRefs.share);
         if (step === "kalender") return measure(eventRefs.calendar);
@@ -131,6 +154,10 @@ export default function Tour(props: Props) {
       const [base, target] = await Promise.all([measure(rootRef), findTarget()]);
       if (!base || !target) return null;
       const local = { ...target, x: target.x - base.x, y: target.y - base.y };
+      if (step === "karte" && !wide) {
+        const bar = await measure(filterRef);
+        return bar ? mapHole(local, bar.y - base.y + bar.height + spacing.sm, handle.y) : null;
+      }
       if (step !== "herz" || wide) return local;
       const grip = await measure(handleRef);
       return grip ? onSheet(local, { ...grip, y: grip.y - base.y }, handle) : null;
@@ -141,7 +168,7 @@ export default function Tour(props: Props) {
     return () => {
       alive = false;
     };
-  }, [step, root, mapAreaHeight, sheetHiddenPx, firstEventId, wide, inEvent, eventOpen, eventRefs, rootRef, handleRef, heartRef, profileRef]);
+  }, [step, root, mapAreaHeight, sheetHiddenPx, firstEventId, wide, inEvent, eventOpen, eventRefs, mapRef, filterRef, tipsRef, rootRef, handleRef, heartRef, profileRef]);
 
   // Wer es selbst ausprobiert, kommt ohne „Weiter“ zum nächsten Schritt.
   const [raisedAtStart] = useState(raisedCount);
@@ -165,11 +192,12 @@ export default function Tour(props: Props) {
 
   const advance = () => {
     if (last) return onDone(step === "erinnerung" ? pref : null);
+    if (step === "karte") onMapDone();
     if (step === "liste") onRaise();
     next();
   };
 
-  const pad = step === "liste" ? 0 : HOLE_PADDING;
+  const pad = step === "liste" || step === "karte" ? 0 : HOLE_PADDING;
   const h = hole && {
     x: hole.x - pad,
     y: hole.y - pad,
@@ -178,6 +206,12 @@ export default function Tour(props: Props) {
   };
   const cardWidth = root ? Math.min(440, root.width - 2 * spacing.lg) : 0;
   const t = TEXTS[step];
+  const place = () => {
+    if (!root || !h) return { left: spacing.lg, top: (root?.height ?? 0) / 3 };
+    const beside = cardPlacement(h, root, cardWidth, step === "liste" ? 48 : spacing.md);
+    // Die Karte füllt fast den Bildschirm, daneben ist kein Platz.
+    return step === "karte" ? { left: beside.left, bottom: spacing.lg + insets.bottom } : beside;
+  };
 
   return (
     <View
@@ -197,8 +231,7 @@ export default function Tour(props: Props) {
           <Shade style={{ top: h.y + h.height, left: 0, right: 0, bottom: 0 }} />
           <Shade style={{ top: h.y, left: 0, width: Math.max(0, h.x), height: h.height }} />
           <Shade style={{ top: h.y, left: h.x + h.width, right: 0, height: h.height }} />
-          {/* Nur Liste und Herz zum Mitmachen; alles andere führte aus der Einführung hinaus. */}
-          {step !== "liste" && step !== "herz" ? <View style={[styles.block, { top: h.y, left: h.x, width: h.width, height: h.height }]} onStartShouldSetResponder={() => true} /> : null}
+          {!TRY_STEPS.includes(step) ? <View style={[styles.block, { top: h.y, left: h.x, width: h.width, height: h.height }]} onStartShouldSetResponder={() => true} /> : null}
           <View
             pointerEvents="none"
             style={[styles.ring, { top: h.y, left: h.x, width: h.width, height: h.height }]}
@@ -214,7 +247,7 @@ export default function Tour(props: Props) {
           style={[
             styles.card,
             { width: cardWidth },
-            h ? cardPlacement(h, root, cardWidth, step === "liste" ? 48 : spacing.md) : { left: spacing.lg, top: root.height / 3 },
+            place(),
           ]}
         >
           <Text style={styles.kicker}>{`So geht’s · ${index + 1} von ${steps.length}`}</Text>

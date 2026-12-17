@@ -7,7 +7,10 @@ import { spacing } from "./theme";
 /** Wert hinter einem Ref auf eine View. */
 export type ViewRef = ComponentRef<typeof View>;
 
-export type TourStep = "liste" | "herz" | "teilen" | "kalender" | "abo" | "erinnerung" | "merkliste";
+export type TourStep = "karte" | "filter" | "tipps" | "liste" | "herz" | "teilen" | "kalender" | "abo" | "erinnerung" | "merkliste";
+
+/** Schritte zum Mitmachen; bei allen anderen führte ein Tipp aus der Einführung hinaus. */
+export const TRY_STEPS: readonly TourStep[] = ["karte", "liste", "herz"];
 
 /** Schritte, für die ein Termin offen steht. */
 export const EVENT_STEPS: readonly TourStep[] = ["teilen", "kalender", "abo"];
@@ -21,7 +24,7 @@ export interface Rect {
 
 /** Nur Schritte, die es hier gibt: kein Griff neben der breiten Karte, keine Erinnerung im Browser. */
 export function tourSteps(o: { wide: boolean; web: boolean; hasEvents: boolean; canShare: boolean; hasAbo: boolean }): TourStep[] {
-  const steps: TourStep[] = [];
+  const steps: TourStep[] = ["karte", "filter", "tipps"];
   if (!o.wide) steps.push("liste");
   if (o.hasEvents) {
     steps.push("herz");
@@ -37,6 +40,11 @@ export function tourSteps(o: { wide: boolean; web: boolean; hasEvents: boolean; 
 export function handleRect(root: { width: number; height: number }, mapAreaHeight: number, hiddenPx: number): Rect {
   const visible = mapAreaHeight * SHEET_FULL_FRACTION - hiddenPx;
   return { x: 0, y: root.height - visible, width: root.width, height: HANDLE_HEIGHT };
+}
+
+/** Freie Karte zwischen Steuerleiste und Listen-Blatt, damit kein Tipp auf einen der Knöpfe durchgeht. */
+export function mapHole(area: Rect, barBottom: number, sheetTop: number): Rect {
+  return { x: area.x, y: barBottom, width: area.width, height: Math.max(0, sheetTop - barBottom) };
 }
 
 /** Im Blatt Gemessenes auf die Lage des Griffs beziehen, der Fehler der Animation hebt sich auf. */
