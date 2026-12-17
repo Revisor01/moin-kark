@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { needsFullView, descriptionSegments, descriptionText, htmlToText, stripMarkers } from "../lib/description";
+import { needsFullView, withoutTitleLine, descriptionSegments, descriptionText, htmlToText, stripMarkers } from "../lib/description";
 
 describe("htmlToText", () => {
   it("macht aus Absätzen und Umbrüchen Zeilen", () => {
@@ -158,6 +158,35 @@ describe("Bilder in der Beschreibung", () => {
 
   it("lässt ein © im Fließtext stehen", () => {
     expect(htmlToText("<p>Musik © 2026 Crossline</p>")).toBe("Musik © 2026 Crossline");
+  });
+});
+
+describe("withoutTitleLine", () => {
+  it("lässt den wiederholten Titel am Anfang weg", () => {
+    expect(withoutTitleLine([{ text: "Adventsoase \n\nVom 30. November an." }], ["Adventsoase"])).toEqual([{ text: "Vom 30. November an." }]);
+    expect(withoutTitleLine([{ text: "„LICHTERZEIT“ – Musik\nMit Punsch." }], ["Lichterzeit - Musik"])).toEqual([{ text: "Mit Punsch." }]);
+  });
+
+  it("lässt auch den bloßen Anfang des Titels weg, aber nur in ganzen Wörtern", () => {
+    expect(withoutTitleLine([{ text: "Adventsoase\nMit Punsch." }], ["Adventsoase vor dem Alten Pastorat"])).toEqual([{ text: "Mit Punsch." }]);
+    const teil = [{ text: "Advent\nMit Punsch." }];
+    expect(withoutTitleLine(teil, ["Adventsoase"])).toEqual(teil);
+  });
+
+  it("ergibt nichts, wenn die Beschreibung nur der Titel ist", () => {
+    expect(withoutTitleLine([{ text: "Adventsoase" }], ["Adventsoase"])).toEqual([]);
+  });
+
+  it("behält Verweise hinter der Titelzeile", () => {
+    const link = { text: "kirche.de", url: "https://kirche.de" };
+    expect(withoutTitleLine([{ text: "Adventsoase\nMehr: " }, link], ["Adventsoase"])).toEqual([{ text: "Mehr: " }, link]);
+  });
+
+  it("rührt Sätze nicht an, die nur mit dem Titel beginnen", () => {
+    const satz = [{ text: "Adventsoase heißt: Zeit für Kuchen.\nKommt vorbei." }];
+    expect(withoutTitleLine(satz, ["Adventsoase"])).toEqual(satz);
+    const mitLink = [{ text: "Adventsoase " }, { text: "hier", url: "https://kirche.de" }];
+    expect(withoutTitleLine(mitLink, ["Adventsoase"])).toEqual(mitLink);
   });
 });
 

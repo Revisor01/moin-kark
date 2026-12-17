@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribableParish, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
-import { descriptionSegments, needsFullView } from "../lib/description";
+import { descriptionSegments, needsFullView, withoutTitleLine } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
@@ -101,7 +101,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const cat = p.categories[0]?.title;
   const badgeColor = badgeColorForCategory(cat);
   const time = formatEventTime(p.startUtc, p.endUtc, p.allDay, p.showEndtime);
-  const descParts = descriptionSegments(p.summary, p.descriptionHtml);
+  const descParts = withoutTitleLine(descriptionSegments(p.summary, p.descriptionHtml), [p.title, displayTitle(p)]);
   const desc = descParts.map((part) => part.text).join("");
   const long = needsFullView(desc);
   const address = [p.address, [p.zipcode, p.city].filter(Boolean).join(" ")]

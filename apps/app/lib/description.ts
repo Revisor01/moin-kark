@@ -168,6 +168,23 @@ export function descriptionSegments(summary?: string, descriptionHtml?: string):
   return out;
 }
 
+/** Vergleichsform ohne Groß-/Kleinschreibung, Satzzeichen und doppelte Leerzeichen. */
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Lässt die erste Zeile weg, wenn sie nur den Titel oder seinen Anfang wiederholt; er steht schon darüber. */
+export function withoutTitleLine(parts: DescriptionSegment[], titles: string[]): DescriptionSegment[] {
+  const [first, ...rest] = parts;
+  if (!first || first.url) return parts;
+  const body = first.text.trimStart();
+  const end = body.indexOf("\n");
+  // Ohne Umbruch geht die Zeile in einem Verweis weiter, außer es folgt nichts mehr.
+  if (end < 0 && rest.length) return parts;
+  const line = plain(end < 0 ? body : body.slice(0, end));
+  if (!line || !titles.some((t) => `${plain(t)} `.startsWith(`${line} `))) return parts;
+  const text = end < 0 ? "" : body.slice(end).trimStart();
+  return text ? [{ ...first, text }, ...rest] : rest;
+}
+
 /** So viele Zeilen stehen noch direkt im Termin. */
 const INLINE_LINES = 3;
 // Vorsichtig gerechnet: so viele Zeichen passen auch auf schmalen Geräten in eine Zeile.

@@ -1,9 +1,4 @@
-Neu in 1.2:
-– Wird es dunkel, geht in den Kirchen das Licht an.
-– Eine kurze Einführung zum Mitmachen.
-– Die Liste ist nach Tagen gegliedert, die geltenden Filter stehen darüber.
-– Kirchspiel oder Gemeinde wählen: Die Karte zoomt dorthin, die Liste zeigt alle Termine dort.
-– Links, Mailadressen und Telefonnummern im Termin lassen sich antippen.
-– Ohne Verbindung siehst du, von wann der Stand ist.
-– Der Stern zeigt die Tipps aus ganz Dithmarschen.
-– Beschreibungen in eigenem Fenster lesen.
+Termine sind jetzt übersichtlicher:
+– Zeit, Ort, Adresse und Mitwirkende stehen immer zuerst.
+– Lange Beschreibungen öffnest du mit „Beschreibung lesen“ in einem eigenen Fenster und kannst sie ganz durchlesen.
+– Auf kleinen Bildschirmen macht das Bild Platz für die Angaben.
