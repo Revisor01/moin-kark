@@ -16,7 +16,8 @@ import {
   type LicenseData,
   type LicensePackage,
 } from "../lib/credits";
-import { colors, glyph, overlays, radius, sizes, spacing, text } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { colors, overlays, radius, sizes, spacing, text } from "../lib/theme";
 import { useSwipeClose } from "../lib/swipeClose";
 
 interface Props {
@@ -150,7 +151,7 @@ export default function LicensesSheet({ onClose }: Props) {
         <View style={styles.headerRow}>
           <Text style={styles.heading} accessibilityRole="header">{PAGE_TITLE}</Text>
           <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Zurück zum Profil" hitSlop={12}>
-            <Text style={styles.close}>×</Text>
+            <BarIcon name="close" size={sizes.icon.md} color={colors.muted} />
           </TouchableOpacity>
         </View>
         </View>
@@ -214,7 +215,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   heading: { ...text.heading, color: colors.ink, flex: 1 },
-  close: { ...glyph.md, color: colors.muted },
   list: { flex: 1 },
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.xl },
   sectionLabel: { ...text.eyebrow, color: colors.faint, marginBottom: spacing.sm },

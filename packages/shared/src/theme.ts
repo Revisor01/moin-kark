@@ -167,7 +167,7 @@ export const radius = {
 
 /** Feste Maße wiederkehrender Bauteile. */
 export const sizes = {
-  icon: { sm: 18, md: 22 }, // Glyph-Icons (♥ × ★) und Ionicons
+  icon: { sm: 18, md: 22 }, // Ionicons
   iconButton: 46, // runde Buttons über der Karte
   sheetButton: 36, // Schließen/Herz auf dem Event-Sheet
   badge: 20, // Zähler-Badge auf Buttons

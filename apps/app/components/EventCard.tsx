@@ -3,7 +3,8 @@ import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "r
 import { displayTitle, eventParishLabels, type EventFeature } from "@moinkark/shared";
 import { formatEventTime } from "../lib/filters";
 import { CARD_MAX_FONT_SCALE, cardOuterHeight } from "../lib/listLayout";
-import { colorForCategory, colors, glyph, radius, shadow, spacing, text, textColorForCategory } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { colorForCategory, colors, radius, shadow, sizes, spacing, text, textColorForCategory } from "../lib/theme";
 import type { ViewRef } from "../lib/tour";
 import { placeholderFor } from "../lib/placeholders";
 import { useAbend } from "../lib/abend";
@@ -97,9 +98,7 @@ function EventCard({ feature, active, onPress, saved, onToggleSave, heartRef }: 
           accessibilityRole="button"
           accessibilityLabel={saved ? "Nicht mehr merken" : "Merken"}
         >
-          <Text style={[styles.heartIcon, saved && styles.heartActive]}>
-            {saved ? "♥" : "♡"}
-          </Text>
+          <BarIcon name={saved ? "heart" : "heart-outline"} size={sizes.icon.md} color={saved ? colors.accent : colors.muted} />
         </Pressable>
       ) : null}
     </View>
@@ -164,8 +163,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heartIcon: { ...glyph.sm, color: colors.faint },
-  heartActive: { color: colors.accent },
 });
 
 /** memo wirkt nur mit stabilen Funktions-Props (ID statt Wrapper, useCallback aus Home). */

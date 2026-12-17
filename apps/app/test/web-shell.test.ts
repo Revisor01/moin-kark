@@ -72,17 +72,23 @@ describe("Startpaket im Browser", () => {
   const components = fileURLToPath(new URL("../components/", import.meta.url));
   const webFiles = readdirSync(components).filter((f) => f.endsWith(".tsx") && !f.endsWith(".native.tsx"));
 
-  it("zieht keine Symbolschrift: Steuerleiste nutzt BarIcon", () => {
+  it("zieht keine Symbolschrift: Knöpfe nutzen BarIcon", () => {
     expect(read("components/FilterBar.tsx")).not.toContain("@expo/vector-icons");
     expect(read("components/BarIcon.web.tsx")).not.toContain("@expo/vector-icons");
   });
 
-  it("hat für jedes Symbol der Steuerleiste einen Umriss", () => {
-    const names = [...read("components/BarIcon.tsx").matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  it("hat für jedes Symbol einen Umriss", () => {
+    const names = [...read("components/BarIcon.tsx").matchAll(/"([\w-]+)"/g)].map((m) => m[1]);
     const web = read("components/BarIcon.web.tsx");
-    for (const n of ["search", "star", "navigate"]) {
+    for (const n of ["search", "star", "navigate", "heart", "heart-outline", "close", "share-social-outline"]) {
       expect(names).toContain(n);
-      expect(web).toMatch(new RegExp(`\\b${n}:\\s*\\n?\\s*"M`));
+      expect(web).toMatch(new RegExp(`\\b${n}"?:\\s*\\n?\\s*"M`));
+    }
+  });
+
+  it("zeichnet Knöpfe als Symbole, nicht als Schriftzeichen", () => {
+    for (const f of [...webFiles.map((n) => `components/${n}`), "app/index.tsx"]) {
+      expect(read(f), f).not.toMatch(/[>"][♡♥↗×✕][<"]/);
     }
   });
 

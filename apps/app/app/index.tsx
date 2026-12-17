@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useURL } from "expo-linking";
 import { useLocalSearchParams } from "expo-router";
 import { KIRCHSPIELE, displayTitle, eventParishes } from "@moinkark/shared";
+import BarIcon from "../components/BarIcon";
 import EventMap from "../components/EventMap";
 import EventList from "../components/EventList";
 import EventSheet, { type EventTourRefs } from "../components/EventSheet";
@@ -59,7 +60,7 @@ import {
   type Filters,
 } from "../lib/filters";
 import type { ViewRef } from "../lib/tour";
-import { colors, glyph, mapColors, radius, sizes, spacing, text } from "../lib/theme";
+import { colors, mapColors, radius, sizes, spacing, text } from "../lib/theme";
 
 const WIDE_BREAKPOINT = 900;
 
@@ -423,7 +424,7 @@ export default function Home() {
         accessibilityRole="button"
         accessibilityLabel="Profil"
       >
-        <Text style={styles.profileIcon}>♥</Text>
+        <BarIcon name="heart" size={sizes.icon.md} color={colors.accent} />
         {savedCount > 0 ? (
           <View style={styles.profileBadge}>
             <Text style={styles.profileBadgeText}>{savedCount}</Text>
@@ -695,7 +696,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: spacing.xxs,
   },
-  profileIcon: { ...glyph.md, color: colors.accent },
   profileBadge: {
     position: "absolute",
     top: -spacing.xs,

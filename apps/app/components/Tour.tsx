@@ -73,7 +73,7 @@ const TEXTS: Record<TourStep, { title: string; body: string }> = {
   },
   teilen: {
     title: "Schick ihn weiter",
-    body: "Mit dem Pfeil teilst du den Termin, zum Beispiel mit Freunden oder in eurer Gruppe.",
+    body: "Hier teilst du den Termin, zum Beispiel mit Freunden oder in eurer Gruppe.",
   },
   kalender: {
     title: "In deinen Kalender",

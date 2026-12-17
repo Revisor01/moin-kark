@@ -19,7 +19,8 @@ import type { MapsApp } from "../lib/store";
 import type { ReminderPref } from "../lib/reminders";
 import { REMINDER_CHOICES } from "../lib/reminderChoices";
 import { rateApp, shareApp } from "../lib/share";
-import { colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { useSwipeClose } from "../lib/swipeClose";
 import Constants from "expo-constants";
 import EventCard from "./EventCard";
@@ -91,7 +92,7 @@ export default function ProfileSheet({
             accessibilityLabel="Schließen"
             hitSlop={12}
           >
-            <Text style={styles.close}>×</Text>
+            <BarIcon name="close" size={sizes.icon.md} color={colors.muted} />
           </TouchableOpacity>
         </View>
         </View>
@@ -352,7 +353,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   heading: { ...text.heading, color: colors.ink },
-  close: { ...glyph.md, color: colors.muted },
   scrollView: { flexShrink: 1 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   sectionLabel: { ...text.eyebrow, color: colors.faint, marginBottom: spacing.sm },

@@ -17,7 +17,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { parishLabel } from "@moinkark/shared";
 import type { DateFilter } from "../lib/filters";
-import { colorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { colorForCategory, colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { useSwipeClose } from "../lib/swipeClose";
 
 /** `YYYY-MM-DD` in Berliner Zeit — dieselbe Form, die der Filter erwartet. */
@@ -204,7 +205,7 @@ export default function FilterSheet({
                   hitSlop={8}
                   style={styles.searchClear}
                 >
-                  <Text style={styles.searchClearText}>×</Text>
+                  <BarIcon name="close" size={sizes.icon.md} color={colors.muted} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -254,7 +255,7 @@ export default function FilterSheet({
                   accessibilityRole="button"
                   accessibilityLabel="Datum zurücksetzen"
                 >
-                  <Text style={styles.rangeClear}>✕</Text>
+                  <BarIcon name="close" size={sizes.icon.sm} color={colors.muted} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -369,7 +370,6 @@ const styles = StyleSheet.create({
   rangeCaption: { ...text.caption, color: colors.muted },
   rangeValue: { ...text.bodyStrong, color: colors.ink },
   rangePlaceholder: { color: colors.muted, fontWeight: "400" },
-  rangeClear: { ...text.body, color: colors.muted, paddingHorizontal: spacing.xs },
   pickerBackdrop: {
     flex: 1,
     backgroundColor: overlays.backdrop,
@@ -452,7 +452,6 @@ const styles = StyleSheet.create({
     ...text.body,
   },
   searchClear: { position: "absolute", right: spacing.sm, width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  searchClearText: { ...glyph.md, color: colors.muted },
   searchHint: { ...text.label, color: colors.muted },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {

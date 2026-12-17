@@ -64,12 +64,6 @@ export const text = {
   eyebrow: { ...step("caption", 600), letterSpacing: eyebrow.letterSpacing, textTransform: "uppercase" },
 } as const satisfies Record<string, TextStyle>;
 
-/** Text-Glyphen als Icons (♥ ♡ × ★): Größe aus sizes.icon, Zeilenhöhe knapp darüber. */
-export const glyph = {
-  sm: { fontSize: sizes.icon.sm, lineHeight: sizes.icon.sm + 2 },
-  md: { fontSize: sizes.icon.md, lineHeight: sizes.icon.md + 2 },
-} as const satisfies Record<string, TextStyle>;
-
 function rnShadow(s: (typeof shadows)[keyof typeof shadows]): ViewStyle {
   return {
     shadowColor: s.color,

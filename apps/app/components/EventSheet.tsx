@@ -26,7 +26,8 @@ import { useAbend } from "../lib/abend";
 import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
 import { useSwipeClose } from "../lib/swipeClose";
-import { badgeColorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { badgeColorForCategory, colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
 import type { ViewRef } from "../lib/tour";
 
@@ -225,9 +226,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             accessibilityRole="button"
             accessibilityLabel={isSaved ? "Nicht mehr merken" : "Merken"}
           >
-            <Text style={[styles.heartIcon, isSaved && styles.heartActive]}>
-              {isSaved ? "♥" : "♡"}
-            </Text>
+            <BarIcon name={isSaved ? "heart" : "heart-outline"} size={sizes.icon.md} color={isSaved ? colors.accent : colors.ink} />
           </TouchableOpacity>
 
           {/* Teilen: links neben dem Herz. Auch im Browser — dort nutzt
@@ -249,7 +248,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               accessibilityRole="button"
               accessibilityLabel="Termin teilen"
             >
-              <Text style={styles.shareIcon}>↗</Text>
+              <BarIcon name="share-social-outline" size={sizes.icon.md} color={colors.ink} />
             </TouchableOpacity>
           )}
 
@@ -260,7 +259,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             accessibilityRole="button"
             accessibilityLabel="Schließen"
           >
-            <Text style={styles.closeText}>×</Text>
+            <BarIcon name="close" size={sizes.icon.md} color={colors.ink} />
           </TouchableOpacity>
 
           {/* Kopfbereich fix, NUR die Beschreibung scrollt.
@@ -546,7 +545,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...shadow.card,
   },
-  closeText: { ...glyph.md, color: colors.ink, marginTop: -spacing.xxs },
   heart: {
     position: "absolute",
     zIndex: 6, // über der Inhalts-ScrollView
@@ -561,8 +559,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...shadow.card,
   },
-  heartIcon: { ...glyph.md, color: colors.muted },
-  heartActive: { color: colors.accent },
   share: {
     position: "absolute",
     zIndex: 6, // über der Inhalts-ScrollView
@@ -577,5 +573,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...shadow.card,
   },
-  shareIcon: { ...glyph.md, color: colors.muted },
 });

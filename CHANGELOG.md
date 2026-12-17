@@ -29,6 +29,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Karte und Liste zeigen keine Krippenspielproben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 
 ### Behoben
+- Herz, Teilen und Schließen sind jetzt echte Symbole: gleich groß, mittig und auf jedem Gerät gleich gut zu erkennen.
 - Profil, Filter und die Seite „Bildnachweise und Lizenzen“ lassen sich nach unten wischen und so schließen.
 - Wer in einem Termin nach oben zurückblättert, schließt ihn dabei nicht mehr aus Versehen.
 - Ein Termin mit einem ungültigen Sonderzeichen in der Beschreibung lässt sich wieder öffnen.
