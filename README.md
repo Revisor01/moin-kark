@@ -30,7 +30,7 @@ Erinnerungen bleiben auf dem eigenen Gerät; ein Konto gibt es nicht.
 
 - **Karte und Liste** — alle Termine als Pins, dazu eine ziehbare Liste; nahe
   beieinander liegende Termine werden gebündelt
-- **Filter** — heute, diese Woche, Wochenende oder ein eigener Zeitraum; dazu
+- **Filter** — heute, nächste 7 Tage, Wochenende oder ein eigener Zeitraum; dazu
   Gemeinde, Kategorie und der sichtbare Kartenausschnitt
 - **Standort** — wo bin ich, was ist in der Nähe
 - **Merken und Erinnern** — gemerkte Termine bleiben auf dem Gerät, Erinnerungen

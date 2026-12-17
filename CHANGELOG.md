@@ -11,6 +11,8 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Die geltenden Filter stehen als Chips direkt über der Liste. Ein Tipp hebt den einzelnen Filter auf.
 
 ### Geändert
+- Im Termin steht der Titel immer ganz da, auch wenn er lang ist.
+- „Diese Woche“ heißt jetzt „Nächste 7 Tage“, denn genau das zeigt die Auswahl.
 - Ab dem 11. Januar 2027 erscheinen Bilder der Gemeinden nur noch mit Bildnachweis. Fehlt er, zeigt der Termin die Kirche der Gemeinde.
 
 ## [1.2.1] - 2026-12-17

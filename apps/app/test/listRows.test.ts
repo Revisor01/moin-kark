@@ -95,7 +95,7 @@ describe("activeFilters", () => {
   const mit = (patch: Partial<Filters>): Filters => ({ ...DEFAULT_FILTERS, ...patch });
 
   it("nennt ohne weitere Wahl den Zeitraum", () => {
-    expect(labels(DEFAULT_FILTERS)).toEqual(["Diese Woche"]);
+    expect(labels(DEFAULT_FILTERS)).toEqual(["Nächste 7 Tage"]);
     expect(labels(mit({ date: "all" }))).toEqual([]);
     expect(labels(mit({ date: "today" }))).toEqual(["Heute"]);
     expect(labels(mit({ date: "weekend" }))).toEqual(["Wochenende"]);
@@ -110,10 +110,10 @@ describe("activeFilters", () => {
   });
 
   it("nennt Kirchspiel, Gemeinde und Art", () => {
-    expect(labels(mit({ kirchspiel: "West" }))).toEqual(["Diese Woche", "Kirchspiel West"]);
-    expect(labels(mit({ kirchspiel: "Heide und Umgebung", parish: "KG Heide" }))).toEqual(["Diese Woche", "Heide"]);
+    expect(labels(mit({ kirchspiel: "West" }))).toEqual(["Nächste 7 Tage", "Kirchspiel West"]);
+    expect(labels(mit({ kirchspiel: "Heide und Umgebung", parish: "KG Heide" }))).toEqual(["Nächste 7 Tage", "Heide"]);
     expect(labels(mit({ category: "kinder & jugend" }), ["Gottesdienst", "Kinder & Jugend"])).toEqual([
-      "Diese Woche",
+      "Nächste 7 Tage",
       "Kinder & Jugend",
     ]);
   });

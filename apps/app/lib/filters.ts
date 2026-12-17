@@ -26,7 +26,7 @@ export interface Filters {
 }
 
 export const DEFAULT_FILTERS: Filters = {
-  date: "week", // Vorauswahl: diese Woche — sonst sind die Cluster riesig
+  date: "week", // Vorauswahl: die nächsten 7 Tage, sonst sind die Cluster riesig
   category: null,
   kirchspiel: null,
   parish: null,
@@ -259,7 +259,7 @@ export function applyFilters(
     // Vergangene Events IMMER raus (Endzeit liegt in der Vergangenheit).
     if (isPast(f, now)) return false;
     if (searching) {
-      // Wer „Krippenspiel“ sucht, will auch die Termine nach dieser Woche finden.
+      // Wer „Krippenspiel“ sucht, will auch die Termine nach den nächsten 7 Tagen finden.
       if (!matchesQuery(f, filters.query)) return false;
     } else if (filters.highlightsOnly) {
       if (!f.properties.highlight) return false;
@@ -330,7 +330,7 @@ export function areaFocus(
 const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {
   all: "Alle Termine",
   today: "Heute",
-  week: "Diese Woche",
+  week: "Nächste 7 Tage",
   weekend: "Wochenende",
 };
 
