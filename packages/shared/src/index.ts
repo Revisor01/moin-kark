@@ -6,3 +6,4 @@ export * from "./kategorien";
 export * from "./theme";
 export * from "./anzeige";
 export * from "./abend";
+export * from "./imageCredit";

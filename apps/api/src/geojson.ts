@@ -1,6 +1,7 @@
 // Wandelt ein ChurchDesk-Event in ein GeoJSON-Feature.
 
 import {
+  imageCredit,
   coordFixFor,
   coordFixForTitle,
   coordOverrideForTitle,
@@ -41,9 +42,13 @@ function stableImageUrl(url: string): string {
   return rest.length ? `${url.slice(0, q)}?${rest.join("&")}` : url.slice(0, q);
 }
 
+/** Ab hier nur noch Bilder mit Nachweis; bis dahin tragen die Gemeinden nach. */
+const NACHWEIS_PFLICHT_AB = Date.parse("2027-01-11T00:00:00+01:00");
+
 /** Wählt die beste Bild-URL aus dem ChurchDesk-image-Objekt. */
 function pickImage(img: CdEvent["image"]): EventImage | undefined {
   if (!img) return undefined;
+  if (Date.now() >= NACHWEIS_PFLICHT_AB && !imageCredit(img.copyright)) return undefined;
   // Bevorzugte Größen-Keys (16:9 zuerst), sonst irgendeine http-URL nehmen.
   const preferredKeys = ["span4_16-9", "span3_16-9", "span2_16-9", "span4", "span3"];
   let url: string | undefined;
