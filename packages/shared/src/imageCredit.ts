@@ -1,4 +1,4 @@
-// Bildnachweis aus dem Feld der Gemeinde, bereinigt für die Zeile unter dem Bild.
+// Bildnachweis aus dem Feld der Gemeinde, bereinigt; der Server prüft damit, ob es einen gibt.
 
 const EMPTY = new Set(["null", "undefined", "unbekannt", "keine", "n/a"]);
 

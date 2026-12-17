@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -288,6 +288,7 @@ describe("toFeature — Eigenschaften", () => {
         cdEvent({
           image: {
             "span4_16-9": `https://example.org/event-1/span4_16-9/public/o/2725/chor.jpg?t=${t}&org=2725`,
+            copyright: "Chor",
           },
         }),
         2725
@@ -300,7 +301,7 @@ describe("toFeature — Eigenschaften", () => {
 
   it("lässt eine Bildadresse ohne weitere Parameter ohne Fragezeichen enden", () => {
     const f = toFeature(
-      cdEvent({ image: { "span4_16-9": "https://example.org/chor.jpg?t=1797123895975" } }),
+      cdEvent({ image: { "span4_16-9": "https://example.org/chor.jpg?t=1797123895975", copyright: "Chor" } }),
       2725
     );
     expect(f.properties.image?.url).toBe("https://example.org/chor.jpg");
@@ -308,10 +309,28 @@ describe("toFeature — Eigenschaften", () => {
 
   it("behält andere Parameter der Bildadresse, auch solche, die auf t enden", () => {
     const f = toFeature(
-      cdEvent({ image: { "span4_16-9": "https://example.org/chor.jpg?format=webp&org=2725" } }),
+      cdEvent({ image: { "span4_16-9": "https://example.org/chor.jpg?format=webp&org=2725", copyright: "Chor" } }),
       2725
     );
     expect(f.properties.image?.url).toBe("https://example.org/chor.jpg?format=webp&org=2725");
+  });
+
+  describe("Nachweispflicht für Bilder", () => {
+    afterEach(() => vi.useRealTimers());
+    const bild = (now: string, copyright?: string) => {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
+      return toFeature(cdEvent({ image: { span4: "https://example.org/a.jpg", copyright } }), 2725).properties.image?.url;
+    };
+
+    it("lässt Bilder ohne Nachweis ab dem 11. Januar 2027 weg", () => {
+      expect(bild("2027-01-10T23:59:59+01:00")).toBe("https://example.org/a.jpg");
+      expect(bild("2027-01-11T00:00:00+01:00")).toBeUndefined();
+      expect(bild("2027-01-11T00:00:00+01:00", " . ")).toBeUndefined();
+    });
+
+    it("behält Bilder mit Nachweis", () => {
+      expect(bild("2027-01-11T00:00:00+01:00", "Sven Brandt")).toBe("https://example.org/a.jpg");
+    });
   });
 
   it("liefert ohne Bild und ohne brauchbare URL kein Bild", () => {

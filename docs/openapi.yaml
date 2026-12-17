@@ -571,7 +571,11 @@ components:
             Beschreibung als HTML. Beim Anzeigen bereinigen (Web) beziehungsweise
             die Auszeichnung entfernen (App).
         image:
-          $ref: "#/components/schemas/Image"
+          description: |
+            Bild der Gemeinde. Ab dem 11.01.2027 fehlt es, wenn in ChurchDesk
+            kein Bildnachweis steht; dann gilt das Kirchenmotiv.
+          allOf:
+            - $ref: "#/components/schemas/Image"
         categories:
           type: array
           items:

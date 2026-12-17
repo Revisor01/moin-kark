@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
+## [Unreleased] - 1.2.2
+
+### Geändert
+- Ab dem 11. Januar 2027 erscheinen Bilder der Gemeinden nur noch mit Bildnachweis. Fehlt er, zeigt der Termin die Kirche der Gemeinde.
+
 ## [1.2.1] - 2026-12-17
 
 ### Geändert
