@@ -27,3 +27,24 @@ describe("Besuchszählung der Homepage", () => {
     expect(html).toContain("Besuche zählen wir anonym");
   });
 });
+
+describe("Datenschutzerklärung der Homepage", () => {
+  const seite = readFileSync(new URL("../../web/datenschutz/index.html", import.meta.url), "utf8");
+
+  it("ist aus der Fußzeile verlinkt", () => {
+    expect(links("/datenschutz/")).toHaveLength(1);
+    expect(html).not.toContain("kirche-dithmarschen.de/datenschutz");
+  });
+
+  it("nennt Zählung, Protokolle und die Erklärung der App", () => {
+    expect(seite).toContain("<h2>Besuchsstatistik</h2>");
+    expect(seite).toContain("<h2>Aufruf der Seite und Serverprotokolle</h2>");
+    expect(seite).toContain('href="https://simonluthe.de/apps/moinkark/datenschutz/"');
+  });
+
+  it("lädt selbst nichts von fremden Servern", () => {
+    const geladen = [...seite.matchAll(/(?:src="|url\("|<link rel="(?:stylesheet|icon)" href=")([^"]+)"/g)].map((m) => m[1]);
+    expect(geladen).toHaveLength(5);
+    for (const ziel of geladen) expect(ziel).toMatch(/^\/[^/]/);
+  });
+});
