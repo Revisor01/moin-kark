@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayTitle, parishLabel, titleShort } from "../src/anzeige";
+import { displayTitle, mitwirkendeAusTitel, parishLabel, titleShort } from "../src/anzeige";
 
 describe("parishLabel", () => {
   it("nimmt Verwaltungs-Vorsätze vom Ortsnamen", () => {
@@ -81,5 +81,39 @@ describe("displayTitle", () => {
   it("nimmt den Kurztitel und fällt ohne ihn auf den Titel zurück", () => {
     expect(displayTitle({ title: "Krabbelkreis (Leitung: X)", titleShort: "Krabbelkreis" })).toBe("Krabbelkreis");
     expect(displayTitle({ title: "Gottesdienst" })).toBe("Gottesdienst");
+  });
+});
+
+describe("mitwirkendeAusTitel", () => {
+  it.each([
+    ["Christvesper, Pastor Dr. Hose", "Christvesper", "Pastor Dr. Hose"],
+    ["Christvesper mit Posaunenchor, Propst Dr. Andreas Crystall", "Christvesper mit Posaunenchor", "Propst Dr. Andreas Crystall"],
+    ["Marktandacht, Diakonin Monika Schmudde", "Marktandacht", "Diakonin Monika Schmudde"],
+    ["Taizé-Gottesdienst, Pastor Dr. Hose und Team", "Taizé-Gottesdienst", "Pastor Dr. Hose und Team"],
+    ["Gottesdienst - Suppensonntag, Pastorin Laubert-Peters & Team", "Gottesdienst - Suppensonntag", "Pastorin Laubert-Peters & Team"],
+    ["Familienchristvesper mit Krippenspiel, Team und Pastorin Katja Hose", "Familienchristvesper mit Krippenspiel", "Team und Pastorin Katja Hose"],
+    [
+      "Marktandacht mit Verteilung des Friedenslichtes aus Bethlehem durch die Pfadfinder,Pastorin Katja Hose",
+      "Marktandacht mit Verteilung des Friedenslichtes aus Bethlehem durch die Pfadfinder",
+      "Pastorin Katja Hose",
+    ],
+    ['Weihnachtsgottesdienst "Kurz und gut", Pastorin Laubert-Peters', 'Weihnachtsgottesdienst "Kurz und gut"', "Pastorin Laubert-Peters"],
+  ])("trennt %s", (titel, rest, mitwirkende) => {
+    expect(mitwirkendeAusTitel(titel)).toEqual({ titel: rest, mitwirkende });
+  });
+
+  it.each([
+    "Abschlussgottesdienst der \"Mohltied 2027\" mit Entpflichtung von Pastorin Ina Brinkmann",
+    "Adventsoase vor dem Alten Pastorat",
+    "Lebendiger Adventskalender bei den Teamern des Kirchspiels, Pastorat, Kirchenstr. 13, Büsum",
+    "Orange Days; WENDO, Selbstverteidigungskurs",
+    "Pastor Dr. Hose",
+    "Gottesdienst, Pastorinnenkonvent",
+  ])("lässt %s, wie er ist", (titel) => {
+    expect(mitwirkendeAusTitel(titel)).toEqual({ titel });
+  });
+
+  it("kürzt auch den Anzeigetitel", () => {
+    expect(titleShort("Christvesper mit Jugendkantorei, Pastorin Laubert-Peters")).toBe("Christvesper mit Jugendkantorei");
   });
 });
