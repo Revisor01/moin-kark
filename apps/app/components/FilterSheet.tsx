@@ -78,7 +78,7 @@ interface Props {
 const DATE_LABELS: { key: DateFilter; label: string }[] = [
   { key: "all", label: "Alle" },
   { key: "today", label: "Heute" },
-  { key: "week", label: "Nächste 7 Tage" },
+  { key: "week", label: "7 Tage" },
   { key: "weekend", label: "Wochenende" },
   { key: "range", label: "Zeitraum" },
 ];

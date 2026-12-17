@@ -1,4 +1,4 @@
 Neu in 1.2.2:
 – Die geltenden Filter stehen direkt über der Liste. Ein Tipp auf das Kreuz hebt den einzelnen Filter auf.
 – Im Termin steht der Titel jetzt immer ganz da.
-– „Diese Woche“ heißt jetzt „Nächste 7 Tage“, denn genau das zeigt die Auswahl.
+– „Diese Woche“ heißt jetzt „7 Tage“, denn genau das zeigt die Auswahl.

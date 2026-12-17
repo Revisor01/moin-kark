@@ -330,7 +330,7 @@ export function areaFocus(
 const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {
   all: "Alle Termine",
   today: "Heute",
-  week: "Nächste 7 Tage",
+  week: "7 Tage",
   weekend: "Wochenende",
 };
 
