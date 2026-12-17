@@ -42,6 +42,12 @@ describe("Datenschutzerklärung der Homepage", () => {
     expect(seite).toContain('href="https://simonluthe.de/apps/moinkark/datenschutz/"');
   });
 
+  it("stützt sich durchgehend auf das DSG-EKD und nennt die Aufsicht der EKD", () => {
+    expect(seite).toContain("(§ 6 Nr. 4 DSG-EKD)");
+    expect(seite).toContain("ost@datenschutz.ekd.de");
+    expect(seite).not.toMatch(/DSGVO|datenschutzzentrum/);
+  });
+
   it("lädt selbst nichts von fremden Servern", () => {
     const geladen = [...seite.matchAll(/(?:src="|url\("|<link rel="(?:stylesheet|icon)" href=")([^"]+)"/g)].map((m) => m[1]);
     expect(geladen).toHaveLength(5);
