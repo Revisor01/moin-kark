@@ -3,23 +3,10 @@
 import { normalizeKey, type EventFeature } from "@moinkark/shared";
 import type { CdEvent } from "./churchdesk.js";
 
-/** Gruppen, deren Wochentermin eine Probe ist, obwohl der Titel es nicht sagt; nur exakt, damit Konzerte bleiben. */
-const ENSEMBLES = new Set([
-  "kantorei",
-  "kinderchor",
-  "gospelchor",
-  "posaunenchor",
-  "kammermusikkreis",
-  "blockflöten-ensemble",
-  "flötengruppe nordhastedt",
-  "pop-chor „nordkurve“ nordhastedt",
-  "seniorettis",
-]);
-
 /** Muster auf dem normalisierten Titel. */
 const TITEL: RegExp[] = [
-  // Proben und Internes
-  /prob(e|en)(?!\p{L})/u,
+  // Internes; von den Proben nur die fürs Krippenspiel, Chorproben sind Einladungen zum Mitsingen.
+  /krippenspiel.*prob(e|en)(?!\p{L})|prob(e|en)(?!\p{L}).*krippenspiel/u,
   /besprechung(en)?(?!\p{L})/u,
   /^besuchsdienst$/,
   /^konfi-?zeit(?!\p{L})/u,
@@ -32,7 +19,6 @@ const TITEL: RegExp[] = [
   /^terziano chor$/,
   /büttpedders/,
   /^städtische seniorenweihnachtsfeier$/,
-  /^mkg kids$/,
 ];
 
 /** Einzelne Dubletten, die zwei Gemeinden unter verschiedenen Titeln führen. */
@@ -42,7 +28,16 @@ const EINZELTERMINE = new Set<number>([69179820]);
 export function isExcludedEvent(ev: Pick<CdEvent, "id" | "title">): boolean {
   if (EINZELTERMINE.has(ev.id)) return true;
   const titel = normalizeKey(ev.title ?? "").replace(/^abgesagt\s*[-–:]\s*/, "");
-  return ENSEMBLES.has(titel) || TITEL.some((re) => re.test(titel));
+  return TITEL.some((re) => re.test(titel));
+}
+
+/** Öffentliche Termine, die Gemeinden in einer internen Kategorie führen. */
+const OEFFENTLICH: RegExp[] = [/^lebendiger adventskalender(?!\p{L})/u, /^adventsoase(?!\p{L})/u, /^schnupperstunde(?!\p{L})/u];
+
+/** Gehört der Termin trotz ausgeschlossener Kategorie in den Feed? */
+export function isPublicByTitle(ev: Pick<CdEvent, "title">): boolean {
+  const titel = normalizeKey(ev.title ?? "");
+  return OEFFENTLICH.some((re) => re.test(titel));
 }
 
 function bigramme(s: string): string[] {

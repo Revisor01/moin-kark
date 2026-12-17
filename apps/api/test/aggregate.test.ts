@@ -86,10 +86,10 @@ describe("buildFeatureCollection", () => {
     });
   });
 
-  it("lässt Proben, Besprechungen und doppelt geführte Termine weg", async () => {
+  it("lässt Krippenspielproben, Besprechungen und doppelt geführte Termine weg", async () => {
     const parishes = [{ id: 1, title: "St. Michaelisdonn" }];
     withOrgs({
-      2720: [cdEvent({ id: 1, title: "Christvesper", parishes }), cdEvent({ id: 2, title: "Chorprobe" })],
+      2720: [cdEvent({ id: 1, title: "Christvesper", parishes }), cdEvent({ id: 2, title: "Krippenspielprobe" })],
       2936: [cdEvent({ id: 3, title: "Christvesper", parishes })],
       2753: [cdEvent({ id: 4, title: "Runde", categories: [{ id: 1, title: "Mitarbeiterbesprechung", color: 1 }] })],
     });
@@ -395,5 +395,19 @@ describe("extractCategories", () => {
 
   it("liefert für einen leeren Feed eine leere Liste", async () => {
     expect(extractCategories(fc([]))).toEqual([]);
+  });
+});
+
+describe("öffentliche Termine in internen Kategorien", () => {
+  it("zeigt den Adventskalender trotz „Externe Buchung“, andere Buchungen nicht", async () => {
+    const extern = [{ id: 5, title: "Externe Buchung", color: 1 }];
+    withOrgs({
+      2729: [
+        cdEvent({ id: 1, title: "Lebendiger Adventskalender im Tunnel", categories: extern }),
+        cdEvent({ id: 2, title: "SSV Süderholm", categories: extern }),
+      ],
+    });
+    const fc = await buildFeatureCollection(FROM, TO);
+    expect(fc.features.map((f) => f.properties.id)).toEqual([1]);
   });
 });
