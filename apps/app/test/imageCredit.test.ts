@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { EventFeature } from "@moinkark/shared";
-import { imageCredit, imageCreditGroups } from "../lib/imageCredit";
+import { imageCredit, imageCreditLine } from "../lib/imageCredit";
 
 describe("imageCredit", () => {
   it("übernimmt den Namen und räumt Leerzeichen auf", () => {
@@ -30,29 +29,19 @@ describe("imageCredit", () => {
   });
 });
 
-describe("imageCreditGroups", () => {
-  const f = (title: string, copyright?: string, url: string | undefined = "https://example.org/a.jpg") =>
-    ({ properties: { title, image: url ? { url, copyright } : undefined } }) as unknown as EventFeature;
-
-  it("fasst Termine je Name zusammen, sortiert und ohne Wiederholung", () => {
-    expect(
-      imageCreditGroups([f("Krippenspiel", "Sven Brandt "), f("Café", "© Antje Fölster"), f("Krippenspiel", "Sven Brandt"), f("Konzert", "Sven Brandt")])
-    ).toEqual([
-      { name: "Antje Fölster", titles: ["Café"] },
-      { name: "Sven Brandt", titles: ["Krippenspiel", "Konzert"] },
-    ]);
-  });
-
-  it("übergeht Termine ohne Bild oder ohne brauchbaren Namen", () => {
-    expect(imageCreditGroups([f("Andacht", "."), f("Andacht"), f("Andacht", "Sven Brandt", "")])).toEqual([]);
+describe("imageCreditLine", () => {
+  it("setzt „Bild:“ davor", () => {
+    expect(imageCreditLine("Kirchengemeinde Heide")).toBe("Bild: Kirchengemeinde Heide");
+    expect(imageCreditLine("KI-generiert")).toBe("Bild: KI-generiert");
+    expect(imageCreditLine(".")).toBeNull();
   });
 });
 
-describe("Bildnachweis in der App", () => {
-  const read = (n: string) => readFileSync(new URL(`../components/${n}.tsx`, import.meta.url), "utf8");
+describe("Bildnachweis im Termin-Blatt", () => {
+  const sheet = readFileSync(new URL("../components/EventSheet.tsx", import.meta.url), "utf8");
 
-  it("steht auf der Seite der Bildnachweise, nicht im Termin", () => {
-    expect(read("EventSheet")).not.toContain("imageCredit");
-    expect(read("LicensesSheet")).toContain("{eventCredits.map((c) => (");
+  it("steht direkt unter dem Bild", () => {
+    expect(sheet).toContain("const credit = p.image?.url ? imageCreditLine(p.image.copyright) : null;");
+    expect(sheet).toMatch(/<View style=\{styles\.grabber\} pointerEvents="none" \/>\s*<\/View>\s*<\/GestureDetector>\s*\{credit \? <Text style=\{styles\.credit\} numberOfLines=\{1\}>\{credit\}<\/Text> : null\}/);
   });
 });

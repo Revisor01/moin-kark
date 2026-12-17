@@ -23,6 +23,7 @@ import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
 import { placeholderFor } from "../lib/placeholders";
 import { useAbend } from "../lib/abend";
+import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
 import { useSwipeClose } from "../lib/swipeClose";
 import BarIcon from "./BarIcon";
@@ -108,6 +109,8 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
     .join(", ");
   const [lng, lat] = feature.geometry.coordinates;
   const price = formatPrice(p.price);
+  // Nur zum Bild der Gemeinde; die Ersatzmotive stehen in den Bildnachweisen der App.
+  const credit = p.image?.url ? imageCreditLine(p.image.copyright) : null;
 
   // Alle Gemeinden ausschreiben, „Kirchspiel“ allein kennen viele nicht.
   const parishes = eventParishes(p);
@@ -251,6 +254,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               <View style={styles.grabber} pointerEvents="none" />
             </View>
           </GestureDetector>
+          {credit ? <Text style={styles.credit} numberOfLines={1}>{credit}</Text> : null}
           {/* Auf Android behinderte die Geste über dem Inhalt das Scrollen; dort schließt nur das Bild. */}
           <GestureDetector gesture={bodyGesture.enabled(!IS_ANDROID)}>
             <ScrollView
@@ -414,6 +418,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.lg,
   },
   heroImage: { width: "100%", height: "100%" },
+  credit: {
+    ...text.caption,
+    color: colors.faint,
+    textAlign: "right",
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+  },
   content: { flexShrink: 0, paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.md, gap: spacing.xs },
   time: { ...text.labelStrong, color: colors.primary },
   title: {

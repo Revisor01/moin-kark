@@ -60,6 +60,8 @@ function htmlToMarkedText(html: string): string {
     stripTags(
       html
         .replace(CONTROL, "")
+        // Bilder im Text zeigt die App nicht, ihre Unterschrift („© Name“) stünde sonst allein da.
+        .replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "\n")
         .replace(ANCHOR, (_, _q, href, label) => `${A_OPEN}${label}${A_MID}${href}${A_CLOSE}`)
         .replace(/<br\s*\/?>/gi, "\n")
         .replace(/<\/p>/gi, "\n\n")

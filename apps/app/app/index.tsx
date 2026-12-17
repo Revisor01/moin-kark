@@ -451,7 +451,6 @@ export default function Home() {
       onMapsApp={setMapsApp}
       reminderPref={reminderPref}
       onReminderPref={onReminderPref}
-      features={allFeatures}
       savedFeatures={savedFeatures}
       onSelectEvent={(id) => openEvent(id, "gemerkt")}
       onRestartTour={restartTour}

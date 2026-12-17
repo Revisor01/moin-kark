@@ -47,7 +47,7 @@
     },
     "android": {
       "package": "de.godsapp.moinkark",
-      "versionCode": 38,
+      "versionCode": 39,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"

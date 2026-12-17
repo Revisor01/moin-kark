@@ -77,7 +77,7 @@ describe("Native Bausteine", () => {
 describe("Bildnachweise", () => {
   it("nennen die Ortsfotos, die Bilder der Gemeinden und die Karte", () => {
     expect(IMAGE_CREDITS[0]).toContain("© Simon Luthe");
-    expect(IMAGE_CREDITS[2]).toContain("von den Gemeinden über ChurchDesk");
+    expect(IMAGE_CREDITS[1]).toContain("von den Gemeinden über ChurchDesk");
     expect(MAP_CREDITS[0]).toContain("© OpenStreetMap-Mitwirkende");
     expect(MAP_CREDITS[1]).toContain("OpenFreeMap");
   });
@@ -97,7 +97,7 @@ describe("Seite im Profil", () => {
   it("ist aus dem Profil erreichbar und heißt überall gleich", () => {
     expect(PAGE_TITLE).toBe("Bildnachweise und Lizenzen");
     expect(profile).toContain("onPress={() => onLicensesOpen(true)}");
-    expect(profile).toContain("if (licensesOpen) return <LicensesSheet features={features} onClose={() => onLicensesOpen(false)} />;");
+    expect(profile).toContain("if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;");
     expect(page).toContain('<Text style={styles.heading} accessibilityRole="header">{PAGE_TITLE}</Text>');
   });
 

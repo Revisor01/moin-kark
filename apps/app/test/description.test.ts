@@ -145,6 +145,22 @@ describe("descriptionSegments", () => {
   });
 });
 
+describe("Bilder in der Beschreibung", () => {
+  const figure = '<p></p><figure style="margin:0"><img src="https://example.org/a.jpg"><figcaption class="cd-caption">© Peggy Müller</figcaption></figure>';
+
+  it("lässt die Bildunterschrift weg und behält den Text", () => {
+    expect(htmlToText(`${figure}<p>Adventsoase</p><p>Mit Punsch.</p>`)).toBe("Adventsoase\n\nMit Punsch.");
+  });
+
+  it("ergibt ohne weiteren Text keine Beschreibung", () => {
+    expect(descriptionText(undefined, `${figure}<p></p>`)).toBe("");
+  });
+
+  it("lässt ein © im Fließtext stehen", () => {
+    expect(htmlToText("<p>Musik © 2026 Crossline</p>")).toBe("Musik © 2026 Crossline");
+  });
+});
+
 describe("needsFullView", () => {
   it("lässt kurze Texte ganz im Termin stehen", () => {
     expect(needsFullView("Mit Punsch und Keksen.")).toBe(false);

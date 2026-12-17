@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 // Legacy, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
 import { GestureDetector, LegacyFlatList as FlatList } from "react-native-gesture-handler";
@@ -17,8 +17,6 @@ import {
   type LicensePackage,
 } from "../lib/credits";
 import BarIcon from "./BarIcon";
-import { imageCreditGroups } from "../lib/imageCredit";
-import type { EventFeature } from "@moinkark/shared";
 import { colors, overlays, radius, sizes, spacing, text } from "../lib/theme";
 import { useSwipeClose } from "../lib/swipeClose";
 
@@ -27,8 +25,7 @@ interface Props {
 }
 
 /** Seite „Bildnachweise und Lizenzen“; liegt in der App, damit sie ohne Netz lesbar ist. */
-export default function LicensesSheet({ features, onClose }: { features: EventFeature[]; onClose: () => void }) {
-  const eventCredits = useMemo(() => imageCreditGroups(features), [features]);
+export default function LicensesSheet({ onClose }: Props) {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const swipe = useSwipeClose("lizenzen", onClose, winH);
@@ -75,11 +72,6 @@ export default function LicensesSheet({ features, onClose }: { features: EventFe
       <Text style={styles.sectionLabel}>Bilder</Text>
       {IMAGE_CREDITS.map((line) => (
         <Text key={line} style={styles.para}>{line}</Text>
-      ))}
-      {eventCredits.map((c) => (
-        <Text key={c.name} style={styles.credit}>
-          <Text style={styles.creditName}>{c.name}</Text> · {c.titles.join(", ")}
-        </Text>
       ))}
 
       <Text style={[styles.sectionLabel, styles.sectionGap]}>Karte</Text>
@@ -227,8 +219,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.xl },
   sectionLabel: { ...text.eyebrow, color: colors.faint, marginBottom: spacing.sm },
   sectionGap: { marginTop: spacing.xl },
-  credit: { ...text.caption, color: colors.muted, marginBottom: spacing.sm },
-  creditName: { ...text.captionStrong, color: colors.ink },
   para: { ...text.label, color: colors.ink, marginBottom: spacing.sm },
   link: { ...text.label, color: colors.primary, textDecorationLine: "underline", paddingVertical: spacing.xs },
   row: { borderBottomWidth: 1, borderBottomColor: colors.border },
