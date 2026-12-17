@@ -1,66 +1,70 @@
 <p align="center">
-  <img src="apps/app/assets/icon.png" alt="Moin Kark" width="128" height="128">
+  <img src="apps/app/assets/icon.png" alt="" width="112" height="112">
 </p>
 
 <h1 align="center">Moin Kark</h1>
 
 <p align="center">
   Was ist los in Dithmarschen? Gottesdienste, Konzerte, Gruppen und Feste<br>
-  aller Kirchengemeinden des Kirchenkreises auf einer Karte.
+  der evangelischen Kirchengemeinden im Kirchenkreis Dithmarschen, auf einer Karte.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Plattform-Web%20%C2%B7%20iOS%20%C2%B7%20Android-blue" alt="Plattform">
-  <img src="https://img.shields.io/badge/Expo-React%20Native-000020?logo=expo" alt="Expo">
-  <img src="https://img.shields.io/github/license/Revisor01/moin-kark" alt="Lizenz">
+  <a href="https://apps.apple.com/de/app/id6781438884">App Store</a> ·
+  <a href="https://play.google.com/store/apps/details?id=de.godsapp.moinkark">Google Play</a> ·
+  <a href="https://karte.moin-kark.de">Im Browser</a> ·
+  <a href="https://moin-kark.de">moin-kark.de</a>
+</p>
+
+<p align="center">
+  <img src="docs/bilder/karte.jpg" alt="Karte mit gebündelten Terminen und der Liste darunter" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/bilder/termin.jpg" alt="Geöffneter Termin mit Ort, Adresse und Knöpfen für Kalender und Karte" width="260">
 </p>
 
 ## Worum es geht
 
-Die Termine der Kirchengemeinden im Kirchenkreis Dithmarschen stehen in vielen
-einzelnen Kalendern. Wer wissen will, was am Wochenende in der Nähe los ist,
-muss sie alle einzeln aufrufen.
-
-Moin Kark legt sie zusammen auf eine Karte: Jede Veranstaltung als Pin an
-ihrem Ort, mit Gemeinde und Kirchspiel, filterbar nach Tag, Gemeinde und Art.
-Die Termine kommen direkt aus den Kalendern der Gemeinden. Merken und
-Erinnerungen bleiben auf dem eigenen Gerät; ein Konto gibt es nicht.
+Die Termine der Kirchengemeinden stehen in vielen einzelnen Kalendern. Moin Kark
+holt sie zusammen: jede Veranstaltung als Punkt an ihrem Ort, mit Gemeinde und
+Kirchspiel, zum Filtern, Merken und Weitergeben. Die Daten kommen direkt aus
+den Kalendern der Gemeinden. Ein Konto gibt es nicht.
 
 ## Funktionen
 
-- **Karte und Liste** — alle Termine als Pins, dazu eine ziehbare Liste; nahe
-  beieinander liegende Termine werden gebündelt
-- **Filter** — heute, nächste 7 Tage, Wochenende oder ein eigener Zeitraum; dazu
-  Gemeinde, Kategorie und der sichtbare Kartenausschnitt
-- **Standort** — wo bin ich, was ist in der Nähe
-- **Merken und Erinnern** — gemerkte Termine bleiben auf dem Gerät, Erinnerungen
-  kommen als lokale Mitteilung, ohne Server
-- **Teilen** — jeder Termin lässt sich weitergeben; der Link öffnet ihn in der
-  App oder auf der Karte im Browser
-- **Navigation** — Weg zum Ort in Apple Karten oder Google Maps
-- **Ohne Netz** — zuletzt geladene Termine bleiben lesbar
-- Web, iOS und Android aus einer Codebasis
+- **Karte und Liste:** alle Termine als Punkte, nahe beieinander liegende
+  gebündelt, dazu eine Liste zum Hochziehen.
+- **Filter:** Heute, 7 Tage, Wochenende oder ein eigener Zeitraum, dazu
+  Kirchspiel, Gemeinde und Art der Veranstaltung. Die geltenden Filter stehen
+  über der Liste und lassen sich dort einzeln aufheben.
+- **Suche:** nach Titel, Ort, Gemeinde, Art oder Mitwirkenden, über alle
+  kommenden Termine.
+- **Tipps:** Jede Gemeinde kann einen Termin hervorheben, der Stern zeigt sie.
+- **Merken und Erinnern:** am Vorabend, zwei Stunden vorher oder beides. Fällt
+  ein gemerkter Termin aus oder verschiebt er sich, meldet die App das.
+- **Kalender:** einen Termin übernehmen oder alle Termine einer Gemeinde
+  abonnieren.
+- **Teilen:** Der Link zeigt eine Vorschau mit Bild und öffnet den Termin in
+  der App oder im Browser.
+- **Unterwegs:** Standort auf der Karte, Weg zum Ort in Apple Karten oder
+  Google Maps, zuletzt geladene Termine auch ohne Netz.
+- Web, iOS und Android aus einer Codebasis.
 
-## Installation
+## Aufbau
 
-**[Im Browser öffnen »](https://karte.moin-kark.de)**
+Ein npm-Workspace mit vier Teilen:
 
-Die Apps für iOS und Android liegen seit Oktober 2026 bei Apple und Google zur
-Prüfung; die Links folgen hier, sobald sie erschienen sind.
+| Teil | Was |
+|---|---|
+| [`apps/api`](apps/api) | Server (Hono). Holt die Termine aus den Kalendern der Gemeinden, ordnet Orte und Kirchspiele zu und liefert sie als GeoJSON und als Kalender (ICS). |
+| [`apps/app`](apps/app) | Die App (Expo, React Native, MapLibre), auch für den Browser. |
+| [`apps/web`](apps/web) | Homepage moin-kark.de, statisches HTML. |
+| [`packages/shared`](packages/shared) | Gemeinsame Typen, Kirchspiele, Koordinaten der Kirchen, Gestaltung. |
 
-## Versionen
+Die Schnittstelle beschreibt [docs/openapi.yaml](docs/openapi.yaml).
 
-Was sich wann geändert hat, steht in [CHANGELOG.md](CHANGELOG.md) — nach
-[Keep a Changelog](https://keepachangelog.com/de/1.1.0/), aus Sicht der
-Nutzer:innen geschrieben. Die
-[Releases](https://github.com/Revisor01/moin-kark/releases) fassen jede Version
-zusammen.
+## Selbst ausprobieren
 
-## Selbst betreiben
-
-Zum Ausprobieren auf dem eigenen Rechner — die Lizenz erlaubt das. Nötig ist
-Node 22 oder neuer. Das Repository ist ein npm-Workspace: `npm install` läuft
-einmal im Wurzelverzeichnis und installiert alle Teile.
+Nötig ist Node 22 oder neuer. `npm install` läuft einmal im Wurzelverzeichnis.
 
 ```bash
 git clone https://github.com/Revisor01/moin-kark.git
@@ -68,98 +72,80 @@ cd moin-kark
 npm install
 ```
 
-**1. API starten.** Die API sammelt die Termine aus ChurchDesk ein, je
-Gemeinde mit einem Lese-Token. Die Tokens gehören nur in die Umgebung der API,
-nie in die App. Ohne Tokens startet die API trotzdem und liefert eine leere
-Karte.
+**API starten.** Sie braucht für jeden Kalender ein Lese-Token. Ohne
+Tokens startet sie trotzdem und liefert eine leere Karte.
 
 ```bash
-cd apps/api
-cp .env.example .env    # Tokens und Einstellungen eintragen
-npm run dev
-# hört auf Port 8787 — Probe: curl localhost:8787/healthz
+cp apps/api/.env.example apps/api/.env   # Tokens eintragen
+npm run dev:api                          # Port 8787, Probe: curl localhost:8787/healthz
 ```
 
-| Variable | Pflicht | Bedeutung |
-|----------|---------|-----------|
-| `CD_TOKEN_<org>` | nein | ChurchDesk-Lese-Token je Organisation |
-| `ALLOWED_ORIGINS` | nein | erlaubte Herkunft für Browser, kommagetrennt |
-| `ADMIN_TOKEN` | nein | schaltet die Orts-Verwaltung unter `/admin` frei |
-| `DATA_DIR` | nein | Ablage der Ortskorrekturen aus `/admin` |
-| `PORT`, `DEFAULT_WINDOW_DAYS` | nein | Port, Zeitfenster |
+| Variable | Bedeutung |
+|---|---|
+| `CD_TOKEN_<org>` | ChurchDesk-Lese-Token je Organisation |
+| `ALLOWED_ORIGINS` | erlaubte Herkunft für Browser, kommagetrennt |
+| `ADMIN_TOKEN` | schaltet die Ortsverwaltung unter `/admin` frei, leer heißt aus |
+| `DATA_DIR` | Ablage der Ortskorrekturen aus `/admin` |
+| `PORT`, `DEFAULT_WINDOW_DAYS` | Port und Zeitfenster der Termine |
 
-**2. App starten.** Ohne Angabe spricht die App die öffentliche API an; für die
-eigene gilt `EXPO_PUBLIC_API_URL`. Die Herkunft der Web-App muss dann in
-`ALLOWED_ORIGINS` stehen.
+**App starten.** Ohne Angabe nutzt die App die öffentliche API. Für die eigene
+gilt `EXPO_PUBLIC_API_URL`, deren Herkunft dann in `ALLOWED_ORIGINS` stehen muss.
 
 ```bash
 cd apps/app
 EXPO_PUBLIC_API_URL=http://localhost:8787 npm run web
 ```
 
-Für iOS und Android braucht es einen nativen Build (`npm run ios`,
-`npm run android`) mit Xcode bzw. Android Studio.
+iOS und Android brauchen einen nativen Build mit Xcode oder Android Studio
+(`npm run ios`, `npm run android`).
 
-**Tests.** `npm test` im Wurzelverzeichnis prüft das geteilte Paket, die API
-und die App; `npm run typecheck` die Typen.
+**Prüfen.** `npm test` testet alle Teile, `npm run typecheck` die Typen.
 
-## Aufbau
+## Worauf es ankommt
 
-```
-moin-kark
-├── apps/api/          — sammelt die Termine aus ChurchDesk, liefert GeoJSON
-├── apps/app/          — die App (Expo / React Native, auch fürs Web)
-├── apps/web/          — Landingpage, statisches HTML
-├── packages/shared/   — Typen, Kirchspiel-Zuordnung, Kirchen-Koordinaten, Gestaltung
-└── docs/              — API-Beschreibung (openapi.yaml)
-```
+- **Ausgelieferte Apps nie brechen.** Die Versionen in den Stores lesen die API
+  mit und lassen sich nicht mitaktualisieren. Antworten bekommen nur neue
+  Felder dazu; vorhandene verschwinden nicht und ändern ihren Typ nicht.
+- **Zugangsdaten bleiben auf dem Server.** Die App kennt nur die Adresse der API.
+- **Gestaltung an einer Stelle.** Farben, Abstände und Schriften stehen in
+  `packages/shared/src/theme.ts`. Die Homepage liest sie aus `apps/web/theme.css`;
+  nach Änderungen `npm run sync:theme-css`, sonst schlägt ein Test fehl.
+- **Fürs Web `npm run build:web`.** Der Befehl legt den Karten-Worker bei, ohne
+  ihn bleibt die Karte leer.
+- **Kennungen bleiben.** iOS `de.godsapp.kkdithkarte`, Android
+  `de.godsapp.moinkark` und das Link-Schema `kkdith` lassen sich nicht ändern,
+  ohne die App im Store zu ersetzen und geteilte Links zu brechen.
 
-Die Endpunkte der API beschreibt [docs/openapi.yaml](docs/openapi.yaml).
+## Versionen
 
-**Worauf es beim Bauen ankommt:**
-- **Die Tokens bleiben auf dem Server.** Die App kennt nur die Adresse der API.
-- **Gestaltung an einer Stelle.** Farben, Abstände und Schriftgrößen stehen nur
-  in `packages/shared/src/theme.ts`. Die Landingpage liest sie über
-  `apps/web/theme.css`; nach jeder Änderung `npm run sync:theme-css`, sonst
-  schlägt ein Test fehl.
-- **Fürs Web immer `npm run build:web`.** Der Befehl kopiert den Karten-Worker
-  mit; ohne ihn bleibt die Karte leer, ohne Fehlermeldung.
-- **Ausgelieferte Apps nie brechen.** Versionen in den Stores lesen die API mit;
-  Antwortformen ändern sich nur additiv (siehe [CLAUDE.md](CLAUDE.md)).
-- **Bundle-ID und Schema bleiben.** `de.godsapp.kkdithkarte` und `kkdith`
-  stammen aus der Anfangszeit; eine Änderung machte die App im Store zu einer
-  anderen und bräche geteilte Links.
+Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md), aus Sicht der
+Nutzer:innen und nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## Mitmachen
 
-Fehlermeldungen und Vorschläge sind willkommen — gern als
+Fehler und Vorschläge gern als
 [Issue](https://github.com/Revisor01/moin-kark/issues). Sicherheitslücken bitte
-vertraulich melden, wie in [SECURITY.md](SECURITY.md) beschrieben. Pull
-Requests laufen durch Tests und einen Secret-Scan; die Grundsätze für Beiträge
-stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
+vertraulich melden, wie in [SECURITY.md](SECURITY.md) beschrieben. Wie Beiträge
+aussehen sollen, steht in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Datenschutz
 
-Moin Kark braucht kein Konto und sammelt nichts über seine Nutzer:innen.
-Gemerkte Termine und Erinnerungen bleiben auf dem Gerät. Der Standort wird nur
-auf dem Gerät verwendet, um die Karte zu zentrieren.
+Kein Konto, keine Werbung. Gemerkte Termine, Erinnerungen und der Standort
+bleiben auf dem Gerät. Gezählt wird nur anonym und auf eigenem Server, welche
+Funktionen benutzt werden.
 
-Die vollständige Erklärung steht unter
-[simonluthe.de/apps/moinkark/datenschutz](https://simonluthe.de/apps/moinkark/datenschutz/).
+- App und Karte: [simonluthe.de/apps/moinkark/datenschutz](https://simonluthe.de/apps/moinkark/datenschutz/)
+- Homepage: [moin-kark.de/datenschutz](https://moin-kark.de/datenschutz/)
 
 ## Lizenz
 
-Moin Kark steht unter der [GNU Affero General Public License v3.0](LICENSE).
-Wer Moin Kark verändert und anderen zur Verfügung stellt, auch als Webdienst,
-legt seinen Quelltext unter derselben Lizenz offen. Für Beiträge gilt
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[GNU Affero General Public License v3.0](LICENSE). Wer Moin Kark verändert und
+anderen zur Verfügung stellt, auch als Webdienst, legt den Quelltext unter
+derselben Lizenz offen.
 
-## Hinweis
-
-Die Termine stammen aus den Kalendern der Kirchengemeinden im Kirchenkreis
-Dithmarschen; für Inhalt und Richtigkeit sind die Gemeinden verantwortlich.
+Für Inhalt und Richtigkeit der Termine sind die Kirchengemeinden verantwortlich.
 
 ## Kontakt
 
-Pastor Simon Luthe · [mail@simonluthe.de](mailto:mail@simonluthe.de) ·
-[moin-kark.de](https://moin-kark.de)
+Pastor Simon Luthe für den Kirchenkreis Dithmarschen ·
+[moin@moin-kark.de](mailto:moin@moin-kark.de) · [moin-kark.de](https://moin-kark.de)
