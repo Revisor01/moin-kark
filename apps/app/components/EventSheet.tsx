@@ -14,7 +14,7 @@ import {
 import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
+import { displayTitle, eventParishes, parishesLabel, type EventFeature, imageCreditLine } from "@moinkark/shared";
 import { addToCalendarUrl, googleCalendarUrl, subscribableParish, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
 import { descriptionSegments, needsFullView, withoutTitleLine } from "../lib/description";
@@ -23,7 +23,6 @@ import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
 import { placeholderFor } from "../lib/placeholders";
 import { useAbend } from "../lib/abend";
-import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
 import { useSwipeClose } from "../lib/swipeClose";
 import BarIcon from "./BarIcon";
