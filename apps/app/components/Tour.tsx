@@ -9,7 +9,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { REMINDER_CHOICES, type ReminderPref } from "../lib/reminderChoices";
-import { cardPlacement, handleRect, onSheet, tourSteps, type Rect, type TourStep, type ViewRef } from "../lib/tour";
+import { canShare } from "../lib/share";
+import type { EventTourRefs } from "./EventSheet";
+import { EVENT_STEPS, cardPlacement, handleRect, onSheet, scrollToReveal, tourSteps, type Rect, type TourStep, type ViewRef } from "../lib/tour";
 import { colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 
 interface Props {
@@ -21,6 +23,11 @@ interface Props {
   handleRef: RefObject<ViewRef | null>;
   heartRef: RefObject<ViewRef | null>;
   profileRef: RefObject<ViewRef | null>;
+  eventRefs: EventTourRefs;
+  hasAbo: boolean;
+  /** Ob der Beispieltermin gerade offen ist; `onEventOpen` öffnet und schließt ihn. */
+  eventOpen: boolean;
+  onEventOpen: (open: boolean) => void;
   /** Wechselt, wenn sich die erste Karte ändert. */
   firstEventId?: number;
   /** Zählt, wie oft die Liste selbst größer gezogen wurde. */
@@ -46,6 +53,18 @@ const TEXTS: Record<TourStep, { title: string; body: string }> = {
       ? "Tippe auf das Herz, dann steht er auf deiner Merkliste."
       : "Tippe auf das Herz. An gemerkte Termine kann die App dich erinnern.",
   },
+  teilen: {
+    title: "Schick ihn weiter",
+    body: "Mit dem Pfeil teilst du den Termin, zum Beispiel mit Freunden oder in eurer Gruppe.",
+  },
+  kalender: {
+    title: "In deinen Kalender",
+    body: "Hier trägst du den Termin in deinen eigenen Kalender ein.",
+  },
+  abo: {
+    title: "Alles aus deiner Gemeinde",
+    body: "Abonniere alle Termine einer Gemeinde. Neue stehen dann von selbst in deinem Kalender.",
+  },
   erinnerung: {
     title: "Wann sollen wir dich erinnern?",
     body: "Das gilt für alle gemerkten Termine. Ändern kannst du es jederzeit hier oben beim Herz.",
@@ -63,11 +82,25 @@ function measure(ref: RefObject<ViewRef | null>): Promise<Rect | null> {
   });
 }
 
+/** Abo-Link im Termin; auf kleinen Bildschirmen erst in den sichtbaren Teil scrollen. */
+async function measureAbo(refs: EventTourRefs): Promise<Rect | null> {
+  const [link, footer] = await Promise.all([measure(refs.abo), measure(refs.calendar)]);
+  if (!link || !footer) return null;
+  const footerTop = footer.y - spacing.lg;
+  const by = scrollToReveal(link, footerTop);
+  if (by === 0) return link;
+  refs.scroll.current?.scrollTo({ y: by, animated: false });
+  await new Promise((r) => setTimeout(r, 80));
+  const moved = await measure(refs.abo);
+  return moved && scrollToReveal(moved, footerTop) < 1 ? moved : null;
+}
+
 export default function Tour(props: Props) {
   const { wide, hasEvents, mapAreaHeight, sheetHiddenPx, handleRef, heartRef, profileRef, firstEventId } = props;
+  const { eventRefs, hasAbo, eventOpen, onEventOpen } = props;
   const { raisedCount, savedSize, onRaise, reminderPref, onDone } = props;
-  // Einmal festgelegt, damit „1 von 3“ unterwegs nicht springt.
-  const [steps] = useState(() => tourSteps({ wide, web: WEB, hasEvents }));
+  // Einmal festgelegt, damit „1 von 6“ unterwegs nicht springt.
+  const [steps] = useState(() => tourSteps({ wide, web: WEB, hasEvents, canShare: canShare(), hasAbo }));
   const [index, setIndex] = useState(0);
   const [pref, setPref] = useState(reminderPref);
   const [root, setRoot] = useState<Rect | null>(null);
@@ -79,14 +112,23 @@ export default function Tour(props: Props) {
   const next = useCallback(() => setIndex((i) => Math.min(i + 1, steps.length - 1)), [steps.length]);
   const skip = useCallback(() => onDone(null), [onDone]);
 
+  const inEvent = EVENT_STEPS.includes(step);
+  useEffect(() => onEventOpen(inEvent), [inEvent, onEventOpen]);
+
   useEffect(() => {
-    if (!root) return;
+    if (!root || inEvent !== eventOpen) return;
     let alive = true;
     const size = { width: root.width, height: root.height };
     const handle = handleRect(size, mapAreaHeight, sheetHiddenPx);
     const locate = async (): Promise<Rect | null> => {
       if (step === "liste") return handle;
-      const [base, target] = await Promise.all([measure(rootRef), measure(step === "herz" ? heartRef : profileRef)]);
+      const findTarget = () => {
+        if (step === "abo") return measureAbo(eventRefs);
+        if (step === "teilen") return measure(eventRefs.share);
+        if (step === "kalender") return measure(eventRefs.calendar);
+        return measure(step === "herz" ? heartRef : profileRef);
+      };
+      const [base, target] = await Promise.all([measure(rootRef), findTarget()]);
       if (!base || !target) return null;
       const local = { ...target, x: target.x - base.x, y: target.y - base.y };
       if (step !== "herz" || wide) return local;
@@ -99,7 +141,7 @@ export default function Tour(props: Props) {
     return () => {
       alive = false;
     };
-  }, [step, root, mapAreaHeight, sheetHiddenPx, firstEventId, wide, rootRef, handleRef, heartRef, profileRef]);
+  }, [step, root, mapAreaHeight, sheetHiddenPx, firstEventId, wide, inEvent, eventOpen, eventRefs, rootRef, handleRef, heartRef, profileRef]);
 
   // Wer es selbst ausprobiert, kommt ohne „Weiter“ zum nächsten Schritt.
   const [raisedAtStart] = useState(raisedCount);
@@ -155,8 +197,8 @@ export default function Tour(props: Props) {
           <Shade style={{ top: h.y + h.height, left: 0, right: 0, bottom: 0 }} />
           <Shade style={{ top: h.y, left: 0, width: Math.max(0, h.x), height: h.height }} />
           <Shade style={{ top: h.y, left: h.x + h.width, right: 0, height: h.height }} />
-          {/* Beim letzten Schritt nur zeigen, sonst ginge das Profil unter der Einführung auf. */}
-          {last ? <View style={[styles.block, { top: h.y, left: h.x, width: h.width, height: h.height }]} onStartShouldSetResponder={() => true} /> : null}
+          {/* Nur Liste und Herz zum Mitmachen; alles andere führte aus der Einführung hinaus. */}
+          {step !== "liste" && step !== "herz" ? <View style={[styles.block, { top: h.y, left: h.x, width: h.width, height: h.height }]} onStartShouldSetResponder={() => true} /> : null}
           <View
             pointerEvents="none"
             style={[styles.ring, { top: h.y, left: h.x, width: h.width, height: h.height }]}

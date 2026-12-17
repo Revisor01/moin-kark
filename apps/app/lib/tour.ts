@@ -7,7 +7,10 @@ import { spacing } from "./theme";
 /** Wert hinter einem Ref auf eine View. */
 export type ViewRef = ComponentRef<typeof View>;
 
-export type TourStep = "liste" | "herz" | "erinnerung" | "merkliste";
+export type TourStep = "liste" | "herz" | "teilen" | "kalender" | "abo" | "erinnerung" | "merkliste";
+
+/** Schritte, für die ein Termin offen steht. */
+export const EVENT_STEPS: readonly TourStep[] = ["teilen", "kalender", "abo"];
 
 export interface Rect {
   x: number;
@@ -17,10 +20,15 @@ export interface Rect {
 }
 
 /** Nur Schritte, die es hier gibt: kein Griff neben der breiten Karte, keine Erinnerung im Browser. */
-export function tourSteps(o: { wide: boolean; web: boolean; hasEvents: boolean }): TourStep[] {
+export function tourSteps(o: { wide: boolean; web: boolean; hasEvents: boolean; canShare: boolean; hasAbo: boolean }): TourStep[] {
   const steps: TourStep[] = [];
   if (!o.wide) steps.push("liste");
-  if (o.hasEvents) steps.push("herz");
+  if (o.hasEvents) {
+    steps.push("herz");
+    if (o.canShare) steps.push("teilen");
+    steps.push("kalender");
+    if (o.hasAbo) steps.push("abo");
+  }
   steps.push(o.web ? "merkliste" : "erinnerung");
   return steps;
 }
@@ -34,6 +42,11 @@ export function handleRect(root: { width: number; height: number }, mapAreaHeigh
 /** Im Blatt Gemessenes auf die Lage des Griffs beziehen, der Fehler der Animation hebt sich auf. */
 export function onSheet(target: Rect, measuredHandle: Rect, handle: Rect): Rect {
   return { ...target, y: target.y - measuredHandle.y + handle.y };
+}
+
+/** Wie weit der Termin scrollen muss, damit das Ziel ganz über der Fußleiste steht. */
+export function scrollToReveal(target: Rect, footerTop: number): number {
+  return Math.max(0, target.y + target.height - footerTop);
 }
 
 /** Karte auf der Seite mit mehr Platz, waagerecht am Ziel ausgerichtet. */

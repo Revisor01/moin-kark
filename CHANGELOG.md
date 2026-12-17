@@ -8,7 +8,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ## [Unreleased] - 1.2.0
 
 ### Hinzugefügt
-- Eine kurze Einführung zum Mitmachen zeigt auf der echten Oberfläche, wie man die Liste größer zieht, Termine merkt und die Erinnerung einstellt. Wer die App schon nutzt, sieht sie nach dem Update einmal.
+- Eine kurze Einführung zum Mitmachen zeigt auf der echten Oberfläche, wie man die Liste größer zieht, Termine merkt, teilt und in den Kalender einträgt, eine Gemeinde abonniert und die Erinnerung einstellt. Wer die App schon nutzt, sieht sie nach dem Update einmal.
 - Wenn es in Dithmarschen dunkel wird, geht in der App in den Kirchen das Licht an: Termine ohne eigenes Foto zeigen dann das Abendbild ihrer Kirche.
 - Im Profil gibt es die Seite „Bildnachweise und Lizenzen“: von wem Fotos, Karte und Schriften sind und unter welchen Lizenzen die verwendete freie Software steht. Sie ist auch ohne Verbindung lesbar.
 - Unter dem Bild eines Termins steht der Bildnachweis, den die Gemeinde eingetragen hat.

@@ -16,7 +16,8 @@ import { useLocalSearchParams } from "expo-router";
 import { KIRCHSPIELE, displayTitle, eventParishes } from "@moinkark/shared";
 import EventMap from "../components/EventMap";
 import EventList from "../components/EventList";
-import EventSheet from "../components/EventSheet";
+import EventSheet, { type EventTourRefs } from "../components/EventSheet";
+import { subscribableParish } from "../lib/calendar";
 import FilterBar from "../components/FilterBar";
 import FilterSheet from "../components/FilterSheet";
 import ProfileSheet from "../components/ProfileSheet";
@@ -108,6 +109,16 @@ export default function Home() {
   const handleRef = useRef<ViewRef>(null);
   const heartRef = useRef<ViewRef>(null);
   const profileRef = useRef<ViewRef>(null);
+  const shareRef = useRef<ViewRef>(null);
+  const calendarRef = useRef<ViewRef>(null);
+  const aboRef = useRef<ViewRef>(null);
+  const eventScrollRef: EventTourRefs["scroll"] = useRef(null);
+  const eventTourRefs = useMemo<EventTourRefs>(
+    () => ({ share: shareRef, calendar: calendarRef, abo: aboRef, scroll: eventScrollRef }),
+    []
+  );
+  // Getrennt von `selectedId`, damit die Einführung weder Adresse noch Zählung berührt.
+  const [tourEventOpen, setTourEventOpen] = useState(false);
   const [onboardingChecked, setOnboardingChecked] = useState(false);
 
   // Vor dem Effekt der Einführung, weil er den Link kennen muss.
@@ -118,7 +129,7 @@ export default function Home() {
     (typeof eventParam === "string" && /^\d+$/.test(eventParam));
 
   // Eigener Merker, damit auch Nutzer der alten Begrüßung die Einführung einmal sehen.
-  const ONBOARDING_KEY = "kkd:tourSeen";
+  const ONBOARDING_KEY = "kkd:einfuehrungGesehen";
   useEffect(() => {
     AsyncStorage.getItem(ONBOARDING_KEY)
       .then((v) => {
@@ -194,6 +205,7 @@ export default function Home() {
     showOnboarding && savedLoaded && reminderLoaded && !isLoading && !isError && selectedId === null && !filtersOpen && !profileOpen;
   const endTour = async (chosen: ReminderPref | null) => {
     setShowOnboarding(false);
+    setTourEventOpen(false);
     AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(() => {});
     // Übersprungen, aber schon etwas gemerkt: die Voreinstellung soll trotzdem erinnern.
     const pref = chosen ?? (Platform.OS !== "web" && saved.size > 0 && reminderPref !== "off" ? reminderPref : null);
@@ -357,6 +369,10 @@ export default function Home() {
     [allFeatures, selectedId]
   );
 
+  // Möglichst ein Termin mit Abo, damit die Einführung auch das zeigen kann.
+  const tourEvent = filtered.find((f) => subscribableParish(f.properties)) ?? filtered[0] ?? null;
+  const sheetFeature = tourOpen && tourEventOpen ? tourEvent : selectedFeature;
+
   // Nur im Browser: replaceState, damit Zurück nicht durch jeden geöffneten Termin führt.
   const selectedTitle = selectedFeature ? displayTitle(selectedFeature.properties) : null;
   // Erst nach der ersten Auswahl, sonst löscht der Start einen geteilten ?event=-Link vor dem Öffnen.
@@ -431,6 +447,10 @@ export default function Home() {
       handleRef={handleRef}
       heartRef={heartRef}
       profileRef={profileRef}
+      eventRefs={eventTourRefs}
+      hasAbo={!!tourEvent && !!subscribableParish(tourEvent.properties)}
+      eventOpen={tourEventOpen}
+      onEventOpen={setTourEventOpen}
       firstEventId={filtered[0]?.properties.id}
       raisedCount={raisedCount}
       savedSize={saved.size}
@@ -536,11 +556,12 @@ export default function Home() {
         {filterSheet}
         {profileSheet}
         <EventSheet
-          feature={selectedFeature}
+          feature={sheetFeature}
           onClose={() => setSelectedId(null)}
           mapsApp={mapsApp}
-          isSaved={selectedFeature ? isSaved(selectedFeature.properties.id) : false}
+          isSaved={sheetFeature ? isSaved(sheetFeature.properties.id) : false}
           onToggleSave={toggleSave}
+          tourRefs={eventTourRefs}
         />
         {tour}
       </View>
@@ -585,11 +606,12 @@ export default function Home() {
       {filterSheet}
       {profileSheet}
       <EventSheet
-        feature={selectedFeature}
+        feature={sheetFeature}
         onClose={() => setSelectedId(null)}
         mapsApp={mapsApp}
-        isSaved={selectedFeature ? isSaved(selectedFeature.properties.id) : false}
+        isSaved={sheetFeature ? isSaved(sheetFeature.properties.id) : false}
         onToggleSave={toggleSave}
+        tourRefs={eventTourRefs}
       />
       {tour}
     </View>

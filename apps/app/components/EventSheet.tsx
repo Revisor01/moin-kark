@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type RefObject } from "react";
 import {
   Image,
   Linking,
@@ -15,7 +15,7 @@ import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-ge
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
-import { addToCalendarUrl, googleCalendarUrl, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
+import { addToCalendarUrl, googleCalendarUrl, subscribableParish, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
 import { descriptionSegments, type DescriptionSegment } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
@@ -28,6 +28,15 @@ import type { MapsApp } from "../lib/store";
 import { useSwipeClose } from "../lib/swipeClose";
 import { badgeColorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
+import type { ViewRef } from "../lib/tour";
+
+/** Ziele der Einführung im Termin. */
+export interface EventTourRefs {
+  share: RefObject<ViewRef | null>;
+  calendar: RefObject<ViewRef | null>;
+  abo: RefObject<ViewRef | null>;
+  scroll: RefObject<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>;
+}
 
 interface Props {
   feature: EventFeature | null;
@@ -35,6 +44,7 @@ interface Props {
   mapsApp: MapsApp;
   isSaved: boolean;
   onToggleSave: (id: number) => void;
+  tourRefs: EventTourRefs;
 }
 
 /** Hängt „€“ nur an nackte Zahlen. */
@@ -69,7 +79,7 @@ const FOOTER_BASE = 86; // Maps-Button + Padding (ohne Safe Area)
 // Unter etwa 6 Zeilen scrollt besser das ganze Sheet.
 const DESC_MIN_HEIGHT = 132;
 
-export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggleSave }: Props) {
+export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggleSave, tourRefs }: Props) {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const abend = useAbend();
@@ -82,7 +92,8 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   useEffect(() => {
     // Sonst beginnt ein direkt gewähltes Event mittendrin.
     if (featureId !== null) scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [featureId, scrollRef]);
+    tourRefs.scroll.current = scrollRef.current;
+  }, [featureId, scrollRef, tourRefs]);
 
   if (!feature) return null;
   const p = feature.properties;
@@ -104,8 +115,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
   const multiParish = parishes.length > 1;
   const gemeindeValue = parishesLabel(p);
   const title = displayTitle(p);
-  // Abo nur bei einer Gemeinde; die API findet sie auch über den Anzeige-Namen.
-  const aboGemeinde = multiParish ? undefined : (p.parishLabel ?? p.parish);
+  const aboGemeinde = subscribableParish(p);
   const googleKalender = usesGoogleCalendar(CAL_PLATFORM, USER_AGENT);
 
   // Höhe des fixen Kopfes grob schätzen.
@@ -174,6 +184,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
 
         {aboGemeinde ? (
           <TouchableOpacity
+            ref={tourRefs.abo}
             style={styles.aboLink}
             onPress={() => {
               openCalendar(subscribeUrl(aboGemeinde, CAL_PLATFORM, USER_AGENT), googleKalender);
@@ -226,6 +237,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               denn gerade auf dem Handy im Browser will man teilen. */}
           {!canShare() ? null : (
             <TouchableOpacity
+              ref={tourRefs.share}
               style={styles.share}
               onPress={() =>
                 shareEvent(
@@ -302,6 +314,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
           {/* Kalender und Karte, fix unten. */}
           <View style={[styles.footer, { paddingBottom: spacing.lg + insets.bottom }]}>
             <TouchableOpacity
+              ref={tourRefs.calendar}
               style={[styles.mapButton, styles.calendarButton]}
               activeOpacity={0.85}
               accessibilityRole="button"
