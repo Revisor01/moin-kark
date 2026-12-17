@@ -653,8 +653,8 @@ components:
           type: boolean
           const: true
           description: |
-            Redaktionell hervorgehobener Termin. Nur gesetzt, wenn hervorgehoben —
-            sonst fehlt das Feld.
+            Redaktionell hervorgehobener Termin, je Gemeinde nur der nächste. Nur
+            gesetzt, wenn hervorgehoben — sonst fehlt das Feld.
 
     EventCategory:
       type: object

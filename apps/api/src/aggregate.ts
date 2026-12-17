@@ -10,6 +10,7 @@ import { fetchOrgEvents, fmtDate, type CdEvent } from "./churchdesk.js";
 import { toFeature } from "./geojson.js";
 import { isDynamicallyExcludedCategory } from "./locations.js";
 import { dropCrossOrgDuplicates, isExcludedEvent } from "./ausschluss.js";
+import { keepNextHighlights } from "./tipps.js";
 import { loadOrgs, missingOrgIds } from "./orgs.js";
 
 /** Spezifität einer Org fürs Kirchspiel-Label bei Doppel-Events. */
@@ -106,7 +107,7 @@ export async function buildFeatureCollection(
     throw new Error(`Alle ${orgs.length} Org-Fetches fehlgeschlagen — alter Datenstand bleibt stehen.`);
   }
 
-  const features = dropCrossOrgDuplicates([...byId.values()]);
+  const features = keepNextHighlights(dropCrossOrgDuplicates([...byId.values()]), from);
   const withEventCoords = features.filter((f) => f.properties.coordSource === "event").length;
 
   return {

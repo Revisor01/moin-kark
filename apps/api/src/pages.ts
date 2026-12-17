@@ -136,7 +136,8 @@ Zurücksetzen auf die Originalwerte wieder aufheben (ganz löschen geht nur im C
 
 <h2>Highlights je Gemeinde</h2>
 <p class="hint">★ = Highlight per ChurchDesk-Tag („KAT: Highlight" in der Kurzbeschreibung) — nur dort änderbar.
-Häkchen = hier gesetztes Zusatz-Highlight; es hängt an genau diesem Termin (bei Serien: an der einzelnen Wiederholung).</p>
+Häkchen = hier gesetztes Zusatz-Highlight; es hängt an genau diesem Termin (bei Serien: an der einzelnen Wiederholung).
+Die App zeigt je Gemeinde nur den nächsten markierten Termin als Tipp.</p>
 <div class="card" id="hlContainer"><p class="hint">Lade …</p></div>
 
 <div class="row" style="margin:var(--space-lg) 0">

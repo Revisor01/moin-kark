@@ -397,3 +397,13 @@ describe("extractCategories", () => {
     expect(extractCategories(fc([]))).toEqual([]);
   });
 });
+
+describe("Tipps", () => {
+  it("kennzeichnet im Feed je Gemeinde nur den nächsten", async () => {
+    const tipp = (id: number, day: string) =>
+      cdEvent({ id, summary: "KAT: Highlight", startDate: `${day}T08:00:00Z`, endDate: `${day}T09:00:00Z`, parishes: [{ id: 1, title: "Meldorf" }] });
+    withOrgs({ 2729: [tipp(2, "2026-06-20"), tipp(1, "2026-06-18")] });
+    const fc = await buildFeatureCollection(FROM, TO);
+    expect(fc.features.map((f) => [f.properties.id, f.properties.highlight])).toEqual([[2, undefined], [1, true]]);
+  });
+});
