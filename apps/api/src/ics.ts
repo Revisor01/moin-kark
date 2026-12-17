@@ -97,7 +97,8 @@ function charFromCode(code: number): string {
 /** HTML grob zu Text, wie im Termin-Blatt; Redaktions-Marker fallen weg. */
 function htmlToText(html?: string): string {
   if (!html) return "";
-  let text = html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n");
+  // Die Bilder selbst fehlen im Kalender, ihre Unterschrift stünde sonst allein da.
+  let text = html.replace(/<figcaption\b[\s\S]*?<\/figcaption>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n");
   // Bis nichts mehr fällt, sonst bleibt aus „<<b>script>“ ein Tag übrig.
   let vorher: string;
   do {

@@ -119,6 +119,14 @@ describe("veventLines", () => {
 });
 
 describe("HTML in der Beschreibung", () => {
+  it("lässt Bildunterschriften weg und behält ein © im Text", () => {
+    const lines = veventLines(
+      feature({ descriptionHtml: '<figure><img src="a.jpg"><figcaption class="c">© Peggy Müller</figcaption></figure><p>Musik © Crossline</p>' }),
+      STAMP
+    );
+    expect(unfold(lines.join("\r\n"))).toContain("DESCRIPTION:Musik © Crossline\\n\\nKirchengemeinde Büsum");
+  });
+
   it("entfernt auch verschachtelte Tags vollständig", () => {
     const lines = veventLines(feature({ descriptionHtml: "<<b>script>alert(1)<</b>/script>Text" }), STAMP);
     const desc = unfold(lines.join("\r\n")).match(/DESCRIPTION:([^\r]*)/)![1];
