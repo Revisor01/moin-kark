@@ -11,6 +11,9 @@ export interface Vorschaumotiv {
 /** Für Gemeinden ohne eigenes Motiv. */
 export const STANDARDMOTIV: Vorschaumotiv = { url: `${BILD_BASIS}/og.jpg`, width: 1200, height: 630 };
 
+/** Dasselbe für Links, die im Dunkeln geteilt werden. */
+export const STANDARDMOTIV_ABEND: Vorschaumotiv = { url: `${BILD_BASIS}/deich-abend.jpg`, width: 900, height: 381 };
+
 /** Dateiname je `parish` bzw. `city` in ChurchDesk-Schreibweise (kleingeschrieben). */
 export const ORTSMOTIVE: Readonly<Record<string, string>> = {
   büsum: "buesum",
@@ -33,13 +36,15 @@ export const ORTSMOTIVE: Readonly<Record<string, string>> = {
   "kg hemmingstedt": "hemmingstedt",
 };
 
-/** Motiv der Gemeinde, sonst des Ortes, sonst das Standardmotiv. */
-export function vorschauMotiv(parish?: string, city?: string): Vorschaumotiv {
+/** Motiv der Gemeinde, sonst des Ortes, sonst das Standardmotiv; `abend` wählt die Nachtfassung. */
+export function vorschauMotiv(parish?: string, city?: string, abend = false): Vorschaumotiv {
   for (const name of [parish, city]) {
     const key = name?.trim().toLowerCase();
     // Object.hasOwn: Ortsnamen wie „constructor" träfen sonst die Prototypkette.
     if (key && Object.hasOwn(ORTSMOTIVE, key))
-      return { url: `${BILD_BASIS}/${ORTSMOTIVE[key]}.jpg`, width: 1600, height: 678 };
+      return abend
+        ? { url: `${BILD_BASIS}/${ORTSMOTIVE[key]}-abend.jpg`, width: 900, height: 381 }
+        : { url: `${BILD_BASIS}/${ORTSMOTIVE[key]}.jpg`, width: 1600, height: 678 };
   }
-  return STANDARDMOTIV;
+  return abend ? STANDARDMOTIV_ABEND : STANDARDMOTIV;
 }

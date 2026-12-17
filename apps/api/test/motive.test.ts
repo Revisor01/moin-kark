@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ORTSMOTIVE, STANDARDMOTIV, vorschauMotiv } from "../src/motive.js";
+import { ORTSMOTIVE, STANDARDMOTIV, STANDARDMOTIV_ABEND, vorschauMotiv } from "../src/motive.js";
 
 const repo = new URL("../../../", import.meta.url);
 
@@ -23,11 +23,17 @@ describe("Motive für Link-Vorschauen", () => {
   });
 
   it("nennt nur Bilder, die es auf der Landingpage gibt, mit ihren echten Maßen", () => {
-    for (const m of [STANDARDMOTIV, ...Object.keys(ORTSMOTIVE).map((o) => vorschauMotiv(o))]) {
+    const orte = Object.keys(ORTSMOTIVE);
+    for (const m of [STANDARDMOTIV, STANDARDMOTIV_ABEND, ...orte.map((o) => vorschauMotiv(o)), ...orte.map((o) => vorschauMotiv(o, undefined, true))]) {
       const datei = new URL(`apps/web${new URL(m.url).pathname}`, repo);
       expect(existsSync(datei), m.url).toBe(true);
       expect(jpegMasse(datei), m.url).toEqual({ width: m.width, height: m.height });
     }
+  });
+
+  it("nimmt im Dunkeln die Nachtfassung", () => {
+    expect(vorschauMotiv("Wesselburen", undefined, true).url).toBe("https://moin-kark.de/wesselburen-abend.jpg");
+    expect(vorschauMotiv("Helgoland", "Helgoland", true)).toBe(STANDARDMOTIV_ABEND);
   });
 
   it("nimmt den Ort, wenn die Gemeinde kein Motiv hat", () => {

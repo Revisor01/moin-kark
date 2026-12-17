@@ -225,6 +225,8 @@ paths:
 
         Ohne eigenes Bild trägt die Vorschau das Kirchenmotiv der Gemeinde, sonst
         das des Ortes; gibt es keins, das allgemeine Motiv. Seit 16.12.2026.
+        Ist es beim Abruf in Dithmarschen dunkel, ist es die Nachtfassung. Seit
+        17.12.2026.
 
         Diese Route verlinkt die Teilen-Funktion der App; Menschen sehen die
         Zwischenseite nicht. Die Weiterleitung läuft über ein Skript, nicht über

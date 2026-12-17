@@ -9,6 +9,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Geändert
 - Im Termin stehen Zeit, Ort, Adresse und Mitwirkende immer zuerst; bei wenig Platz wird das Bild kleiner. Das Kirchspiel steht nur noch als Marke unter dem Titel.
+- Wer im Dunkeln einen Termin ohne eigenes Foto teilt, verschickt das Abendbild der Kirche.
 
 ### Behoben
 - Lange Beschreibungen sind wieder ganz zu lesen: „Beschreibung lesen“ öffnet den vollen Text in einem eigenen Fenster.
