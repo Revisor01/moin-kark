@@ -582,7 +582,7 @@ components:
             $ref: "#/components/schemas/EventCategory"
         contributor:
           type: string
-          description: Wer den Termin gestaltet (Chor, Kantorei, Name).
+          description: Wer den Termin gestaltet (Chor, Kantorei, Name). Steht eine Geistliche oder ein Geistlicher nach einem Komma am Ende des Titels („Christvesper, Pastor Dr. Hose“), steht der Name hier vorn; `titleShort` lässt ihn dann weg, `title` bleibt unverändert.
         parish:
           type: string
           description: |

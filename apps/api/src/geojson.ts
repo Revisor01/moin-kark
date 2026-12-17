@@ -10,6 +10,7 @@ import {
   orgName,
   parishLabel,
   resolveKirchspiel,
+  mitwirkendeAusTitel,
   titleShort,
   type EventFeature,
   type EventImage,
@@ -81,6 +82,15 @@ function utcIso(raw: string): string {
   return Number.isFinite(t) ? new Date(t).toISOString() : raw;
 }
 
+/** Mitwirkende aus ChurchDesk, davor die aus dem Titel abgetrennten, sofern sie dort noch fehlen. */
+function mitwirkung(title: string, contributor?: string): string | undefined {
+  const vorhanden = contributor?.trim() || undefined;
+  const ausTitel = mitwirkendeAusTitel(title).mitwirkende;
+  if (!ausTitel) return vorhanden;
+  if (!vorhanden) return ausTitel;
+  return vorhanden.toLowerCase().includes(ausTitel.toLowerCase()) ? vorhanden : `${ausTitel}, ${vorhanden}`;
+}
+
 export function toFeature(event: CdEvent, orgId: number): EventFeature {
   // Kirchspielweite Termine gehören mehreren Gemeinden, die App braucht alle.
   const allParishes = (event.parishes ?? [])
@@ -148,7 +158,7 @@ export function toFeature(event: CdEvent, orgId: number): EventFeature {
         title: kanonischeKategorie(c.title),
         color: c.color,
       })),
-      contributor: event.contributor || undefined,
+      contributor: mitwirkung(event.title, event.contributor),
       parish,
       parishes: allParishes.length > 1 ? allParishes : undefined,
       parishLabel: parish && labels[0] !== parish ? labels[0] : undefined,

@@ -434,6 +434,20 @@ describe("toFeature — Anzeige-Namen (neue Felder, alte bleiben)", () => {
     expect(f.properties.kirchspiel).toBe("Heide und Umgebung");
   });
 
+  it("trägt Geistliche aus dem Titel unter Mitwirkung ein", () => {
+    const f = toFeature(cdEvent({ title: "Christvesper, Pastor Dr. Hose", contributor: "" }), 2753);
+    expect(f.properties.title).toBe("Christvesper, Pastor Dr. Hose");
+    expect(f.properties.titleShort).toBe("Christvesper");
+    expect(f.properties.contributor).toBe("Pastor Dr. Hose");
+  });
+
+  it("stellt sie vor vorhandene Mitwirkende und doppelt sie nicht", () => {
+    const vorn = toFeature(cdEvent({ title: "Marktandacht, Pastor Jochen Hose", contributor: "Orgel: Praktikant Federico Pesaro" }), 2753);
+    expect(vorn.properties.contributor).toBe("Pastor Jochen Hose, Orgel: Praktikant Federico Pesaro");
+    const schonDa = toFeature(cdEvent({ title: "Marktandacht, Pastorin Katja Hose", contributor: "Pastorin Katja Hose, Orgel: Giulia Corvaglia" }), 2753);
+    expect(schonDa.properties.contributor).toBe("Pastorin Katja Hose, Orgel: Giulia Corvaglia");
+  });
+
   it("lässt die Felder weg, wenn nichts abweicht", () => {
     const f = toFeature(cdEvent({ parishes: [{ id: 1, title: "Hennstedt" }] }), 2725);
     expect(f.properties.titleShort).toBeUndefined();
