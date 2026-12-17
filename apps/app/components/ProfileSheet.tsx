@@ -74,13 +74,12 @@ export default function ProfileSheet({
   if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;
 
   return (
-    <Pressable style={styles.backdrop} onPress={onClose}>
+    <View style={styles.backdrop}>
+      {/* Geschwister statt Hülle: Ein Pressable um die ScrollView fängt auf leeren Stellen das Scrollen ab. */}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
       {/* Untere Safe Area dazurechnen — sonst liegt die letzte Zeile hinter dem Home-Indicator. */}
       <Animated.View style={[styles.sheet, swipe.sheetAnim]}>
-      <Pressable
-        style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}
-        onPress={(e) => e.stopPropagation()}
-      >
+      <View style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}>
         <GestureDetector gesture={swipe.headGesture}>
         <View collapsable={false}>
         <View style={styles.grabber} />
@@ -307,9 +306,9 @@ export default function ProfileSheet({
           </View>
         </ScrollView>
         </GestureDetector>
-      </Pressable>
+      </View>
       </Animated.View>
-    </Pressable>
+    </View>
   );
 }
 

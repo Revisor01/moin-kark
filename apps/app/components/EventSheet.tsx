@@ -192,10 +192,11 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
 
   return (
     <>
-    <Pressable style={styles.backdrop} onPress={onClose}>
+    <View style={styles.backdrop}>
+      {/* Geschwister statt Hülle: Ein Pressable um die ScrollView fängt auf leeren Stellen das Scrollen ab. */}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
       <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetAnim]}>
-        {/* Tap auf das Sheet schließt NICHT (stopPropagation), Swipe-down am Kopf schließt. */}
-        <Pressable onPress={(e) => e.stopPropagation()} style={styles.flex}>
+        <View style={styles.flex}>
           {/* Merken (Herz) */}
           {/* Herz und Schließen sind 36 pt groß; 6 pt Zuschlag rundum → 48 pt Tippziel. */}
           <TouchableOpacity
@@ -326,9 +327,9 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             </TouchableOpacity>
           </View>
           </View>
-        </Pressable>
+        </View>
       </Animated.View>
-    </Pressable>
+    </View>
     {descFor === p.id ? (
       <DescriptionModal title={title} parts={descParts} onClose={() => setDescFor(null)} />
     ) : null}
