@@ -172,7 +172,7 @@ describe("Landingpage: Texte, Kontrast, Kalender-Abos", () => {
   });
 
   it("führt mit den Store-Knöpfen in beide Stores", () => {
-    const ziele = [...landing.matchAll(/<a class="store-badge" href="([^"]+)">/g)].map((m) => m[1]);
+    const ziele = [...landing.matchAll(/<a class="store-badge" href="([^"]+)"[^>]*>/g)].map((m) => m[1]);
     expect(ziele).toEqual([
       "https://apps.apple.com/de/app/id6781438884",
       "https://play.google.com/store/apps/details?id=de.godsapp.moinkark",

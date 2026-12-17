@@ -10,6 +10,9 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 ### Geändert
 - Ab dem 11. Januar 2027 erscheinen Bilder der Gemeinden nur noch mit Bildnachweis. Fehlt er, zeigt der Termin die Kirche der Gemeinde.
 
+### Sonstiges
+- Die Homepage zählt Besuche anonym und ohne Cookies.
+
 ## [1.2.1] - 2026-12-17
 
 ### Geändert
