@@ -9,7 +9,7 @@ import {
 import { fetchOrgEvents, fmtDate, type CdEvent } from "./churchdesk.js";
 import { toFeature } from "./geojson.js";
 import { isDynamicallyExcludedCategory } from "./locations.js";
-import { dropCrossOrgDuplicates, isExcludedEvent } from "./ausschluss.js";
+import { dropCrossOrgDuplicates, isExcludedEvent, isPublicByTitle } from "./ausschluss.js";
 import { keepNextHighlights } from "./tipps.js";
 import { loadOrgs, missingOrgIds } from "./orgs.js";
 
@@ -88,7 +88,7 @@ export async function buildFeatureCollection(
     for (const ev of events) {
       // Ein kaputter Datensatz darf nicht den Refresh aller Gemeinden kippen.
       try {
-        if (isExcluded(ev) || isExcludedEvent(ev)) continue;
+        if ((isExcluded(ev) && !isPublicByTitle(ev)) || isExcludedEvent(ev)) continue;
         const spec = specificity(org.id);
         const existing = byId.get(ev.id);
         if (existing && existing.spec >= spec) continue; // schon spezifischer erfasst

@@ -1,20 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { EventFeature } from "@moinkark/shared";
-import { dropCrossOrgDuplicates, isExcludedEvent } from "../src/ausschluss.js";
+import { dropCrossOrgDuplicates, isExcludedEvent, isPublicByTitle } from "../src/ausschluss.js";
 
 const raus = (title: string) => isExcludedEvent({ id: 1, title });
 
 describe("isExcludedEvent", () => {
   it.each([
-    "Probe Posaunenchor",
-    "Chorprobe | Kantorei",
-    "Kantoreiprobe",
     "Krippenspielprobe",
-    "Probe des Kirchenchores",
+    "Probe für das Krippenspiel",
     "Gottesdienst mit Krippenspiel - Generalprobe",
-    "Kantorei",
-    "Abgesagt - Gospelchor",
-    "Pop-Chor „Nordkurve“  Nordhastedt",
     "Dienstbesprechung",
     "Besuchsdienst",
     "Konfi-Zeit",
@@ -26,15 +20,22 @@ describe("isExcludedEvent", () => {
     "Übungsabend des Spielmanns- und Fanfarenzuges des TSV Nordhastedt",
     "LandFrauenVerein Nordhastedt: Lesung",
     "Terziano Chor",
-    "Probe Kögechor",
     "Weihnachtskonzert der  „Büttpedders“",
     "Städtische Seniorenweihnachtsfeier",
-    "MKG Kids",
   ])("blendet „%s“ aus", (titel) => {
     expect(raus(titel)).toBe(true);
   });
 
   it.each([
+    "Probe Posaunenchor",
+    "Chorprobe | Kantorei",
+    "Kantoreiprobe",
+    "Probe des Kirchenchores",
+    "Kantorei",
+    "Abgesagt - Gospelchor",
+    "Pop-Chor „Nordkurve“  Nordhastedt",
+    "Probe Kögechor",
+    "MKG Kids",
     "Christmette mit der Kantorei",
     "Christvesper mit Posaunenchor, Propst Dr. Andreas Crystall",
     "Adventsblasen Posaunenchor",
@@ -55,6 +56,17 @@ describe("isExcludedEvent", () => {
   it("kommt mit fehlendem Titel zurecht", () => {
     expect(isExcludedEvent({ id: 1, title: undefined as unknown as string })).toBe(false);
   });
+});
+
+describe("isPublicByTitle", () => {
+  it.each(["Lebendiger Adventskalender bei Familie Muster", "Adventsoase", "Adventsoase vor dem Alten Pastorat", "Schnupperstunde Posaunenchor"])(
+    "holt „%s“ zurück",
+    (title) => expect(isPublicByTitle({ title })).toBe(true)
+  );
+  it.each(["Kirchengemeinderatssitzung", "SSV Süderholm", "Konfi-Unterricht", "Vorbereitung Lebendiger Adventskalender"])(
+    "lässt „%s“ draußen",
+    (title) => expect(isPublicByTitle({ title })).toBe(false)
+  );
 });
 
 describe("dropCrossOrgDuplicates", () => {

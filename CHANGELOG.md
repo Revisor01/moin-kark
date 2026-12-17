@@ -25,7 +25,8 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 - Wer ein Kirchspiel oder eine Gemeinde wählt, sieht alle Termine dort; die Karte zoomt auf das Gebiet und bei „Alle“ zurück auf den ganzen Kirchenkreis.
 - Die Liste beginnt dichter unter dem Griff, dadurch ist mehr von der Karte zu sehen.
 - Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.
-- Karte und Liste zeigen keine Proben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
+- Chor- und Musikproben, der Lebendige Adventskalender und die Adventsoase in Heide stehen wieder auf Karte und Liste.
+- Karte und Liste zeigen keine Krippenspielproben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 
 ### Behoben
 - Profil, Filter und die Seite „Bildnachweise und Lizenzen“ lassen sich nach unten wischen und so schließen.
