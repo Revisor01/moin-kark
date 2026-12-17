@@ -12,6 +12,7 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ### Sonstiges
 - Die Homepage zählt Besuche anonym und ohne Cookies.
+- Die Homepage hat eine eigene Datenschutzerklärung.
 
 ## [1.2.1] - 2026-12-17
 
