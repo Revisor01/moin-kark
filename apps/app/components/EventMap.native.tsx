@@ -12,6 +12,8 @@ import {
 import type { EventFeatureCollection } from "@moinkark/shared";
 import {
   DITHMARSCHEN,
+  fitPadding,
+  overviewPadding,
   MAP_STYLE,
   SOURCE_ID,
   clusterCountLayer,
@@ -65,17 +67,13 @@ export default function EventMap({
   // Fallback: auf die Dithmarschen-Übersicht fliegen (ferner Standort → nicht ins Leere fliegen).
   useEffect(() => {
     if (!flyToOverviewToken) return;
-    cameraRef.current?.flyTo({
-      center: DITHMARSCHEN.center,
-      zoom: DITHMARSCHEN.zoom,
-      duration: 700,
-    });
+    cameraRef.current?.fitBounds(DITHMARSCHEN.mainland, { padding: overviewPadding(coveredBottom), duration: 700 });
   }, [flyToOverviewToken]);
 
   useEffect(() => {
     if (!focusBounds) return;
     const { west, south, east, north } = focusBounds;
-    cameraRef.current?.fitBounds([west, south, east, north], { padding: { top: 72, right: 32, bottom: 32 + coveredBottom, left: 32 }, duration: 700 });
+    cameraRef.current?.fitBounds([west, south, east, north], { padding: fitPadding(coveredBottom), duration: 700 });
   }, [focusBounds]);
 
   // Zeitfenster nach einem Pin-Tap, falls eine Plattform ihn ohne `features` weiterreicht.

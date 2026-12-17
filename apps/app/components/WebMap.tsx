@@ -12,6 +12,8 @@ import type { EventFeatureCollection } from "@moinkark/shared";
 import {
   CLUSTER_LAYER,
   DITHMARSCHEN,
+  fitPadding,
+  overviewPadding,
   POINT_LAYER,
   MAP_STYLE,
   SOURCE_ID,
@@ -82,17 +84,13 @@ export default function EventMap({
   // Fallback: auf die Dithmarschen-Übersicht (ferner Standort → nicht ins Leere).
   useEffect(() => {
     if (!flyToOverviewToken) return;
-    mapRef.current?.easeTo({
-      center: [DITHMARSCHEN.center[0], DITHMARSCHEN.center[1]],
-      zoom: DITHMARSCHEN.zoom,
-      duration: 700,
-    });
+    mapRef.current?.fitBounds(DITHMARSCHEN.mainland, { padding: overviewPadding(coveredBottom), duration: 700 });
   }, [flyToOverviewToken]);
 
   useEffect(() => {
     if (!focusBounds) return;
     const { west, south, east, north } = focusBounds;
-    mapRef.current?.fitBounds([west, south, east, north], { padding: { top: 72, right: 32, bottom: 32 + coveredBottom, left: 32 }, duration: 700 });
+    mapRef.current?.fitBounds([west, south, east, north], { padding: fitPadding(coveredBottom), duration: 700 });
   }, [focusBounds]);
 
   const onClick = useCallback(
@@ -138,7 +136,7 @@ export default function EventMap({
         latitude: DITHMARSCHEN.center[1],
         zoom: DITHMARSCHEN.zoom,
       }}
-      maxBounds={DITHMARSCHEN.bounds}
+      maxBounds={DITHMARSCHEN.webBounds}
       mapLib={mapLib}
       mapStyle={MAP_STYLE}
       style={{ width: "100%", height: "100%" }}
