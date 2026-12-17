@@ -1,7 +1,7 @@
-// Symbole der Steuerleiste; im Browser ersetzt BarIcon.web.tsx die Symbolschrift durch eingebettete Grafiken.
+// Symbole für Knöpfe, weil Schriftzeichen wie ♡ auf jedem Gerät anders aussehen; im Browser ersetzt BarIcon.web.tsx die Symbolschrift durch eingebettete Grafiken.
 import { Ionicons } from "@expo/vector-icons";
 
-export type BarIconName = "search" | "star" | "navigate";
+export type BarIconName = "search" | "star" | "navigate" | "heart" | "heart-outline" | "close" | "share-social-outline";
 
 export interface BarIconProps {
   name: BarIconName;

@@ -50,7 +50,7 @@ jobs:
 
   image:
     needs: test
-    uses: Revisor01/workflows/.github/workflows/docker-image.yml@3ec878449b89e1a69714b87381cb8effd7075fef # 1.5.1
+    uses: Revisor01/workflows/.github/workflows/docker-image.yml@20bd05cfcd9ba14fcc96912d0830ddf1d260252f # 1.5.2
     permissions:
       contents: read
       packages: write
@@ -63,7 +63,7 @@ jobs:
   # Ein gesunder Dienst kann noch der alte Container sein, deshalb auf `revision` warten.
   deploy:
     needs: image
-    uses: Revisor01/workflows/.github/workflows/portainer-deploy.yml@3ec878449b89e1a69714b87381cb8effd7075fef # 1.5.1
+    uses: Revisor01/workflows/.github/workflows/portainer-deploy.yml@20bd05cfcd9ba14fcc96912d0830ddf1d260252f # 1.5.2
     with:
       pruef-url: https://api.moin-kark.de/
       revision-feld: .revision

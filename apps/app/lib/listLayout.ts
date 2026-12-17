@@ -14,10 +14,15 @@ const CARD_TEXT_PX = 80;
 export const CARD_OUTER_HEIGHT = CARD_FIXED_PX + CARD_TEXT_PX;
 /** Abstand zwischen zwei Karten (EventList ItemSeparator). */
 export const CARD_GAP = spacing.md;
-/** Oberer Innenabstand der Liste (EventList contentContainerStyle). */
-export const LIST_PADDING_TOP = spacing.lg;
+/** Oberer Innenabstand der Liste; 0, weil die Tages-Überschrift ihren Abstand selbst mitbringt. */
+export const LIST_PADDING_TOP = 0;
 /** Höhe des Griffbereichs am Listen-Sheet. */
-export const HANDLE_HEIGHT = 44;
+export const HANDLE_HEIGHT = 32;
+/** Sichtbare Höhe des zugeklappten Sheets, mindestens ein voller Fingertipp. */
+export const SHEET_SMALL_PX = 44;
+
+/** Höchste Stufe des Sheets als Anteil der Kartenfläche. */
+export const SHEET_FULL_FRACTION = 0.92;
 
 /** Systemschrift-Faktor auf den Bereich begrenzen, in dem die Karte mitwächst. */
 export function clampFontScale(fontScale: number): number {
@@ -30,24 +35,20 @@ export function cardOuterHeight(fontScale = 1): number {
   return CARD_FIXED_PX + Math.round(CARD_TEXT_PX * clampFontScale(fontScale));
 }
 
+/** Höhe einer Tages-Überschrift: eine Zeile der Stufe label, oben mehr Luft als unten. */
+export function dayHeaderHeight(fontScale = 1): number {
+  return spacing.sm + spacing.xs + Math.round(18 * clampFontScale(fontScale));
+}
+
 /** Höhe einer Listenzeile: Karte + Trenner. */
 export function rowHeight(fontScale = 1): number {
   return cardOuterHeight(fontScale) + CARD_GAP;
 }
 
-/** Position für getItemLayout, mit oberem Innenabstand und Rahmen. */
-export function listItemLayout(
-  index: number,
-  fontScale = 1
-): { length: number; offset: number; index: number } {
-  const length = rowHeight(fontScale);
-  return { length, offset: LIST_PADDING_TOP + length * index, index };
-}
-
-/** Sichtbare Sheet-Höhe der Stufen „ein Eintrag“ und „drei Einträge“, mit 20 px Luft. */
+/** Sichtbare Sheet-Höhe der Stufen „ein Eintrag“ und „drei Einträge“ unter der ersten Tages-Überschrift, mit 20 px Luft. */
 export function sheetSnapPx(fontScale = 1): { mid: number; large: number } {
   const card = cardOuterHeight(fontScale);
-  const base = HANDLE_HEIGHT + LIST_PADDING_TOP + 20;
+  const base = HANDLE_HEIGHT + LIST_PADDING_TOP + dayHeaderHeight(fontScale) + 20;
   return { mid: base + card, large: base + card * 3 + CARD_GAP * 2 };
 }
 

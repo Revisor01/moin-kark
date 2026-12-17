@@ -1,7 +1,13 @@
 // Termin in den eigenen Kalender: .ics für Apple und Desktop, Google-Kalender auf Android.
+import { eventParishes } from "@moinkark/shared";
 
 const API_BASE =
   process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, "") ?? "https://api.moin-kark.de";
+
+/** Gemeinde für das Abo; `undefined` bei mehreren, dann gäbe es kein eindeutiges Abo. */
+export function subscribableParish(p: { parish?: string; parishes?: string[]; parishLabel?: string }): string | undefined {
+  return eventParishes(p).length > 1 ? undefined : (p.parishLabel ?? p.parish);
+}
 
 export type CalendarPlatform = "ios" | "android" | "web";
 

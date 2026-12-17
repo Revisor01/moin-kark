@@ -167,3 +167,28 @@ describe("textColorForCategory", () => {
     expect(textColorForCategory("Treffpunkt")).not.toBe(colors.accent);
   });
 });
+
+describe("badgeColorForCategory", () => {
+  it("gibt weißer Schrift auf jeder Kategorie-Marke mindestens 4,5:1", async () => {
+    const { badgeColorForCategory, contrastRatio, categoryColors } = await import("../src/theme");
+    for (const title of [...Object.keys(categoryColors), "Kinder & Jugend", "Kirchenmusik", "Unbekannt", undefined]) {
+      expect(contrastRatio(colors.onColor, badgeColorForCategory(title))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("lässt Farben, die schon reichen, unverändert und dunkelt die anderen ab", async () => {
+    const { badgeColorForCategory } = await import("../src/theme");
+    expect(badgeColorForCategory("Gottesdienst")).toBe(colors.primary);
+    expect(badgeColorForCategory("Konzerte")).toBe(colors.catConcert);
+    expect(badgeColorForCategory("Kinder / Jugendliche")).toBe("#8A711F");
+    expect(badgeColorForCategory("Senioren")).toBe("#9E672C");
+    expect(badgeColorForCategory("Treffpunkt")).toBe("#C6502E");
+    expect(badgeColorForCategory("Andacht")).toBe("#378181");
+  });
+
+  it("gibt weißer Schrift auf der Tipp-Marke mindestens 4,5:1", async () => {
+    const { contrastRatio } = await import("../src/theme");
+    expect(contrastRatio(colors.onColor, colors.accentDark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.onColor, colors.accent)).toBeLessThan(4.5);
+  });
+});

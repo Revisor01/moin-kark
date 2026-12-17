@@ -398,6 +398,16 @@ describe("extractCategories", () => {
   });
 });
 
+describe("Tipps", () => {
+  it("kennzeichnet im Feed je Gemeinde nur den nächsten", async () => {
+    const tipp = (id: number, day: string) =>
+      cdEvent({ id, summary: "KAT: Highlight", startDate: `${day}T08:00:00Z`, endDate: `${day}T09:00:00Z`, parishes: [{ id: 1, title: "Meldorf" }] });
+    withOrgs({ 2729: [tipp(2, "2026-06-20"), tipp(1, "2026-06-18")] });
+    const fc = await buildFeatureCollection(FROM, TO);
+    expect(fc.features.map((f) => [f.properties.id, f.properties.highlight])).toEqual([[2, undefined], [1, true]]);
+  });
+});
+
 describe("öffentliche Termine in internen Kategorien", () => {
   it("zeigt den Adventskalender trotz „Externe Buchung“, andere Buchungen nicht", async () => {
     const extern = [{ id: 5, title: "Externe Buchung", color: 1 }];
@@ -409,5 +419,6 @@ describe("öffentliche Termine in internen Kategorien", () => {
     });
     const fc = await buildFeatureCollection(FROM, TO);
     expect(fc.features.map((f) => f.properties.id)).toEqual([1]);
+    expect(fc.features[0]!.properties.categories.map((c) => c.title)).toEqual(["Treffpunkt"]);
   });
 });

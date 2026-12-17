@@ -104,9 +104,8 @@ export function contrastRatio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Kategorie-Farbe als Schrift auf Weiß: so weit Richtung `ink` gemischt, bis sie 4,5:1 erreicht. */
-export function textColorForCategory(title?: string): string {
-  const base = colorForCategory(title);
+/** `base` so weit Richtung `ink` gemischt, bis `ok` gilt; ohne Treffer `ink`. */
+function towardsInk(base: string, ok: (hex: string) => boolean): string {
   const [r, g, b] = hexToRgb(base);
   const [ir, ig, ib] = hexToRgb(colors.ink);
   for (let t = 0; t <= 1.0001; t += 0.05) {
@@ -114,9 +113,19 @@ export function textColorForCategory(title?: string): string {
       .map((v) => Math.round(v).toString(16).padStart(2, "0"))
       .join("");
     const hex = `#${mix.toUpperCase()}`;
-    if (contrastRatio(hex, colors.surface) >= 4.5) return hex;
+    if (ok(hex)) return hex;
   }
   return colors.ink;
+}
+
+/** Kategorie-Farbe als Schrift auf Weiß: so weit Richtung `ink` gemischt, bis sie 4,5:1 erreicht. */
+export function textColorForCategory(title?: string): string {
+  return towardsInk(colorForCategory(title), (hex) => contrastRatio(hex, colors.surface) >= 4.5);
+}
+
+/** Kategorie-Farbe als Fläche unter weißer Schrift: so weit abgedunkelt, bis die Schrift 4,5:1 erreicht. */
+export function badgeColorForCategory(title?: string): string {
+  return towardsInk(colorForCategory(title), (hex) => contrastRatio(colors.onColor, hex) >= 4.5);
 }
 
 // ── Kartenfarben ──
@@ -158,7 +167,7 @@ export const radius = {
 
 /** Feste Maße wiederkehrender Bauteile. */
 export const sizes = {
-  icon: { sm: 18, md: 22 }, // Glyph-Icons (♥ × ★) und Ionicons
+  icon: { sm: 18, md: 22 }, // Ionicons
   iconButton: 46, // runde Buttons über der Karte
   sheetButton: 36, // Schließen/Herz auf dem Event-Sheet
   badge: 20, // Zähler-Badge auf Buttons

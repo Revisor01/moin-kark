@@ -684,7 +684,7 @@ describe("GET /event/:id (Link-Vorschau beim Teilen)", () => {
 
   it("gibt beim Standardmotiv dessen eigene Hoehe an", async () => {
     // og.jpg ist 1200x630, nicht 676.
-    buildFeatureCollection.mockResolvedValue(collection([feature({ id: 42, image: undefined })]));
+    buildFeatureCollection.mockResolvedValue(collection([feature({ id: 42, image: undefined, parish: "Helgoland" })]));
     const html = await (await app.request("/event/42")).text();
     expect(html).toContain('property="og:image" content="https://moin-kark.de/og.jpg"');
     expect(html).toContain('property="og:image:width" content="1200"');
@@ -700,9 +700,19 @@ describe("GET /event/:id (Link-Vorschau beim Teilen)", () => {
   });
 
   it("faellt ohne Bild auf das Standardmotiv zurueck", async () => {
-    buildFeatureCollection.mockResolvedValue(collection([feature({ id: 42, image: undefined })]));
+    buildFeatureCollection.mockResolvedValue(collection([feature({ id: 42, image: undefined, parish: "Helgoland" })]));
     const html = await (await app.request("/event/42")).text();
     expect(html).toContain('property="og:image" content="https://moin-kark.de/og.jpg"');
+  });
+
+  it("zeigt ohne Bild die Kirche der Gemeinde", async () => {
+    buildFeatureCollection.mockResolvedValue(
+      collection([feature({ id: 42, image: undefined, parish: "Wesselburen" })])
+    );
+    const html = await (await app.request("/event/42")).text();
+    expect(html).toContain('property="og:image" content="https://moin-kark.de/wesselburen.jpg"');
+    expect(html).toContain('property="og:image:width" content="1600"');
+    expect(html).toContain('property="og:image:height" content="678"');
   });
 
   it("antwortet 404 fuer einen unbekannten Termin", async () => {
@@ -1032,7 +1042,7 @@ describe("Strukturierte Daten der Teilen-Seite", () => {
           addressCountry: "DE",
         },
       },
-      image: "https://moin-kark.de/og.jpg",
+      image: "https://moin-kark.de/heide.jpg",
       url: "https://karte.moin-kark.de/?event=42",
       organizer: { "@type": "Organization", name: "Kirchengemeinde Heide" },
     });

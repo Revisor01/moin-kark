@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="rechts"><path d="M512 0H1024V1024H512Z"/></clipPath>
+    <clipPath id="kreis"><circle cx="512" cy="390" r="196"/></clipPath>
+    <path id="pin" d="M512 83A307 307 0 0 0 205 390C205 550 324 700 512 941C700 700 819 550 819 390A307 307 0 0 0 512 83Z"/>
+    <path id="kirche" fill-rule="evenodd" d="M508 222H516V236H530V243H516V264L544 384L559 391V399H554V468L596 496V600H428V496L470 468V399H465V391L480 384L508 264V243H494V236H508ZM499 448H525V420A13 14 0 0 0 499 420ZM490 600H534V530A22 24 0 0 0 490 530Z"/>
+  </defs>
+  <g transform="translate(512 512) scale(.714) translate(-512 -512)">
+    <use href="#pin" fill="#EC6D3F"/>
+    <use href="#pin" fill="#D25A2B" clip-path="url(#rechts)"/>
+    <circle cx="512" cy="390" r="196" fill="#D64C2B"/>
+    <circle cx="512" cy="390" r="196" fill="#B84126" clip-path="url(#rechts)"/>
+    <g clip-path="url(#kreis)">
+      <use href="#kirche" fill="#F3E9CC"/>
+      <use href="#kirche" fill="#DDD0AC" clip-path="url(#rechts)"/>
+    </g>
+  </g>
+</svg>

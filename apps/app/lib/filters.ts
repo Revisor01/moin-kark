@@ -1,6 +1,6 @@
 // Reine, testbare Filterlogik. Wirkt clientseitig auf das gecachte GeoJSON — kein Refetch.
 
-import { eventParishes, type EventFeature, type LatLng } from "@moinkark/shared";
+import { eventParishes, parishLabel, type EventFeature, type FeedCategory, type LatLng } from "@moinkark/shared";
 
 export type DateFilter = "all" | "today" | "week" | "weekend" | "range";
 
@@ -52,9 +52,9 @@ export interface Bounds {
   north: number;
 }
 
-/** Ob ein Punkt grob in Dithmarschen liegt; sonst fällt „Zu meinem Standort“ auf die Übersicht zurück. */
+/** Ob ein Punkt grob in Dithmarschen oder auf Helgoland liegt; sonst fällt „Zu meinem Standort“ auf die Übersicht zurück. */
 export function isInDithmarschen(loc: LatLng): boolean {
-  return loc.lat >= 53.7 && loc.lat <= 54.6 && loc.lng >= 8.2 && loc.lng <= 9.7;
+  return loc.lat >= 53.7 && loc.lat <= 54.6 && loc.lng >= 7.7 && loc.lng <= 9.7;
 }
 
 function inBounds(f: EventFeature, b: Bounds): boolean {
@@ -253,6 +253,8 @@ export function applyFilters(
 ): EventFeature[] {
   const now = ctx.now ?? new Date();
   const searching = searchKey(filters.query ?? "") !== "";
+  // Wer ein Gebiet oder die Tipps wählt, will alle davon, nicht nur die im Ausschnitt.
+  const area = filters.kirchspiel !== null || filters.parish !== null || filters.highlightsOnly;
   return features.filter((f) => {
     // Vergangene Events IMMER raus (Endzeit liegt in der Vergangenheit).
     if (isPast(f, now)) return false;
@@ -269,9 +271,108 @@ export function applyFilters(
     if (filters.kirchspiel && f.properties.kirchspiel !== filters.kirchspiel) return false;
     // Mehrfach zugeordnete Events zählen zu jeder ihrer Gemeinden.
     if (filters.parish && !eventParishes(f.properties).includes(filters.parish)) return false;
-    if (ctx.bounds && !searching && !inBounds(f, ctx.bounds)) return false;
+    if (ctx.bounds && !searching && !area && !inBounds(f, ctx.bounds)) return false;
     return true;
   });
+}
+
+/** Mindestmaß des Ausschnitts in Grad, damit ein einzelner Ort nicht bis auf die Straße zoomt. */
+const MIN_SPAN = 0.08;
+
+/** Luft um ein gewähltes Gebiet, je Seite als Anteil seiner Größe. */
+const AREA_MARGIN = 0.25;
+
+/** Westlich davon liegt nur Helgoland. */
+const MAINLAND_WEST = 8.2;
+
+/** Ausschnitt um alle Termine innerhalb von `within`; null, wenn keiner darin liegt. */
+export function boundsOf(features: EventFeature[], within: Bounds): Bounds | null {
+  const inside = features.filter((f) => inBounds(f, within)).map((f) => f.geometry.coordinates);
+  if (inside.length === 0) return null;
+  // Festland und Insel zusammen ergäben einen Ausschnitt voller Nordsee.
+  const mainland = inside.filter(([lng]) => lng >= MAINLAND_WEST);
+  const points = mainland.length > 0 ? mainland : inside;
+  const lngs = points.map(([lng]) => lng);
+  const lats = points.map(([, lat]) => lat);
+  const [west, east] = widen(Math.min(...lngs), Math.max(...lngs));
+  const [south, north] = widen(Math.min(...lats), Math.max(...lats));
+  return { west, south, east, north };
+}
+
+function widen(min: number, max: number): [number, number] {
+  const missing = Math.max(0, MIN_SPAN - (max - min)) / 2;
+  return [min - missing, max + missing];
+}
+
+/**
+ * Wohin die Karte nach einer Filteränderung zoomt: auf das gewählte Gebiet, bei „Alle“ auf die Übersicht,
+ * sonst `undefined` (stehen bleiben). Es zählen alle kommenden Termine des Gebiets, mit Luft ringsum.
+ */
+export function areaFocus(
+  features: EventFeature[],
+  prev: Filters,
+  next: Filters,
+  within: Bounds,
+  now: Date = new Date()
+): Bounds | "overview" | undefined {
+  const noArea = next.kirchspiel === null && next.parish === null;
+  if (next.highlightsOnly && !prev.highlightsOnly && noArea) return "overview";
+  if (prev.kirchspiel === next.kirchspiel && prev.parish === next.parish) return undefined;
+  if (noArea) return "overview";
+  const whole: Filters = { ...DEFAULT_FILTERS, date: "all", kirchspiel: next.kirchspiel, parish: next.parish };
+  const area = boundsOf(applyFilters(features, whole, { now }), within);
+  if (!area) return "overview";
+  const dx = (area.east - area.west) * AREA_MARGIN;
+  const dy = (area.north - area.south) * AREA_MARGIN;
+  return { west: area.west - dx, south: area.south - dy, east: area.east + dx, north: area.north + dy };
+}
+
+const DATE_NAMES: Record<Exclude<DateFilter, "range">, string> = {
+  all: "Alle Termine",
+  today: "Heute",
+  week: "Diese Woche",
+  weekend: "Wochenende",
+};
+
+/** `2026-12-24` → `24.12.` */
+function shortDay(tag?: string): string | null {
+  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(tag ?? "");
+  return m ? `${m[2]}.${m[1]}.` : null;
+}
+
+function rangeName(von?: string, bis?: string): string {
+  const [a, b] = [shortDay(von), shortDay(bis)].filter((x): x is string => x !== null);
+  if (!a) return "Zeitraum";
+  if (!b || a === b) return a;
+  return (von as string) <= (bis as string) ? `${a}–${b}` : `${b}–${a}`;
+}
+
+/** Was gerade gilt, in der Reihenfolge der Wirkung; die Suche und die Tipps setzen den Zeitraum außer Kraft. */
+export function activeFilterLabels(filters: Filters, categories: string[] = []): string[] {
+  const labels: string[] = [];
+  const query = (filters.query ?? "").replace(/\s+/g, " ").trim();
+  if (searchKey(query) !== "") labels.push(`Suche „${query}“`);
+  else if (filters.highlightsOnly) labels.push("Tipps");
+  else labels.push(filters.date === "range" ? rangeName(filters.rangeFrom, filters.rangeTo) : DATE_NAMES[filters.date]);
+  if (filters.parish) labels.push(parishLabel(filters.parish));
+  else if (filters.kirchspiel) labels.push(`Kirchspiel ${filters.kirchspiel}`);
+  if (filters.category) {
+    const key = filters.category;
+    labels.push(categories.find((c) => c.trim().toLowerCase() === key) ?? key);
+  }
+  return labels;
+}
+
+/** Arten für den Filter: die Liste des Servers, ohne Netz aus den gespeicherten Terminen abgeleitet. */
+export function categoryTitles(server: FeedCategory[] | undefined, features: EventFeature[], max = 14): string[] {
+  if (server && server.length > 0) return server.slice(0, max).map((c) => c.title);
+  const counts = new Map<string, number>();
+  for (const f of features)
+    for (const c of f.properties.categories) counts.set(c.title, (counts.get(c.title) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(([title]) => title);
 }
 
 /** Sortiert nach Startzeit aufsteigend. */

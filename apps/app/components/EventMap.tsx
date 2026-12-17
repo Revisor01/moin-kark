@@ -13,6 +13,10 @@ export interface EventMapProps {
   flyToUserToken?: number;
   /** Zähler: bei Erhöhung fliegt die Karte auf die Dithmarschen-Übersicht (Fallback bei fernem Standort). */
   flyToOverviewToken?: number;
+  /** Gebiet, auf das die Karte zoomt; jedes neue Objekt löst einen Flug aus. */
+  focusBounds?: Bounds | null;
+  /** Vom Listen-Blatt verdeckte Höhe am unteren Rand in Punkten. */
+  coveredBottom?: number;
 }
 
 // Fallback-Export (Bundler überschreibt per Plattform-Suffix).

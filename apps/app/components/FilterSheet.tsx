@@ -2,19 +2,24 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useState } from "react";
+// Legacy, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
+import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { parishLabel } from "@moinkark/shared";
 import type { DateFilter } from "../lib/filters";
-import { colorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { colorForCategory, colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import { useSwipeClose } from "../lib/swipeClose";
 
 /** `YYYY-MM-DD` in Berliner Zeit — dieselbe Form, die der Filter erwartet. */
 function alsTag(d: Date): string {
@@ -141,6 +146,8 @@ export default function FilterSheet({
 }: Props) {
   // Vor dem frühen Return: Hooks müssen in jedem Render laufen.
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
+  const swipe = useSwipeClose(visible ? "filter" : null, onClose, winH);
   // Android schließt den Picker selbst, iOS nicht, also in beiden Fällen schließen.
   const [pickerFuer, setPickerFuer] = useState<"von" | "bis" | null>(null);
   if (!visible) return null;
@@ -149,10 +156,13 @@ export default function FilterSheet({
     <Pressable style={styles.backdrop} onPress={onClose}>
       {/* Untere Safe Area (Home-Indicator, Gesten-Navigation) dazurechnen —
           sonst liegt der Button „… zeigen“ in der Zone der System-Geste. */}
+      <Animated.View style={[styles.sheet, swipe.sheetAnim]}>
       <Pressable
-        style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]}
+        style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}
         onPress={(e) => e.stopPropagation()}
       >
+        <GestureDetector gesture={swipe.headGesture}>
+        <View collapsable={false}>
         <View style={styles.grabber} />
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Suchen und filtern</Text>
@@ -160,8 +170,14 @@ export default function FilterSheet({
             <Text style={styles.reset}>Zurücksetzen</Text>
           </TouchableOpacity>
         </View>
+        </View>
+        </GestureDetector>
 
+        <GestureDetector gesture={swipe.bodyGesture}>
         <ScrollView
+          ref={swipe.scrollRef}
+          onScroll={swipe.onScroll}
+          scrollEventThrottle={16}
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scroll}
@@ -189,7 +205,7 @@ export default function FilterSheet({
                   hitSlop={8}
                   style={styles.searchClear}
                 >
-                  <Text style={styles.searchClearText}>×</Text>
+                  <BarIcon name="close" size={sizes.icon.md} color={colors.muted} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -239,7 +255,7 @@ export default function FilterSheet({
                   accessibilityRole="button"
                   accessibilityLabel="Datum zurücksetzen"
                 >
-                  <Text style={styles.rangeClear}>✕</Text>
+                  <BarIcon name="close" size={sizes.icon.sm} color={colors.muted} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -324,6 +340,7 @@ export default function FilterSheet({
             ))}
           </Group>
         </ScrollView>
+        </GestureDetector>
 
         <TouchableOpacity style={styles.apply} onPress={onClose} activeOpacity={0.9}>
           <Text style={styles.applyText}>
@@ -331,6 +348,7 @@ export default function FilterSheet({
           </Text>
         </TouchableOpacity>
       </Pressable>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -352,7 +370,6 @@ const styles = StyleSheet.create({
   rangeCaption: { ...text.caption, color: colors.muted },
   rangeValue: { ...text.bodyStrong, color: colors.ink },
   rangePlaceholder: { color: colors.muted, fontWeight: "400" },
-  rangeClear: { ...text.body, color: colors.muted, paddingHorizontal: spacing.xs },
   pickerBackdrop: {
     flex: 1,
     backgroundColor: overlays.backdrop,
@@ -406,6 +423,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderStrong,
     marginTop: spacing.sm,
   },
+  inner: { flexShrink: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -434,7 +452,6 @@ const styles = StyleSheet.create({
     ...text.body,
   },
   searchClear: { position: "absolute", right: spacing.sm, width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  searchClearText: { ...glyph.md, color: colors.muted },
   searchHint: { ...text.label, color: colors.muted },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  subscribableParish,
   addToCalendarUrl,
   calendarFileUrl,
   googleCalendarUrl,
@@ -88,5 +89,16 @@ describe("subscribeUrl", () => {
     expect(subscribeUrl("Heide", "android")).toBe(
       "https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fapi.moin-kark.de%2Fcalendar.ics%3Fparish%3DHeide"
     );
+  });
+});
+
+describe("subscribableParish", () => {
+  it("nimmt den Anzeige-Namen, sonst den Rohnamen", () => {
+    expect(subscribableParish({ parish: "KG Büsum", parishLabel: "Büsum" })).toBe("Büsum");
+    expect(subscribableParish({ parish: "Büsum" })).toBe("Büsum");
+  });
+  it("bietet bei mehreren oder ohne Gemeinde kein Abo an", () => {
+    expect(subscribableParish({ parish: "Büsum", parishes: ["Büsum", "Wesselburen"] })).toBeUndefined();
+    expect(subscribableParish({})).toBeUndefined();
   });
 });

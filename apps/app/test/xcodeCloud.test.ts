@@ -37,6 +37,18 @@ describe("Xcode-Cloud-Skript", () => {
     expect([...stellen].sort((a, b) => a - b)).toEqual(stellen);
   });
 
+  it.each([
+    [1, 0, 1],
+    [2, 0, 2],
+    [9, 1, 3],
+  ])("installiert Werkzeuge mit Wiederholung: Erfolg im %i. Versuch → Code %i nach %i Aufrufen", (erfolg, code, aufrufe) => {
+    const schleife = text.match(/for versuch in 1 2 3; do\n  brew install[\s\S]*?\ndone/)![0];
+    const attrappen = `set -euo pipefail\nn=0\nsleep() { :; }\nbrew() { n=$((n+1)); echo AUFRUF; [ "$n" -ge ${erfolg} ]; }\n`;
+    const r = spawnSync("bash", ["-c", attrappen + schleife], { encoding: "utf8" });
+    expect(r.status).toBe(code);
+    expect(r.stdout.match(/AUFRUF/g)).toHaveLength(aufrufe);
+  });
+
   // Ohne --no-clean räumt prebuild ab SDK 57 ios/ ab.
   it("ruft prebuild mit --no-clean auf", () => {
     expect(text).toContain("npx expo prebuild --platform ios --no-install --no-clean");

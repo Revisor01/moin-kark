@@ -14,14 +14,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useURL } from "expo-linking";
 import { useLocalSearchParams } from "expo-router";
 import { KIRCHSPIELE, displayTitle, eventParishes } from "@moinkark/shared";
+import BarIcon from "../components/BarIcon";
 import EventMap from "../components/EventMap";
 import EventList from "../components/EventList";
-import EventSheet from "../components/EventSheet";
+import EventSheet, { type EventTourRefs } from "../components/EventSheet";
+import { subscribableParish } from "../lib/calendar";
 import FilterBar from "../components/FilterBar";
 import FilterSheet from "../components/FilterSheet";
 import ProfileSheet from "../components/ProfileSheet";
 import DraggableListSheet from "../components/DraggableListSheet";
-import OnboardingOverlay from "../components/OnboardingOverlay";
+import Tour from "../components/Tour";
 import { useCategories, useEvents } from "../lib/hooks/useEvents";
 import { useLocation } from "../lib/hooks/useLocation";
 import { useSavedSync } from "../lib/hooks/useSavedSync";
@@ -31,6 +33,10 @@ import { addressFor, pageTitleFor } from "../lib/webAddress";
 import { shouldShowOnboarding } from "../lib/onboardingGate";
 import { useReviewAsk } from "../lib/reviewAsk";
 import { track, trackScreen } from "../lib/analytics";
+import { staleNoticeText } from "../lib/staleNotice";
+import { DITHMARSCHEN } from "../lib/mapStyle";
+import { sheetSnapPx } from "../lib/listLayout";
+import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
   cancelForEvent,
   clearLastNotificationTap,
@@ -43,16 +49,23 @@ import {
 import { resolveBackPress } from "../lib/backNavigation";
 import {
   DEFAULT_FILTERS,
+  activeFilterLabels,
   applyFilters,
+  categoryTitles,
+  areaFocus,
   isInDithmarschen,
   isPast,
   sortByStart,
   type Bounds,
   type Filters,
 } from "../lib/filters";
-import { colors, glyph, mapColors, radius, sizes, spacing, text } from "../lib/theme";
+import type { ViewRef } from "../lib/tour";
+import { colors, mapColors, radius, sizes, spacing, text } from "../lib/theme";
 
 const WIDE_BREAKPOINT = 900;
+
+const [WEST, SOUTH, EAST, NORTH] = DITHMARSCHEN.bounds;
+const MAP_BOUNDS: Bounds = { west: WEST, south: SOUTH, east: EAST, north: NORTH };
 
 /** Erinnerungs-Stufe → Messwert als Tabelle, damit der Typecheck neue Stufen meldet. */
 const VORLAUF: Record<ReminderPref, string> = {
@@ -63,11 +76,13 @@ const VORLAUF: Record<ReminderPref, string> = {
 };
 
 export default function Home() {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  // Vom Listen-Blatt in Ruhestellung verdeckte Höhe der Karte.
+  const sheetCover = sheetSnapPx(fontScale).mid + insets.bottom;
   const isWide = width >= WIDE_BREAKPOINT;
 
-  const { data, dataUpdatedAt, isLoading, isError, refetch, isFetching } = useEvents();
+  const { data, dataUpdatedAt, isLoading, isError, refetch, isFetching, staleAt } = useEvents();
   const { data: categories } = useCategories();
   const { location, status: locStatus, request: requestLocation } = useLocation();
   const { mapsApp, setMapsApp } = useMapsApp();
@@ -81,24 +96,46 @@ export default function Home() {
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [flyToken, setFlyToken] = useState(0);
   const [overviewToken, setOverviewToken] = useState(0);
+  const [focusBounds, setFocusBounds] = useState<Bounds | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [licensesOpen, setLicensesOpen] = useState(false);
   const [mapAreaHeight, setMapAreaHeight] = useState(0);
   // Unter der Kante geparkter Sheet-Anteil, die Liste braucht ihn als Endabstand.
   const [sheetHiddenPx, setSheetHiddenPx] = useState(0);
   const [didInitialZoom, setDidInitialZoom] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [raisedCount, setRaisedCount] = useState(0);
+  const [raiseToken, setRaiseToken] = useState(0);
+  // Zählt Wiederholungen aus dem Profil; als key setzt er Liste und Griff auf Anfang.
+  const [tourRun, setTourRun] = useState(0);
+  const handleRef = useRef<ViewRef>(null);
+  const heartRef = useRef<ViewRef>(null);
+  const profileRef = useRef<ViewRef>(null);
+  const mapRef = useRef<ViewRef>(null);
+  const filterRef = useRef<ViewRef>(null);
+  const tipsRef = useRef<ViewRef>(null);
+  const shareRef = useRef<ViewRef>(null);
+  const calendarRef = useRef<ViewRef>(null);
+  const aboRef = useRef<ViewRef>(null);
+  const eventScrollRef: EventTourRefs["scroll"] = useRef(null);
+  const eventTourRefs = useMemo<EventTourRefs>(
+    () => ({ share: shareRef, calendar: calendarRef, abo: aboRef, scroll: eventScrollRef }),
+    []
+  );
+  // Getrennt von `selectedId`, damit die Einführung weder Adresse noch Zählung berührt.
+  const [tourEventOpen, setTourEventOpen] = useState(false);
   const [onboardingChecked, setOnboardingChecked] = useState(false);
 
-  // Vor dem Onboarding-Effekt, weil die Begrüßung auch über einem geöffneten Termin liegt.
+  // Vor dem Effekt der Einführung, weil er den Link kennen muss.
   const incomingUrl = useURL();
   const { event: eventParam } = useLocalSearchParams<{ event?: string }>();
   const hasDeepLink =
     (incomingUrl != null && eventIdFromUrl(incomingUrl) !== null) ||
     (typeof eventParam === "string" && /^\d+$/.test(eventParam));
 
-  // Onboarding nur beim allerersten Start zeigen — und nie über einem Termin.
-  const ONBOARDING_KEY = "kkd:onboardingSeen";
+  // Eigener Merker, damit auch Nutzer der alten Begrüßung die Einführung einmal sehen.
+  const ONBOARDING_KEY = "kkd:rundgangGesehen";
   useEffect(() => {
     AsyncStorage.getItem(ONBOARDING_KEY)
       .then((v) => {
@@ -114,14 +151,38 @@ export default function Home() {
     trackScreen("start");
   }, []);
 
-  const dismissOnboarding = () => {
-    setShowOnboarding(false);
-    AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(() => {});
-    // Jetzt ist der Bildschirm frei und die Erklärung gelesen.
-    requestLocation();
-  };
-
   const allFeatures = data?.features ?? [];
+
+  // Eine Stelle fürs Öffnen, damit jede Quelle zählt und ein Tipp neben einen Pin nicht.
+  const openEvent = useCallback((id: number | null, quelle: OpenSource) => {
+    setSelectedId(id);
+    const usage = openEventUsage(id, quelle);
+    if (usage) track("termin-geoeffnet", usage);
+  }, []);
+  // Stabil, sonst rendern alle Karten der Liste bei jedem Render neu.
+  const openFromList = useCallback((id: number) => openEvent(id, "liste"), [openEvent]);
+
+  // Eine Stelle für jede Filteränderung, damit keine ungezählt bleibt.
+  const changeFilters = (patch: Partial<Filters>, reset = false) => {
+    const next = { ...filters, ...patch };
+    for (const filter of filterUsage(filters, next, reset)) track("filter-genutzt", { filter });
+    setFilters(next);
+    const focus = areaFocus(allFeatures, filters, next, MAP_BOUNDS);
+    if (focus === "overview") setOverviewToken((t) => t + 1);
+    else if (focus) setFocusBounds(focus);
+  };
+  const clearFilters = () =>
+    changeFilters({ ...DEFAULT_FILTERS, rangeFrom: undefined, rangeTo: undefined, query: undefined }, true);
+  const queryAtOpen = useRef("");
+  const openFilters = () => {
+    queryAtOpen.current = filters.query ?? "";
+    setFiltersOpen(true);
+    track("bereich-geoeffnet", { bereich: "filter" });
+  };
+  const closeFilters = () => {
+    if (searchUsage(queryAtOpen.current, filters.query ?? "")) track("filter-genutzt", { filter: "suche" });
+    setFiltersOpen(false);
+  };
 
   // useCallback, sonst rendern alle Karten bei jeder Positionsmeldung neu.
   const toggleSave = useCallback(
@@ -131,12 +192,13 @@ export default function Home() {
       track("termin-gemerkt", { aktion: wasSaved ? "entfernt" : "gemerkt" });
       if (wasSaved) {
         cancelForEvent(id).catch(() => {});
-      } else if (reminderPref !== "off") {
+      } else if (reminderPref !== "off" && !showOnboarding) {
+        // In der Einführung kommt die Frage nach Mitteilungen erst beim Erinnerungs-Schritt.
         const f = allFeatures.find((x) => x.properties.id === id);
         if (f && (await ensurePermission())) scheduleForEvent(f, reminderPref).catch(() => {});
       }
     },
-    [isSaved, rawToggleSave, reminderPref, allFeatures]
+    [isSaved, rawToggleSave, reminderPref, allFeatures, showOnboarding]
   );
 
   // Erinnerungs-Präferenz ändern → alle gemerkten Events neu planen.
@@ -145,6 +207,29 @@ export default function Home() {
     track("erinnerung-gesetzt", { vorlauf: VORLAUF[p] });
     if (p !== "off") await ensurePermission();
     rescheduleAll(savedFeatures, p).catch(() => {});
+  };
+
+  const tourOpen =
+    showOnboarding && savedLoaded && reminderLoaded && !isLoading && !isError && selectedId === null && !filtersOpen && !profileOpen;
+  const endTour = async (chosen: ReminderPref | null) => {
+    setShowOnboarding(false);
+    setTourEventOpen(false);
+    AsyncStorage.setItem(ONBOARDING_KEY, "1").catch(() => {});
+    // Beim ersten Mal übersprungen, aber schon etwas gemerkt: die Voreinstellung soll trotzdem erinnern.
+    const pref = chosen ?? (tourRun === 0 && Platform.OS !== "web" && saved.size > 0 && reminderPref !== "off" ? reminderPref : null);
+    if (pref) await onReminderPref(pref).catch(() => {});
+    // Erst jetzt nach dem Standort fragen, zwei Systemdialoge zugleich gehen nicht.
+    requestLocation();
+  };
+
+  // Wie beim ersten Start: ohne Filter, ganze Karte, Liste auf halber Höhe.
+  const restartTour = () => {
+    setProfileOpen(false);
+    clearFilters();
+    setOverviewToken((t) => t + 1);
+    setRaiseToken(0);
+    setTourRun((n) => n + 1);
+    setShowOnboarding(true);
   };
 
   // Außerhalb Dithmarschens auf die Übersicht, sonst filtert der Ausschnitt die Liste auf 0.
@@ -179,13 +264,10 @@ export default function Home() {
   useEffect(() => {
     if (!lastNotificationResponse) return;
     const id = lastNotificationResponse.notification.request.content.data?.eventId;
-    if (typeof id === "number") {
-      setSelectedId(id);
-      track("termin-geoeffnet", { quelle: "mitteilung" });
-    }
+    if (typeof id === "number") openEvent(id, "mitteilung");
     // Verbraucht, sonst öffnet ein späterer Mount das Event erneut.
     clearLastNotificationTap();
-  }, [lastNotificationResponse]);
+  }, [lastNotificationResponse, openEvent]);
 
   // ID erst setzen, wenn der Feed den Termin kennt.
   const [pendingEventId, setPendingEventId] = useState<number | null>(null);
@@ -203,12 +285,9 @@ export default function Home() {
     if (pendingEventId === null || allFeatures.length === 0) return;
     const known = allFeatures.some((f) => f.properties.id === pendingEventId);
     // Unbekannte ID still verwerfen.
-    if (known) {
-      setSelectedId(pendingEventId);
-      track("termin-geoeffnet", { quelle: "link" });
-    }
+    if (known) openEvent(pendingEventId, "link");
     setPendingEventId(null);
-  }, [pendingEventId, allFeatures]);
+  }, [pendingEventId, allFeatures, openEvent]);
 
   // Nur fragen, wenn Karte und Liste frei sichtbar sind; sonst wartet die Bitte.
   useReviewAsk(
@@ -227,25 +306,29 @@ export default function Home() {
     if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       const target = resolveBackPress({
+        tourOpen,
         eventOpen: selectedId !== null,
         filtersOpen,
         profileOpen,
+        licensesOpen,
       });
-      if (target === "event") setSelectedId(null);
-      else if (target === "filters") setFiltersOpen(false);
+      if (target === "tour") endTour(null);
+      else if (target === "event") setSelectedId(null);
+      else if (target === "filters") closeFilters();
+      else if (target === "licenses") setLicensesOpen(false);
       else if (target === "profile") setProfileOpen(false);
       return target !== null;
     });
     return () => sub.remove();
-  }, [selectedId, filtersOpen, profileOpen]);
+  }, [selectedId, filtersOpen, profileOpen, licensesOpen, tourOpen, endTour]);
 
   // Die Liste folgt nur dem sichtbaren Teil über dem Sheet (etwa 0.28 der Höhe).
   const visibleBounds = useMemo<Bounds | null>(() => {
     if (!bounds || isWide) return bounds;
     const span = bounds.north - bounds.south;
-    const frac = mapAreaHeight > 0 ? Math.min(0.5, 184 / mapAreaHeight) : 0.28;
+    const frac = mapAreaHeight > 0 ? Math.min(0.5, sheetCover / mapAreaHeight) : 0.28;
     return { ...bounds, south: bounds.south + span * frac };
-  }, [bounds, isWide, mapAreaHeight]);
+  }, [bounds, isWide, mapAreaHeight, sheetCover]);
 
   // Minutentakt, sonst zeigte eine lange offene App abgelaufene Termine.
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -279,10 +362,7 @@ export default function Home() {
     [allFeatures, filters, nowTick]
   );
 
-  const categoryTitles = useMemo(
-    () => (categories ?? []).slice(0, 14).map((c) => c.title),
-    [categories]
-  );
+  const categoryOptions = useMemo(() => categoryTitles(categories, allFeatures), [categories, allFeatures]);
 
   // Nur Kirchspiele zeigen, die auch Events haben.
   const kirchspielOptions = useMemo(() => {
@@ -307,6 +387,10 @@ export default function Home() {
     [allFeatures, selectedId]
   );
 
+  // Möglichst ein Termin mit Abo, damit die Einführung auch das zeigen kann.
+  const tourEvent = filtered.find((f) => subscribableParish(f.properties)) ?? filtered[0] ?? null;
+  const sheetFeature = tourOpen && tourEventOpen ? tourEvent : selectedFeature;
+
   // Nur im Browser: replaceState, damit Zurück nicht durch jeden geöffneten Termin führt.
   const selectedTitle = selectedFeature ? displayTitle(selectedFeature.properties) : null;
   // Erst nach der ersten Auswahl, sonst löscht der Start einen geteilten ?event=-Link vor dem Öffnen.
@@ -320,22 +404,27 @@ export default function Home() {
     document.title = pageTitleFor(selectedTitle);
   }, [selectedId, selectedTitle]);
 
+  const count = `${filtered.length} ${filtered.length === 1 ? "Veranstaltung" : "Veranstaltungen"}`;
+  const filterLabels = useMemo(() => activeFilterLabels(filters, categoryOptions), [filters, categoryOptions]);
+
   const header = (
+    <>
     <View style={styles.header}>
       <View style={styles.headerText}>
         <Text style={styles.kicker}>Evangelische Kirche Dithmarschen</Text>
         <Text style={styles.h1}>Kirche. In deiner Nähe.</Text>
-        <Text style={styles.sub}>
-          {filtered.length} {filtered.length === 1 ? "Veranstaltung" : "Veranstaltungen"}
+        <Text style={styles.sub} numberOfLines={2}>
+          {[count, ...filterLabels].join(" · ")}
         </Text>
       </View>
       <TouchableOpacity
+        ref={profileRef}
         style={styles.profileBtn}
         onPress={() => { setProfileOpen(true); track("bereich-geoeffnet", { bereich: "profil" }); }}
         accessibilityRole="button"
         accessibilityLabel="Profil"
       >
-        <Text style={styles.profileIcon}>♥</Text>
+        <BarIcon name="heart" size={sizes.icon.md} color={colors.accent} />
         {savedCount > 0 ? (
           <View style={styles.profileBadge}>
             <Text style={styles.profileBadgeText}>{savedCount}</Text>
@@ -343,21 +432,56 @@ export default function Home() {
         ) : null}
       </TouchableOpacity>
     </View>
+    {staleAt !== null ? (
+      <View style={styles.stale} accessibilityLiveRegion="polite">
+        <Text style={styles.staleText}>{staleNoticeText(staleAt, nowTick)}</Text>
+      </View>
+    ) : null}
+    </>
   );
 
   const profileSheet = (
     <ProfileSheet
       visible={profileOpen}
+      licensesOpen={licensesOpen}
+      onLicensesOpen={setLicensesOpen}
       onClose={() => setProfileOpen(false)}
       mapsApp={mapsApp}
       onMapsApp={setMapsApp}
       reminderPref={reminderPref}
       onReminderPref={onReminderPref}
       savedFeatures={savedFeatures}
-      onSelectEvent={(id) => { setSelectedId(id); if (id !== null) track("termin-geoeffnet", { quelle: "karte" }); }}
+      onSelectEvent={(id) => openEvent(id, "gemerkt")}
+      onRestartTour={restartTour}
       onToggleSave={toggleSave}
     />
   );
+
+  const tour = tourOpen && (isWide || mapAreaHeight > 0) ? (
+    <Tour
+      wide={isWide}
+      hasEvents={filtered.length > 0}
+      mapAreaHeight={mapAreaHeight}
+      sheetHiddenPx={sheetHiddenPx}
+      handleRef={handleRef}
+      heartRef={heartRef}
+      profileRef={profileRef}
+      mapRef={mapRef}
+      filterRef={filterRef}
+      tipsRef={tipsRef}
+      onMapDone={() => setOverviewToken((t) => t + 1)}
+      eventRefs={eventTourRefs}
+      hasAbo={!!tourEvent && !!subscribableParish(tourEvent.properties)}
+      eventOpen={tourEventOpen}
+      onEventOpen={setTourEventOpen}
+      firstEventId={filtered[0]?.properties.id}
+      raisedCount={raisedCount}
+      savedSize={saved.size}
+      onRaise={() => setRaiseToken((t) => t + 1)}
+      reminderPref={reminderPref}
+      onDone={endTour}
+    />
+  ) : null;
 
   if (isLoading) {
     return (
@@ -390,52 +514,52 @@ export default function Home() {
 
   const filterBar = (
     <FilterBar
-      onOpenFilters={() => { setFiltersOpen(true); track("bereich-geoeffnet", { bereich: "filter" }); }}
+      onOpenFilters={openFilters}
       activeCount={activeCount}
       onJumpToLocation={locStatus !== "denied" ? onJumpToLocation : undefined}
+      filterRef={filterRef}
+      tipsRef={tipsRef}
       highlightsOnly={filters.highlightsOnly}
-      onToggleHighlights={() =>
-        setFilters((f) => ({ ...f, highlightsOnly: !f.highlightsOnly }))
-      }
+      onToggleHighlights={() => changeFilters({ highlightsOnly: !filters.highlightsOnly })}
     />
   );
 
   const filterSheet = (
     <FilterSheet
       visible={filtersOpen}
-      onClose={() => setFiltersOpen(false)}
+      onClose={closeFilters}
       date={filters.date}
-      onDate={(d) => {
-        setFilters((f) => ({ ...f, date: d }));
-        track("filter-genutzt", { filter: "zeit" });
-      }}
+      onDate={(d) => changeFilters({ date: d })}
       rangeFrom={filters.rangeFrom}
       rangeTo={filters.rangeTo}
-      onRange={(von, bis) => setFilters((f) => ({ ...f, rangeFrom: von, rangeTo: bis }))}
+      onRange={(von, bis) => changeFilters({ rangeFrom: von, rangeTo: bis })}
       kirchspiele={kirchspielOptions}
       activeKirchspiel={filters.kirchspiel}
-      onKirchspiel={(k) => setFilters((f) => ({ ...f, kirchspiel: k, parish: null }))}
+      onKirchspiel={(k) => changeFilters({ kirchspiel: k, parish: null })}
       gemeinden={gemeindeOptions}
       activeGemeinde={filters.parish}
-      onGemeinde={(g) => setFilters((f) => ({ ...f, parish: g }))}
-      categories={categoryTitles}
+      onGemeinde={(g) => changeFilters({ parish: g })}
+      categories={categoryOptions}
       activeCategory={filters.category}
-      onCategory={(c) => setFilters((f) => ({ ...f, category: c }))}
-      onReset={() => setFilters(DEFAULT_FILTERS)}
+      onCategory={(c) => changeFilters({ category: c })}
+      onReset={clearFilters}
       resultCount={filtered.length}
       query={filters.query ?? ""}
-      onQuery={(q) => setFilters((f) => ({ ...f, query: q }))}
+      onQuery={(q) => changeFilters({ query: q })}
     />
   );
 
   const map = (
     <EventMap
       features={mapFeatures}
-      onSelect={(id) => { setSelectedId(id); track("termin-geoeffnet", { quelle: "liste" }); }}
+      // In der Einführung ist die Karte frei, ein Pin würde sie aber abbrechen.
+      onSelect={(id) => { if (!tourOpen) openEvent(id, "karte"); }}
       userLocation={location}
       onBoundsChange={setBounds}
       flyToUserToken={flyToken}
       flyToOverviewToken={overviewToken}
+      focusBounds={focusBounds}
+      coveredBottom={isWide ? 0 : Math.min(sheetCover, mapAreaHeight / 2)}
     />
   );
 
@@ -451,20 +575,21 @@ export default function Home() {
               einem offenen Sheet gelten. */}
           <View style={styles.listPane} collapsable={false}>
             {filterBar}
-            <EventList features={filtered} selectedId={selectedId} onSelect={(id) => { setSelectedId(id); track("termin-geoeffnet", { quelle: "liste" }); }} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} onRefresh={refetch} refreshing={isFetching} />
+            <EventList key={tourRun} features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom} firstHeartRef={heartRef} onRefresh={refetch} refreshing={isFetching} />
           </View>
-          <View style={styles.mapPane}>{map}</View>
+          <View ref={mapRef} style={styles.mapPane} collapsable={false}>{map}</View>
         </View>
         {filterSheet}
         {profileSheet}
         <EventSheet
-          feature={selectedFeature}
+          feature={sheetFeature}
           onClose={() => setSelectedId(null)}
           mapsApp={mapsApp}
-          isSaved={selectedFeature ? isSaved(selectedFeature.properties.id) : false}
+          isSaved={sheetFeature ? isSaved(sheetFeature.properties.id) : false}
           onToggleSave={toggleSave}
+          tourRefs={eventTourRefs}
         />
-        <OnboardingOverlay visible={showOnboarding} onDone={dismissOnboarding} />
+        {tour}
       </View>
     );
   }
@@ -479,6 +604,7 @@ export default function Home() {
           (elevation), egal was oben gezeichnet ist — wo das Listen-Sheet
           verdeckt darunter lag, ließen sich Profil und Filter nicht scrollen. */}
       <View
+        ref={mapRef}
         style={styles.mapArea}
         collapsable={false}
         onLayout={(e) => setMapAreaHeight(e.nativeEvent.layout.height)}
@@ -490,27 +616,32 @@ export default function Home() {
         </View>
         {mapAreaHeight > 0 ? (
           <DraggableListSheet
+            key={tourRun}
             availableHeight={mapAreaHeight}
             bottomInset={insets.bottom}
             onHiddenBottomChange={setSheetHiddenPx}
+            onRaised={() => setRaisedCount((n) => n + 1)}
+            raiseToken={raiseToken}
+            handleRef={handleRef}
           >
             {/* Endabstand = Safe Area + verdeckter Sheet-Anteil: als Scroll-Inhalt,
                 nicht als Container-Padding — sonst sind die letzten Einträge
                 nicht erreichbar. */}
-            <EventList features={filtered} selectedId={selectedId} onSelect={setSelectedId} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} inSheet />
+            <EventList features={filtered} now={nowTick} selectedId={selectedId} onSelect={openFromList} isSaved={isSaved} onToggleSave={toggleSave} bottomInset={insets.bottom + sheetHiddenPx} firstHeartRef={heartRef} inSheet />
           </DraggableListSheet>
         ) : null}
       </View>
       {filterSheet}
       {profileSheet}
       <EventSheet
-        feature={selectedFeature}
+        feature={sheetFeature}
         onClose={() => setSelectedId(null)}
         mapsApp={mapsApp}
-        isSaved={selectedFeature ? isSaved(selectedFeature.properties.id) : false}
+        isSaved={sheetFeature ? isSaved(sheetFeature.properties.id) : false}
         onToggleSave={toggleSave}
+        tourRefs={eventTourRefs}
       />
-      <OnboardingOverlay visible={showOnboarding} onDone={dismissOnboarding} />
+      {tour}
     </View>
   );
 }
@@ -546,6 +677,14 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   headerText: { flex: 1 },
+  stale: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surfaceMuted,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  staleText: { ...text.label, color: colors.muted },
   profileBtn: {
     width: 42,
     height: 42,
@@ -557,7 +696,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: spacing.xxs,
   },
-  profileIcon: { ...glyph.md, color: colors.accent },
   profileBadge: {
     position: "absolute",
     top: -spacing.xs,

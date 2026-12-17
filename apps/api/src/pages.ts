@@ -1,6 +1,7 @@
 // Server-gerenderte Betriebsseiten /status und /admin, ohne Build-Step und externe Assets.
 
 import { themeCss } from "@moinkark/shared";
+import type { Vorschaumotiv } from "./motive.js";
 
 export interface FallbackGroup {
   name: string;
@@ -135,7 +136,8 @@ Zurücksetzen auf die Originalwerte wieder aufheben (ganz löschen geht nur im C
 
 <h2>Highlights je Gemeinde</h2>
 <p class="hint">★ = Highlight per ChurchDesk-Tag („KAT: Highlight" in der Kurzbeschreibung) — nur dort änderbar.
-Häkchen = hier gesetztes Zusatz-Highlight; es hängt an genau diesem Termin (bei Serien: an der einzelnen Wiederholung).</p>
+Häkchen = hier gesetztes Zusatz-Highlight; es hängt an genau diesem Termin (bei Serien: an der einzelnen Wiederholung).
+Die App zeigt je Gemeinde nur den nächsten markierten Termin als Tipp.</p>
 <div class="card" id="hlContainer"><p class="hint">Lade …</p></div>
 
 <div class="row" style="margin:var(--space-lg) 0">
@@ -406,16 +408,13 @@ function jsonLd(obj: unknown): string {
 
 const CLAIM = "Moin Kark — Kirche. In deiner Nähe.";
 const LOGO_URL = "https://moin-kark.de/icon.png";
-/** Motiv fuer Termine ohne eigenes Bild — 1200x630, s. bildHoehe unten. */
-const STANDARDBILD = "https://moin-kark.de/og.jpg";
 /** Sandfarbe des App-Hintergrunds — färbt die Kopfzeile in manchen Browsern. */
 const THEME_COLOR = "#FCF3E4";
 
 export function eventPreviewPage(p: EventPreview): string {
   const url = `https://karte.moin-kark.de/?event=${p.id}`;
-  const bild = p.imageUrl ?? STANDARDBILD;
-  // Höhe passend zum Bild: Flyer 1200x676, Standardmotiv 1200x630.
-  const bildHoehe = p.imageUrl ? 676 : 630;
+  // ChurchDesk-Flyer (span12) sind 1200x676.
+  const bild = p.imageUrl ? { url: p.imageUrl, width: 1200, height: 676 } : p.motiv;
   // Claim am Ende, damit man in der Vorschau sieht, woher der Termin kommt.
   const beschreibung = [p.time, p.place].filter(Boolean).join(" · ") + ` · ${CLAIM}`;
   return `<!doctype html><html lang="de"><head>
@@ -426,19 +425,15 @@ export function eventPreviewPage(p: EventPreview): string {
 <meta property="og:site_name" content="Moin Kark">
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(beschreibung)}">
-<meta property="og:image" content="${esc(bild)}">
+<meta property="og:image" content="${esc(bild.url)}">
 <meta property="og:url" content="${esc(url)}">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Das App-Logo als eigene Angabe: og:image bleibt der Flyer des Termins —
      der ist attraktiver als ein Logo —, aber Dienste, die ein Absender-Symbol
      zeigen, greifen auf og:logo bzw. die strukturierten Daten unten zu. -->
-<!-- Masse dazu: Dienste zeigen die grosse Vorschau oft erst, wenn sie die
-     Groesse kennen, ohne das Bild vorher laden zu muessen. Die Hoehe wechselt
-     mit dem Motiv: ChurchDesk-Flyer (span12) sind 1200x676, das Standardmotiv
-     ist 1200x630. Fest verdrahtet stimmte sie nur fuer den Flyer — und damit
-     fuer knapp 40 % der Termine. -->
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="${bildHoehe}">
+<!-- Ohne Maße zeigen viele Dienste die große Vorschau nicht. -->
+<meta property="og:image:width" content="${bild.width}">
+<meta property="og:image:height" content="${bild.height}">
 <meta property="og:image:alt" content="${esc(p.title)}">
 <meta property="og:logo" content="${LOGO_URL}">
 <meta name="application-name" content="Moin Kark">
@@ -467,7 +462,7 @@ export function eventPreviewPage(p: EventPreview): string {
               : undefined,
         }
       : p.place || undefined,
-    image: bild,
+    image: bild.url,
     url,
     // Veranstalter ist die Gemeinde; Moin Kark zeigt den Termin nur.
     organizer: p.organizer
@@ -495,6 +490,8 @@ export interface EventPreview {
   time: string;
   place: string;
   imageUrl?: string;
+  /** Motiv der Gemeinde, wenn der Termin kein eigenes Bild hat. */
+  motiv: Vorschaumotiv;
   /** Startzeit als ISO-Zeichenkette — nur für die strukturierten Daten. */
   startIso?: string;
   /** Ende als ISO-Zeichenkette, für die strukturierten Daten. */

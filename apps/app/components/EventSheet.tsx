@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, type RefObject } from "react";
 import {
   Image,
   Linking,
@@ -11,24 +11,33 @@ import {
   useWindowDimensions,
 } from "react-native";
 // LegacyScrollView, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
-import { Gesture, GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { displayTitle, eventParishes, parishesLabel, type EventFeature } from "@moinkark/shared";
-import { addToCalendarUrl, googleCalendarUrl, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
+import { addToCalendarUrl, googleCalendarUrl, subscribableParish, subscribeUrl, usesGoogleCalendar, type CalendarPlatform } from "../lib/calendar";
 import { addEventNatively } from "../lib/nativeCalendar";
+import { descriptionSegments, type DescriptionSegment } from "../lib/description";
 import { formatEventTime } from "../lib/filters";
 import { openInMaps } from "../lib/maps";
 import { canShare, shareEvent } from "../lib/share";
 import { placeholderFor } from "../lib/placeholders";
+import { useAbend } from "../lib/abend";
+import { imageCreditLine } from "../lib/imageCredit";
 import type { MapsApp } from "../lib/store";
-import { colorForCategory, colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import { useSwipeClose } from "../lib/swipeClose";
+import BarIcon from "./BarIcon";
+import { badgeColorForCategory, colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
 import { track } from "../lib/analytics";
+import type { ViewRef } from "../lib/tour";
+
+/** Ziele der Einführung im Termin. */
+export interface EventTourRefs {
+  share: RefObject<ViewRef | null>;
+  calendar: RefObject<ViewRef | null>;
+  abo: RefObject<ViewRef | null>;
+  scroll: RefObject<{ scrollTo: (o: { y: number; animated: boolean }) => void } | null>;
+}
 
 interface Props {
   feature: EventFeature | null;
@@ -36,47 +45,7 @@ interface Props {
   mapsApp: MapsApp;
   isSaved: boolean;
   onToggleSave: (id: number) => void;
-}
-
-/** Entfernt die in ChurchDesk gebräuchlichen Redaktions-Marker am Zeilenanfang, nicht jede Großbuchstaben-Zeile. */
-const MARKER_LINE = /^\s*(KAT|URL|INFO|TAG|TAGS|LINK|BILD|FOTO|INTERN)\s*:/i;
-
-function stripMarkers(text: string): string {
-  return text
-    .split("\n")
-    .filter((line) => !MARKER_LINE.test(line))
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-/** HTML grob zu Klartext + Marker-Bereinigung. */
-function htmlToText(html?: string): string {
-  if (!html) return "";
-  const text = html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    // ChurchDesk liefert numerische Entities wie &#8211;.
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&(quot|apos|lsquo|rsquo|ldquo|rdquo|ndash|mdash|hellip|euro|szlig);/gi, (_, name) => {
-      const map: Record<string, string> = {
-        quot: '"', apos: "'", lsquo: "\u2018", rsquo: "\u2019",
-        ldquo: "\u201C", rdquo: "\u201D", ndash: "\u2013", mdash: "\u2014",
-        hellip: "…", euro: "€", szlig: "ß",
-      };
-      return map[name.toLowerCase()] ?? " ";
-    })
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    // &amp; zuletzt, sonst würde „&amp;#8211;" vorzeitig zu „&#8211;".
-    .replace(/&amp;/g, "&")
-    .replace(/&[a-z]+;/gi, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  return stripMarkers(text);
+  tourRefs: EventTourRefs;
 }
 
 /** Hängt „€“ nur an nackte Zahlen. */
@@ -106,83 +75,55 @@ function openCalendar(url: string, google: boolean) {
 const HERO_HEIGHT = sizes.heroHeight; // styles.hero
 const HEAD_BASE = 130; // Padding + Zeit + Titel + Badges + Trenner
 const META_ROW = 24; // eine Meta-Zeile inkl. Abstand
+const CREDIT_ROW = 23; // Bildnachweis unter dem Bild
 const FOOTER_BASE = 86; // Maps-Button + Padding (ohne Safe Area)
 // Unter etwa 6 Zeilen scrollt besser das ganze Sheet.
 const DESC_MIN_HEIGHT = 132;
 
-export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggleSave }: Props) {
+export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggleSave, tourRefs }: Props) {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
+  const abend = useAbend();
   // Feste Höhe, nur so scrollt die ScrollView zuverlässig bis zum Maps-Button.
   const sheetHeight = Math.min(winH * 0.88, winH - insets.top - spacing.xl);
 
-  // Swipe zum Schließen simultan zur ScrollView, aber nur ganz oben.
-  const translateY = useSharedValue(0);
-  const scrollRef = useRef<ScrollView>(null);
-  // Shared Value, weil der Gesture-Callback auf dem UI-Thread läuft.
-  const atTop = useSharedValue(true);
-  // Im close nicht zurücksetzen, sonst blitzt das Sheet einen Frame auf.
-  const swipeDown = Gesture.Pan()
-    .simultaneousWithExternalGesture(scrollRef)
-    // Erst bei klarer Vertikalbewegung, damit Tipps nicht als Swipe gelten.
-    .activeOffsetY(12)
-    .failOffsetY(-12)
-    .onUpdate((e) => {
-      // Nur mitziehen, wenn oben angekommen UND nach unten gewischt wird.
-      if (!atTop.value || e.translationY <= 0) return;
-      translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (atTop.value && (e.translationY > 120 || e.velocityY > 800)) {
-        translateY.value = withTiming(sheetHeight, { duration: 180 }, () => runOnJS(onClose)());
-      } else {
-        translateY.value = withTiming(0, { duration: 150 });
-      }
-    });
-
-  // Hält atTop aktuell — bei beiden Scroll-Varianten (scrollAll / nur Beschreibung).
-  const onScroll = (e: any) => {
-    atTop.value = e.nativeEvent.contentOffset.y <= 0;
-  };
-  const sheetAnim = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
-
   // An der ID statt am Objekt, sonst wirkt nach einem Refetch jedes Event neu und der Text springt.
   const featureId = feature?.properties.id ?? null;
+  const { bodyGesture, scrollRef, onScroll, sheetAnim } = useSwipeClose(featureId, onClose, sheetHeight);
   useEffect(() => {
-    if (featureId !== null) {
-      translateY.value = 0;
-      atTop.value = true;
-      // Auch die ScrollView zurücksetzen, sonst beginnt ein direkt gewähltes Event mittendrin.
-      scrollRef.current?.scrollTo({ y: 0, animated: false });
-    }
-  }, [featureId, translateY, atTop]);
+    // Sonst beginnt ein direkt gewähltes Event mittendrin.
+    if (featureId !== null) scrollRef.current?.scrollTo({ y: 0, animated: false });
+    tourRefs.scroll.current = scrollRef.current;
+  }, [featureId, scrollRef, tourRefs]);
 
   if (!feature) return null;
   const p = feature.properties;
   const cat = p.categories[0]?.title;
-  const accent = colorForCategory(cat);
+  const badgeColor = badgeColorForCategory(cat);
   const time = formatEventTime(p.startUtc, p.endUtc, p.allDay, p.showEndtime);
-  const desc = stripMarkers(p.summary?.trim() ?? "") || htmlToText(p.descriptionHtml);
+  const descParts = descriptionSegments(p.summary, p.descriptionHtml);
+  const desc = descParts.map((part) => part.text).join("");
   const address = [p.address, [p.zipcode, p.city].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(", ");
   const [lng, lat] = feature.geometry.coordinates;
   const price = formatPrice(p.price);
+  // Nur zum Bild der Gemeinde; die Ersatzmotive stehen in den Bildnachweisen der App.
+  const credit = p.image?.url ? imageCreditLine(p.image.copyright) : null;
 
   // Alle Gemeinden ausschreiben, „Kirchspiel“ allein kennen viele nicht.
   const parishes = eventParishes(p);
   const multiParish = parishes.length > 1;
   const gemeindeValue = parishesLabel(p);
   const title = displayTitle(p);
-  // Abo nur bei einer Gemeinde; die API findet sie auch über den Anzeige-Namen.
-  const aboGemeinde = multiParish ? undefined : (p.parishLabel ?? p.parish);
+  const aboGemeinde = subscribableParish(p);
   const googleKalender = usesGoogleCalendar(CAL_PLATFORM, USER_AGENT);
 
   // Höhe des fixen Kopfes grob schätzen.
   const metaCount =
     (multiParish ? 2 : (p.parish ? 1 : 0) + 1) + (p.locationName ? 1 : 0) + (address ? 1 : 0) +
     (p.contributor ? 1 : 0) + (price ? 1 : 0) + (aboGemeinde ? 1 : 0);
-  const headerEstimate = HERO_HEIGHT + HEAD_BASE + metaCount * META_ROW;
+  const headerEstimate = HERO_HEIGHT + HEAD_BASE + metaCount * META_ROW + (credit ? CREDIT_ROW : 0);
   const footerHeight = FOOTER_BASE + insets.bottom;
   const descSpace = sheetHeight - headerEstimate - footerHeight;
   // Zu wenig Raum: alles scrollen, sonst sind die letzten Zeilen unerreichbar.
@@ -194,12 +135,13 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
       {/* Kein Event-Bild → wechselndes Dithmarschen-Motiv, stabil pro Event. */}
       <Image
         source={
-          p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide")
+          p.image?.url ? { uri: p.image.url } : placeholderFor(p.id, p.parish, p.city, "wide", abend)
         }
         style={styles.hero}
         resizeMode="cover"
       />
       <View style={styles.grabber} pointerEvents="none" />
+      {credit ? <Text style={styles.credit} numberOfLines={1}>{credit}</Text> : null}
 
       {/* Kopfsektion (Titel, Badges, Meta). */}
       <View style={styles.content}>
@@ -215,7 +157,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               </View>
             ) : null}
             {cat ? (
-              <View style={[styles.badge, { backgroundColor: accent }]}>
+              <View style={[styles.badge, { backgroundColor: badgeColor }]}>
                 <Text style={styles.badgeText}>{cat}</Text>
               </View>
             ) : null}
@@ -243,6 +185,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
 
         {aboGemeinde ? (
           <TouchableOpacity
+            ref={tourRefs.abo}
             style={styles.aboLink}
             onPress={() => {
               openCalendar(subscribeUrl(aboGemeinde, CAL_PLATFORM, USER_AGENT), googleKalender);
@@ -283,9 +226,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             accessibilityRole="button"
             accessibilityLabel={isSaved ? "Nicht mehr merken" : "Merken"}
           >
-            <Text style={[styles.heartIcon, isSaved && styles.heartActive]}>
-              {isSaved ? "♥" : "♡"}
-            </Text>
+            <BarIcon name={isSaved ? "heart" : "heart-outline"} size={sizes.icon.md} color={isSaved ? colors.accent : colors.ink} />
           </TouchableOpacity>
 
           {/* Teilen: links neben dem Herz. Auch im Browser — dort nutzt
@@ -295,18 +236,19 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               denn gerade auf dem Handy im Browser will man teilen. */}
           {!canShare() ? null : (
             <TouchableOpacity
+              ref={tourRefs.share}
               style={styles.share}
               onPress={() =>
                 shareEvent(
                   { id: p.id, title, parish: p.parish, locationName: p.locationName },
                   time
-                ).then(() => track("geteilt", { weg: "system" }))
+                ).then((weg) => { if (weg) track("geteilt", { weg }); })
               }
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Termin teilen"
             >
-              <Text style={styles.shareIcon}>↗</Text>
+              <BarIcon name="share-social-outline" size={sizes.icon.md} color={colors.ink} />
             </TouchableOpacity>
           )}
 
@@ -317,7 +259,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             accessibilityRole="button"
             accessibilityLabel="Schließen"
           >
-            <Text style={styles.closeText}>×</Text>
+            <BarIcon name="close" size={sizes.icon.md} color={colors.ink} />
           </TouchableOpacity>
 
           {/* Kopfbereich fix, NUR die Beschreibung scrollt.
@@ -326,7 +268,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
               ~37pt = keine zwei Zeilen), weil Bild + Meta-Block den Kopf sehr hoch
               machen. Reicht die Höhe nicht, scrollt stattdessen das ganze Sheet —
               so bleibt der Text immer erreichbar. */}
-          <GestureDetector gesture={swipeDown}>
+          <GestureDetector gesture={bodyGesture}>
             {scrollAll ? (
               <ScrollView
                 ref={scrollRef}
@@ -340,7 +282,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
                 {desc ? (
                   <>
                     <View style={styles.descDivider} />
-                    <Text style={styles.desc}>{desc}</Text>
+                    <Description parts={descParts} />
                   </>
                 ) : null}
               </ScrollView>
@@ -359,7 +301,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
                         showsVerticalScrollIndicator
                         contentContainerStyle={styles.descOnlyInner}
                       >
-                        <Text style={styles.desc}>{desc}</Text>
+                        <Description parts={descParts} />
                       </ScrollView>
                     </>
                   ) : null}
@@ -371,6 +313,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
           {/* Kalender und Karte, fix unten. */}
           <View style={[styles.footer, { paddingBottom: spacing.lg + insets.bottom }]}>
             <TouchableOpacity
+              ref={tourRefs.calendar}
               style={[styles.mapButton, styles.calendarButton]}
               activeOpacity={0.85}
               accessibilityRole="button"
@@ -410,6 +353,36 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
         </Pressable>
       </Animated.View>
     </Pressable>
+  );
+}
+
+/** Adressen im Browser in neuem Tab, Mail und Telefon über das System. */
+function openLink(url: string) {
+  if (IS_WEB && typeof window !== "undefined" && /^https?:/i.test(url)) {
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  Linking.openURL(url).catch(() => {});
+}
+
+function Description({ parts }: { parts: DescriptionSegment[] }) {
+  return (
+    <Text style={styles.desc}>
+      {parts.map((part, i) =>
+        part.url ? (
+          <Text
+            key={i}
+            style={styles.descLink}
+            accessibilityRole="link"
+            onPress={() => openLink(part.url as string)}
+          >
+            {part.text}
+          </Text>
+        ) : (
+          part.text
+        )
+      )}
+    </Text>
   );
 }
 
@@ -489,6 +462,13 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
   },
+  credit: {
+    ...text.caption,
+    color: colors.faint,
+    textAlign: "right",
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+  },
   content: { flexShrink: 0, paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.md, gap: spacing.xs },
   time: { ...text.labelStrong, color: colors.primary },
   title: {
@@ -501,7 +481,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentDark,
   },
   highlightBadgeText: { ...text.captionStrong, color: colors.onColor },
   badge: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
@@ -534,6 +514,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
     paddingHorizontal: spacing.xl, // kam vorher vom Container (descScrollInner)
   },
+  descLink: { color: colors.primary, textDecorationLine: "underline" },
   mapButton: {
     flex: 1,
     marginTop: spacing.lg,
@@ -564,7 +545,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...shadow.card,
   },
-  closeText: { ...glyph.md, color: colors.ink, marginTop: -spacing.xxs },
   heart: {
     position: "absolute",
     zIndex: 6, // über der Inhalts-ScrollView
@@ -579,8 +559,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...shadow.card,
   },
-  heartIcon: { ...glyph.md, color: colors.muted },
-  heartActive: { color: colors.accent },
   share: {
     position: "absolute",
     zIndex: 6, // über der Inhalts-ScrollView
@@ -595,5 +573,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     ...shadow.card,
   },
-  shareIcon: { ...glyph.md, color: colors.muted },
 });

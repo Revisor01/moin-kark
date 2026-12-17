@@ -3,7 +3,8 @@ import { AppState } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import type { EventFeatureCollection } from "@moinkark/shared";
 import { fetchCategories, fetchEvents, fetchVersion } from "../api";
-import { loadCachedEvents, saveCachedEvents } from "../eventCache";
+import { loadCachedEntry, saveCachedEvents } from "../eventCache";
+import { staleSince } from "../staleNotice";
 
 /** Heutiges Berlin-Datum („2026-08-02") — Tageswechsel ist die Refetch-Grenze. */
 function berlinDay(): string {
@@ -17,11 +18,13 @@ function berlinDay(): string {
 
 export function useEvents() {
   const [cached, setCached] = useState<EventFeatureCollection | null>(null);
+  const [cacheTs, setCacheTs] = useState<number | null>(null);
   const [cacheChecked, setCacheChecked] = useState(false);
 
   useEffect(() => {
-    loadCachedEvents().then((c) => {
-      setCached(c);
+    loadCachedEntry().then((c) => {
+      setCached(c?.data ?? null);
+      setCacheTs(c?.ts ?? null);
       setCacheChecked(true);
     });
   }, []);
@@ -57,13 +60,13 @@ export function useEvents() {
   const versionRef = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
-    const check = async () => {
-      if (AppState.currentState !== "active") return;
+    const check = async (atStart = false) => {
+      if (!atStart && AppState.currentState !== "active") return;
       try {
         const v = await fetchVersion();
         if (cancelled) return;
         if (versionRef.current === null) {
-          versionRef.current = v; // erster Lauf: nur merken
+          versionRef.current = v; // erster Erfolg: nur merken
         } else if (versionRef.current !== v) {
           versionRef.current = v;
           refetch();
@@ -72,7 +75,9 @@ export function useEvents() {
         // Netzfehler ignorieren — beim nächsten Durchlauf erneut versuchen.
       }
     };
-    const id = setInterval(check, 5 * 60 * 1000);
+    // Schon beim Start merken, sonst fiele eine Änderung in den ersten 5 Minuten nicht auf.
+    void check(true);
+    const id = setInterval(() => void check(), 5 * 60 * 1000);
     return () => {
       cancelled = true;
       clearInterval(id);
@@ -86,7 +91,12 @@ export function useEvents() {
   // Fehlerseite nur, wenn gar nichts anzuzeigen ist.
   const isError = query.isError && !data;
 
-  return { ...query, data, isLoading, isError };
+  // Seit wann der gezeigte Stand gilt, wenn der letzte Abruf gescheitert ist.
+  const staleAt = data
+    ? staleSince({ isError: query.isError, dataUpdatedAt: query.dataUpdatedAt, cacheTs })
+    : null;
+
+  return { ...query, data, isLoading, isError, staleAt };
 }
 
 export function useCategories() {

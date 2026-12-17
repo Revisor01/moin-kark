@@ -6,12 +6,26 @@ const TILES = "https://tiles.openfreemap.org/planet";
 const GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 
 // Dithmarschen-Kartengrenzen + Startansicht. Kartengeometrie, kein Design-Wert.
+/** Rand beim Einpassen: oben die Knöpfe, unten die Liste. */
+export function fitPadding(coveredBottom: number) {
+  return { top: 72, right: 32, bottom: 32 + coveredBottom, left: 32 };
+}
+
+/** Rand der Übersicht: schmaler, die Knöpfe liegen dort außerhalb der Kreisgrenze. */
+export function overviewPadding(coveredBottom: number) {
+  return { top: 16, right: 12, bottom: 12 + coveredBottom, left: 12 };
+}
+
 export const DITHMARSCHEN = {
   center: [9.0, 54.13] as [number, number], // [lng, lat]
   zoom: 9.4,
   /** Grenzen als [west, south, east, north], wie MapLibre auf beiden Plattformen sie erwartet. */
   // West bei 7.7, damit Helgoland erreichbar ist.
   bounds: [7.7, 53.8, 9.6, 54.5] as [number, number, number, number],
+  /** Festland ohne Helgoland und Trischen, darauf passt die Übersicht ein. */
+  mainland: [8.807, 53.877, 9.445, 54.379] as [number, number, number, number],
+  // MapLibre GL hält den ganzen Bildschirm in den Grenzen, auch den Teil unter der Liste; nativ zählt nur die Mitte.
+  webBounds: [7.3, 53.2, 10.3, 54.8] as [number, number, number, number],
 };
 
 // Vollständiger Style als Objekt (statt URL) → volle Farbkontrolle.

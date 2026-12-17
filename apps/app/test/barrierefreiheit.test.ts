@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
 
 describe("Barrierefreiheit der Karte", () => {
-  it("gibt dem Willkommen-Dialog einen Namen", () => {
-    expect(read("components/OnboardingOverlay.tsx")).toContain('"aria-label": "Willkommen bei Moin Kark"');
+  it("gibt der Einführung einen Namen", () => {
+    expect(read("components/Tour.tsx")).toContain('"aria-label": "Einführung"');
   });
 
   it("nennt dem Listen-Griff Wert und Bereich auch im Browser", () => {
@@ -33,7 +33,26 @@ describe("Barrierefreiheit der Karte", () => {
     expect(read("components/EventCard.tsx")).toContain("color: textColorForCategory(cat)");
   });
 
-  it("erklärt im Willkommen, wo die Merkliste liegt", () => {
-    expect(read("components/OnboardingOverlay.tsx")).toContain("oben rechts mit dem Herz");
+  it("setzt die Kategorie-Marke im Termin auf eine Farbe, die weiße Schrift trägt", () => {
+    const sheet = read("components/EventSheet.tsx");
+    expect(sheet).toContain("const badgeColor = badgeColorForCategory(cat);");
+    expect(sheet).toContain("<View style={[styles.badge, { backgroundColor: badgeColor }]}>");
+    expect(sheet).not.toContain("colorForCategory(cat)");
+  });
+
+  it("setzt die Tipp-Marke in Liste und Termin auf den dunklen Akzent", () => {
+    for (const f of ["components/EventSheet.tsx", "components/EventCard.tsx"])
+      expect(read(f)).toMatch(/highlightBadge: \{[^}]*backgroundColor: colors\.accentDark,/);
+  });
+
+  it("nennt OpenStreetMap im Profil mit Verweis auf die Lizenz, nicht auf der Karte", () => {
+    const profile = read("components/ProfileSheet.tsx");
+    expect(profile).toContain('onPress={() => Linking.openURL("https://www.openstreetmap.org/copyright")}');
+    expect(profile).toContain("-Mitwirkende · Tiles: OpenFreeMap · Daten: ChurchDesk");
+    expect(read("app/index.tsx")).not.toContain("OpenStreetMap");
+  });
+
+  it("erklärt in der Einführung, wo die Merkliste liegt", () => {
+    expect(read("components/Tour.tsx")).toContain("Das Herz oben rechts öffnet deine Merkliste.");
   });
 });

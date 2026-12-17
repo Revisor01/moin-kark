@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -9,6 +9,8 @@ import Animated, {
 } from "react-native-reanimated";
 import {
   HANDLE_HEIGHT,
+  SHEET_FULL_FRACTION,
+  SHEET_SMALL_PX,
   SHEET_STAGES,
   adjacentStage,
   sheetSnapPx,
@@ -16,6 +18,7 @@ import {
   type SheetStage,
 } from "../lib/listLayout";
 import { colors, radius, shadow, sizes } from "../lib/theme";
+import type { ViewRef } from "../lib/tour";
 
 interface Props {
   /** Höhe des Bereichs, über dem das Sheet liegt (Karte sichtbar dahinter). */
@@ -25,11 +28,15 @@ interface Props {
   children: React.ReactNode;
   /** Meldet nach dem Einrasten, wie viele Pixel unter der Kante liegen. */
   onHiddenBottomChange?: (px: number) => void;
+  /** Meldet, wenn jemand die Liste selbst größer gezogen oder getippt hat. */
+  onRaised?: () => void;
+  /** Jede Erhöhung zieht die Liste auf mindestens drei Einträge auf. */
+  raiseToken?: number;
+  /** Griff, an dem die Einführung die Lage der Liste misst. */
+  handleRef?: RefObject<ViewRef | null>;
 }
 
 // Vier Stufen: Griff, ein Eintrag, drei Einträge, fast voll; Maße aus lib/listLayout.
-const SNAP_FULL_FRACTION = 0.92;
-
 const SPRING = { damping: 20, stiffness: 200, mass: 0.6 };
 
 export default function DraggableListSheet({
@@ -37,14 +44,17 @@ export default function DraggableListSheet({
   bottomInset = 0,
   children,
   onHiddenBottomChange,
+  onRaised,
+  raiseToken = 0,
+  handleRef,
 }: Props) {
   const { fontScale } = useWindowDimensions();
   const heights = useMemo(() => {
     const snap = sheetSnapPx(fontScale);
     // Stufe 1: nur Griff, aber über dem Home-Indicator (sonst nicht wischbar).
-    const small = HANDLE_HEIGHT + bottomInset;
+    const small = SHEET_SMALL_PX + bottomInset;
     // Obergrenze: nie höher als verfügbarer Platz (kleine Screens).
-    const cap = availableHeight * SNAP_FULL_FRACTION;
+    const cap = availableHeight * SHEET_FULL_FRACTION;
     const full = cap;
     const large = Math.min(snap.large + bottomInset, cap);
     const mid = Math.min(snap.mid + bottomInset, large);
@@ -89,6 +99,7 @@ export default function DraggableListSheet({
           : target === heights.small
             ? "small"
             : "mid";
+    if (SHEET_STAGES.indexOf(next) > SHEET_STAGES.indexOf(restStage.current)) onRaised?.();
     restStage.current = next;
     setStage(next);
     reportHidden(target);
@@ -99,6 +110,13 @@ export default function DraggableListSheet({
     sheetHeight.value = withSpring(target, SPRING);
     runOnJS(rememberStage)(target);
   };
+
+  useEffect(() => {
+    if (raiseToken === 0 || restStage.current === "large" || restStage.current === "full") return;
+    sheetHeight.value = withSpring(heights.large, SPRING);
+    rememberStage(heights.large);
+    // Nur der Zähler löst aus, sonst zöge jede Größenänderung die Liste auf.
+  }, [raiseToken]);
 
   // Wischen am Griff schaltet eine Stufe; läuft auf dem JS-Thread, daher ohne runOnJS.
   const onAccessibilityAction = (e: { nativeEvent: { actionName: string } }) => {
@@ -182,6 +200,8 @@ export default function DraggableListSheet({
         {/* Griffbereich: Drag ODER Tipp (Tipp = eine Stufe größer) */}
         <GestureDetector gesture={Gesture.Race(pan, tap)}>
           <View
+            ref={handleRef}
+            collapsable={false}
             style={styles.handleArea}
             accessible
             accessibilityRole="adjustable"

@@ -7,8 +7,13 @@ APP="$REPO/apps/app"
 PBXPROJ="$APP/ios/MoinKark.xcodeproj/project.pbxproj"
 RESOLVED="$APP/ios/MoinKark.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 
-export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
-brew install node@26 cocoapods
+# Einzeln laden: Parallele Downloads verlieren Dateien, brew endet dann mit Fehler, obwohl alles installiert ist.
+export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_DOWNLOAD_CONCURRENCY=1
+for versuch in 1 2 3; do
+  brew install node@26 cocoapods && break
+  [ "$versuch" -lt 3 ] || { echo "FEHLER: brew install nach 3 Versuchen fehlgeschlagen."; exit 1; }
+  sleep 10
+done
 export PATH="$(brew --prefix node@26)/bin:$PATH"
 [ "$(node -p 'process.versions.node.split(".")[0]')" = 26 ] || { echo "FEHLER: Node 26 erwartet."; exit 1; }
 

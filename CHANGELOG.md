@@ -5,20 +5,48 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
-## [Unreleased] - 1.1.1
+## [Unreleased] - 1.2.0
 
 ### Hinzugefügt
-- Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
+- Eine kurze Einführung zum Mitmachen zeigt auf der echten Oberfläche, wie man sich auf der Karte bewegt, sucht und filtert, die Tipps findet, die Liste größer zieht, Termine merkt, teilt und in den Kalender einträgt, eine Gemeinde abonniert und die Erinnerung einstellt. Wer die App schon nutzt, sieht sie nach dem Update einmal. Im Profil lässt sie sich jederzeit noch einmal ansehen.
+- Wenn es in Dithmarschen dunkel wird, geht in der App in den Kirchen das Licht an: Termine ohne eigenes Foto zeigen dann das Abendbild ihrer Kirche.
+- Im Profil gibt es die Seite „Bildnachweise und Lizenzen“: von wem Fotos, Karte und Schriften sind und unter welchen Lizenzen die verwendete freie Software steht. Sie ist auch ohne Verbindung lesbar.
+- Unter dem Bild eines Termins steht der Bildnachweis, den die Gemeinde eingetragen hat.
+- Die Liste ist nach Tagen gegliedert: „Heute“, „Morgen“, danach Wochentag und Datum.
+- Über der Liste steht, welche Filter gerade gelten, zum Beispiel „12 Veranstaltungen · Wochenende · Kirchspiel West“.
+- Ohne Verbindung sagt die App, von wann der gezeigte Stand ist, und der Filter „Art“ bleibt benutzbar.
+- Im Termin lassen sich Internetadressen, Mailadressen und Telefonnummern aus der Beschreibung antippen.
+- Auf iPhone und Android bittet die App gelegentlich über die Bewertungsabfrage des Stores um eine Bewertung: frühestens drei Tage nach dem ersten Start, nur wenn Karte und Liste frei sichtbar sind, nie über einem Termin, dem Filter oder der Begrüßung.
 
 ### Geändert
-- Chor- und Musikproben, der Lebendige Adventskalender und die Adventsoase in Heide stehen wieder auf Karte und Liste.
+- Je Gemeinde erscheint immer nur der nächste gekennzeichnete Termin als Tipp; ist er vorbei, rückt der folgende nach.
+- Der Stern zeigt jetzt immer alle Tipps in ganz Dithmarschen; die Karte zoomt dafür heraus.
+- Die Übersicht der Karte zeigt auf jedem Bildschirm ganz Dithmarschen, oberhalb der Liste.
+- Wer ein Kirchspiel oder eine Gemeinde wählt, sieht alle Termine dort; die Karte zoomt auf das Gebiet und bei „Alle“ zurück auf den ganzen Kirchenkreis.
+- Die Liste beginnt dichter unter dem Griff, dadurch ist mehr von der Karte zu sehen.
+- Die farbigen Marken für Kategorie und „Tipp“ sind dunkler und damit besser lesbar.
+- Chor- und Musikproben, der Lebendige Adventskalender und die Adventsoase in Heide stehen wieder auf Karte und Liste, die beiden letzten unter „Treffpunkt“.
 - Karte und Liste zeigen keine Krippenspielproben, Besprechungen, Kita- und Schulandachten und keine Termine fremder Veranstalter mehr.
 
 ### Behoben
+- Herz, Teilen und Schließen sind jetzt echte Symbole: gleich groß, mittig und auf jedem Gerät gleich gut zu erkennen.
+- Profil, Filter und die Seite „Bildnachweise und Lizenzen“ lassen sich nach unten wischen und so schließen.
+- Wer in einem Termin nach oben zurückblättert, schließt ihn dabei nicht mehr aus Versehen.
+- Ein Termin mit einem ungültigen Sonderzeichen in der Beschreibung lässt sich wieder öffnen.
+- Wer das Teilen im Browser abbricht, bekommt den Link nicht mehr ungefragt in die Zwischenablage.
 - Termine, die Kirchspiel und Gemeinde beide eingetragen haben, erscheinen nur noch einmal.
+- Geteilte Termine ohne eigenes Bild zeigen in der Vorschau die Kirche der Gemeinde statt immer den Deich.
+- „Zu meinem Standort“ funktioniert auch auf Helgoland.
+- Terminänderungen in den ersten Minuten nach dem Öffnen erreichen jetzt auch die offene App.
+- Das Startbild zeigt das Zeichen der App mit sauberem Rand, ohne ausgefransten Schatten, und in denselben Farben wie das App-Symbol.
 - Antwortet eine Gemeinde vorübergehend nicht, bleiben ihre Termine stehen, statt von der Karte zu verschwinden.
 
-## [Unreleased] - 1.1.0
+### Sonstiges
+- Die Android-App verlangt keine Berechtigungen mehr für Speicher und für Einblendungen über anderen Apps; gebraucht hat sie beide nie. Auf dem iPhone entfällt die Angabe zu Bewegungsdaten.
+- Die technischen Bausteine der App sind auf dem neuesten Stand, bekannte Sicherheitslücken darin sind geschlossen.
+- Die anonyme Nutzungszählung unterscheidet jetzt richtig, ob ein Termin aus Karte, Liste oder Merkliste geöffnet wurde, zählt jeden Filter und das Teilen nur, wenn wirklich geteilt wurde.
+
+## [1.1.0] - 2026-12-16
 
 ### Hinzugefügt
 - „In den Kalender“ im Termin: In der App öffnet sich der Kalender des Geräts zum Anlegen des Termins, im Browser gibt es eine Kalenderdatei oder auf Android Google Kalender.

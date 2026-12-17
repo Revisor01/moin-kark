@@ -1,28 +1,40 @@
+import { useEffect } from "react";
 import {
   Image,
   Linking,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
+// Legacy, weil nur sie als Ref für simultaneousWithExternalGesture taugt.
+import { GestureDetector, LegacyScrollView as ScrollView } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EventFeature } from "@moinkark/shared";
 import type { MapsApp } from "../lib/store";
 import type { ReminderPref } from "../lib/reminders";
+import { REMINDER_CHOICES } from "../lib/reminderChoices";
 import { rateApp, shareApp } from "../lib/share";
-import { colors, glyph, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import BarIcon from "./BarIcon";
+import { colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
+import { useSwipeClose } from "../lib/swipeClose";
 import Constants from "expo-constants";
 import EventCard from "./EventCard";
+import LicensesSheet from "./LicensesSheet";
+import { PAGE_TITLE } from "../lib/credits";
 
 const IS_WEB = Platform.OS === "web";
 
 interface Props {
   visible: boolean;
   onClose: () => void;
+  /** Liegt beim Startbildschirm, damit die Android-Zurücktaste nur die Seite schließt. */
+  licensesOpen: boolean;
+  onLicensesOpen: (open: boolean) => void;
   mapsApp: MapsApp;
   onMapsApp: (a: MapsApp) => void;
   reminderPref: ReminderPref;
@@ -30,6 +42,7 @@ interface Props {
   savedFeatures: EventFeature[];
   onSelectEvent: (id: number) => void;
   onToggleSave: (id: number) => void;
+  onRestartTour: () => void;
 }
 
 /** Nur iOS hat eine Wahl zwischen Karten-Apps, sonst entfällt der Abschnitt. */
@@ -38,6 +51,8 @@ const MAPS_CHOICES: MapsApp[] = Platform.OS === "ios" ? ["apple", "google"] : []
 export default function ProfileSheet({
   visible,
   onClose,
+  licensesOpen,
+  onLicensesOpen,
   mapsApp,
   onMapsApp,
   reminderPref,
@@ -45,18 +60,29 @@ export default function ProfileSheet({
   savedFeatures,
   onSelectEvent,
   onToggleSave,
+  onRestartTour,
 }: Props) {
   // Vor dem frühen Return: Hooks müssen in jedem Render laufen.
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
+  const swipe = useSwipeClose(visible ? "profil" : null, onClose, winH);
+  // Beim nächsten Öffnen des Profils wieder mit dem Profil beginnen.
+  useEffect(() => {
+    if (!visible) onLicensesOpen(false);
+  }, [visible, onLicensesOpen]);
   if (!visible) return null;
+  if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;
 
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>
       {/* Untere Safe Area dazurechnen — sonst liegt die letzte Zeile hinter dem Home-Indicator. */}
+      <Animated.View style={[styles.sheet, swipe.sheetAnim]}>
       <Pressable
-        style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]}
+        style={[styles.inner, { paddingBottom: spacing.lg + insets.bottom }]}
         onPress={(e) => e.stopPropagation()}
       >
+        <GestureDetector gesture={swipe.headGesture}>
+        <View collapsable={false}>
         <View style={styles.grabber} />
         <View style={styles.headerRow}>
           <Text style={styles.heading}>Profil</Text>
@@ -66,11 +92,17 @@ export default function ProfileSheet({
             accessibilityLabel="Schließen"
             hitSlop={12}
           >
-            <Text style={styles.close}>×</Text>
+            <BarIcon name="close" size={sizes.icon.md} color={colors.muted} />
           </TouchableOpacity>
         </View>
+        </View>
+        </GestureDetector>
 
+        <GestureDetector gesture={swipe.bodyGesture}>
         <ScrollView
+          ref={swipe.scrollRef}
+          onScroll={swipe.onScroll}
+          scrollEventThrottle={16}
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scroll}
@@ -115,14 +147,7 @@ export default function ProfileSheet({
             </View>
           ) : (
             <View style={styles.segment}>
-              {(
-                [
-                  ["evening", "Vorabend"],
-                  ["2h", "2 Std vorher"],
-                  ["both", "Beides"],
-                  ["off", "Aus"],
-                ] as [ReminderPref, string][]
-              ).map(([val, label]) => (
+              {REMINDER_CHOICES.map(([val, label]) => (
                 <TouchableOpacity
                   key={val}
                   style={[styles.segmentBtn, reminderPref === val && styles.segmentBtnActive]}
@@ -170,9 +195,9 @@ export default function ProfileSheet({
           {/* App weitersagen und bewerten. Auf Web fehlt beides: der
               System-Teilen-Dialog ist dort nicht verlässlich, und eine
               Store-Bewertung ergibt ohne installierte App keinen Sinn. */}
+          <Text style={[styles.sectionLabel, { marginTop: spacing.xl }]}>Moin Kark</Text>
           {IS_WEB ? null : (
             <>
-              <Text style={[styles.sectionLabel, { marginTop: spacing.xl }]}>Moin Kark</Text>
               {/* Zwei gleich breite Knöpfe nebeneinander. Als Listenzeilen
                   gingen die beiden Aktionen zwischen Einstellungen und Footer
                   unter — als Knöpfe sind sie das, was sie sind: etwas zum
@@ -201,6 +226,17 @@ export default function ProfileSheet({
               </View>
             </>
           )}
+
+          <View style={styles.actionRow}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.actionButtonGhost]}
+              onPress={onRestartTour}
+              accessibilityRole="button"
+              activeOpacity={0.85}
+            >
+              <Text style={[styles.actionButtonText, styles.actionButtonGhostText]}>Rundgang noch mal ansehen</Text>
+            </TouchableOpacity>
+          </View>
 
           {/* Footer — drei klar getrennte Blöcke: Träger · Karte/Daten · Autor */}
           <View style={styles.footer}>
@@ -241,6 +277,13 @@ export default function ProfileSheet({
             >
               Datenschutz
             </Text>
+            <Text
+              style={styles.privacyLink}
+              onPress={() => onLicensesOpen(true)}
+              accessibilityRole="button"
+            >
+              {PAGE_TITLE}
+            </Text>
 
             {/* 3) Autor — Branding-Pattern: App+Version, roter Vogel, Friedensgruß. */}
             <View style={styles.footerDivider} />
@@ -263,7 +306,9 @@ export default function ProfileSheet({
             </Text>
           </View>
         </ScrollView>
+        </GestureDetector>
       </Pressable>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -299,6 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderStrong,
     marginTop: spacing.sm,
   },
+  inner: { flexShrink: 1 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -307,7 +353,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   heading: { ...text.heading, color: colors.ink },
-  close: { ...glyph.md, color: colors.muted },
   scrollView: { flexShrink: 1 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.md },
   sectionLabel: { ...text.eyebrow, color: colors.faint, marginBottom: spacing.sm },
