@@ -27,8 +27,8 @@ export const PAGE_TITLE = "Bildnachweise und Lizenzen";
 
 export const IMAGE_CREDITS = [
   "Die Fotos der Kirchen und der Landschaft, die du bei Terminen ohne eigenes Bild siehst, sind von Simon Luthe. © Simon Luthe",
-  "Bilder zu den Terminen kommen von den Gemeinden über ChurchDesk. Von wem ein Bild ist, steht im Termin direkt darunter.",
   "Das Logo gehört dem Ev.-Luth. Kirchenkreis Dithmarschen.",
+  "Bilder zu den Terminen kommen von den Gemeinden über ChurchDesk. Wo sie einen Namen eingetragen haben, steht er hier:",
 ];
 
 export const MAP_CREDITS = [

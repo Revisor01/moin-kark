@@ -39,6 +39,8 @@ interface Props {
   onMapsApp: (a: MapsApp) => void;
   reminderPref: ReminderPref;
   onReminderPref: (p: ReminderPref) => void;
+  /** Alle geladenen Termine, für die Bildnachweise. */
+  features: EventFeature[];
   savedFeatures: EventFeature[];
   onSelectEvent: (id: number) => void;
   onToggleSave: (id: number) => void;
@@ -57,6 +59,7 @@ export default function ProfileSheet({
   onMapsApp,
   reminderPref,
   onReminderPref,
+  features,
   savedFeatures,
   onSelectEvent,
   onToggleSave,
@@ -71,7 +74,7 @@ export default function ProfileSheet({
     if (!visible) onLicensesOpen(false);
   }, [visible, onLicensesOpen]);
   if (!visible) return null;
-  if (licensesOpen) return <LicensesSheet onClose={() => onLicensesOpen(false)} />;
+  if (licensesOpen) return <LicensesSheet features={features} onClose={() => onLicensesOpen(false)} />;
 
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>

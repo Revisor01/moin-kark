@@ -1,4 +1,5 @@
-// Bildnachweis aus dem Feld der Gemeinde, bereinigt für die Zeile unter dem Bild.
+// Bildnachweis aus dem Feld der Gemeinde, bereinigt für die Seite „Bildnachweise und Lizenzen“.
+import { displayTitle, type EventFeature } from "@moinkark/shared";
 
 const EMPTY = new Set(["null", "undefined", "unbekannt", "keine", "n/a"]);
 
@@ -14,8 +15,22 @@ export function imageCredit(raw?: string | null): string | null {
   return name;
 }
 
-/** Zeile unter dem Bild im Termin. */
-export function imageCreditLine(raw?: string | null): string | null {
-  const name = imageCredit(raw);
-  return name ? `Bild: ${name}` : null;
+export interface ImageCreditGroup {
+  name: string;
+  titles: string[];
+}
+
+/** Nachweise aller Terminbilder, nach Namen sortiert, mit den Terminen dazu. */
+export function imageCreditGroups(features: EventFeature[]): ImageCreditGroup[] {
+  const groups = new Map<string, Set<string>>();
+  for (const { properties: p } of features) {
+    const name = p.image?.url ? imageCredit(p.image.copyright) : null;
+    if (!name) continue;
+    const titles = groups.get(name) ?? new Set<string>();
+    titles.add(displayTitle(p));
+    groups.set(name, titles);
+  }
+  return [...groups]
+    .map(([name, titles]) => ({ name, titles: [...titles] }))
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
