@@ -40,11 +40,21 @@ export const EXCLUDED_CATEGORIES = new Set<string>([
 ]);
 
 /** Kategorie-Vergleich mit derselben Normalisierung wie /admin, sonst greifen Ausschlüsse bei doppelten Leerzeichen nicht. */
-function isExcluded(ev: { categories?: { title: string }[] }): boolean {
-  return (ev.categories ?? []).some((c) => {
-    const t = normalizeKey(c.title);
-    return EXCLUDED_CATEGORIES.has(t) || isDynamicallyExcludedCategory(t);
-  });
+function isExcludedCategory(title: string): boolean {
+  const t = normalizeKey(title);
+  return EXCLUDED_CATEGORIES.has(t) || isDynamicallyExcludedCategory(t);
+}
+
+function isExcluded(ev: Pick<CdEvent, "categories">): boolean {
+  return (ev.categories ?? []).some((c) => isExcludedCategory(c.title));
+}
+
+/** Interne Kategorien heißen öffentlich „Treffpunkt“, sonst stünde „Externe Buchung“ am Termin. */
+function withPublicCategories(ev: CdEvent): CdEvent {
+  return {
+    ...ev,
+    categories: ev.categories?.map((c) => (isExcludedCategory(c.title) ? { ...c, title: "Treffpunkt" } : c)),
+  };
 }
 
 /** Letzte erfolgreiche Antwort je Organisation, Ersatz bei einem Ausfall. */
@@ -92,7 +102,7 @@ export async function buildFeatureCollection(
         const spec = specificity(org.id);
         const existing = byId.get(ev.id);
         if (existing && existing.spec >= spec) continue; // schon spezifischer erfasst
-        byId.set(ev.id, { feature: toFeature(ev, org.id), spec });
+        byId.set(ev.id, { feature: toFeature(withPublicCategories(ev), org.id), spec });
       } catch (e: any) {
         console.error(
           `[aggregate] Org ${org.id}: Event ${ev?.id} übersprungen (unbrauchbarer Datensatz):`,
