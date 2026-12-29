@@ -5,7 +5,12 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Das Format orientiert sich an [Keep a Changelog 1.1.0](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
-## [Unreleased] - 1.2.2
+## [Unreleased] - 1.2.3
+
+### Sonstiges
+- Technische Aktualisierungen für einen zuverlässigen Betrieb.
+
+## [1.2.2] - 2026-12-18
 
 ### Hinzugefügt
 - Die geltenden Filter stehen als Chips direkt über der Liste. Ein Tipp hebt den einzelnen Filter auf.
