@@ -5,7 +5,7 @@ PODS:
     - ReactNativeDependencies
   - EXConstants (58.0.16):
     - ExpoModulesCore
-  - Expo (58.1.3):
+  - Expo (58.1.5):
     - ExpoModulesCore
     - ExpoModulesJSI
     - hermes-engine
@@ -48,13 +48,13 @@ PODS:
     - ExpoModulesCore
   - ExpoKeepAwake (58.0.4):
     - ExpoModulesCore
-  - ExpoLinking (58.0.17):
+  - ExpoLinking (58.0.18):
     - ExpoModulesCore
   - ExpoLocation (58.0.24):
     - ExpoModulesCore
   - ExpoLogBox (58.0.16):
     - React-Core
-  - ExpoModulesCore (58.2.2):
+  - ExpoModulesCore (58.2.4):
     - ExpoModulesJSI
     - hermes-engine
     - RCTRequired
@@ -82,20 +82,20 @@ PODS:
   - ExpoModulesJSI (58.0.24):
     - React-Core
     - ReactCommon
-  - ExpoModulesWorklets (58.2.2):
+  - ExpoModulesWorklets (58.2.4):
     - ExpoModulesCore
     - ExpoModulesJSI
-  - ExpoModulesWorkletsAdapter (58.2.2):
+  - ExpoModulesWorkletsAdapter (58.2.4):
     - ExpoModulesCore
     - ExpoModulesJSI
     - ExpoModulesWorklets
     - RNWorklets
-  - ExpoNotifications (58.1.11):
+  - ExpoNotifications (58.1.12):
     - ExpoModulesCore
-  - ExpoRouter (58.1.0):
+  - ExpoRouter (58.1.2):
     - ExpoModulesCore
     - RNScreens
-  - ExpoSplashScreen (58.0.15):
+  - ExpoSplashScreen (58.0.16):
     - ExpoModulesCore
   - ExpoStatusBar (58.0.6):
     - ExpoModulesCore
@@ -2157,7 +2157,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNWorklets (0.13.0):
+  - RNWorklets (0.13.3):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2180,10 +2180,10 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
-    - RNWorklets/apple (= 0.13.0)
-    - RNWorklets/common (= 0.13.0)
+    - RNWorklets/apple (= 0.13.3)
+    - RNWorklets/common (= 0.13.3)
     - Yoga
-  - RNWorklets/apple (0.13.0):
+  - RNWorklets/apple (0.13.3):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2207,7 +2207,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNWorklets/common (0.13.0):
+  - RNWorklets/common (0.13.3):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2594,7 +2594,7 @@ SPEC CHECKSUMS:
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
-  Expo: e8018f9287363f17901581878285341a7adbe616
+  Expo: 8b6c379a3830a5f0c5351470d7561f6a67ecf3a0
   ExpoApplication: c83355b2f69f996b5d26b64fef39228e7f1e1208
   ExpoAsset: eda9e4844b55b78d4e71a0e2de767a038f3a0806
   ExpoCalendar: 4f52d459141cfb69b9a3d82c46321c8190127007
@@ -2603,16 +2603,16 @@ SPEC CHECKSUMS:
   ExpoFont: daea737a2e3742f9a946f2884518e70dd37011f3
   ExpoGlassEffect: 08d1ca0dd20c907c4248522627461872e6bdc0a9
   ExpoKeepAwake: 3dc7cce59bdc13796f772ac54d3af1ca6b6954cd
-  ExpoLinking: 62836d27eef5815b20abaebfa7683b18a32bafd1
+  ExpoLinking: 10bc4c58ca74c1a356172e456b30821238c4849e
   ExpoLocation: 4c494aa3a51f1fcc5a929857c6ce529e7d1d121f
   ExpoLogBox: c7e2e4bca00b75284c188d39c6c3b951ea3430c0
-  ExpoModulesCore: 5a02d96baab35eddfa0c78abba9372d54bfab10a
+  ExpoModulesCore: 19fc34b42cdd4bad7375511477b9a58392e5739e
   ExpoModulesJSI: e773ce22fa7cc9fb677dc70a6d31833e8c7f11c6
-  ExpoModulesWorklets: 60922f2434d2ea6364895d6e2a5952450e936bb1
-  ExpoModulesWorkletsAdapter: cf9a39a81591c068076584f719076d7fb40fda1a
-  ExpoNotifications: e39fb39b0680894f604f03e485f42d16813be20d
-  ExpoRouter: 5a9df6ede4f62b37e950fa55398dd312760c178c
-  ExpoSplashScreen: 8faa4bb34aa5deee97b024ac1060167cf2b25305
+  ExpoModulesWorklets: b642e3cb4ceb059c0b86af5856445b25d0e289df
+  ExpoModulesWorkletsAdapter: d381d57f957b0f4034a88d4609cbae75ce66b3c9
+  ExpoNotifications: 893ced405549d508c8682ce6175c5d9eaee18e66
+  ExpoRouter: 6654a0c299f91185e3b986ea3c6541b8f0a1b3bf
+  ExpoSplashScreen: e24fefe6038ee8e0211f70ece60a2e12a2e93dff
   ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   ExpoStoreReview: 70299dc7a36228eb985a8bbd3f65307a8a519c31
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
@@ -2704,7 +2704,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: e19fcf39b0212e0eb8bc7ca1e645500eb492f6be
   RNReanimated: ed309a4f658a5bb0e807df58424c5aea7a7395de
   RNScreens: 2833616366db693299819376e4048851c0f0aa95
-  RNWorklets: 0d23420091001705e895540acae9fa4f67d6c21e
+  RNWorklets: 8a2694c65a1dbc7bd3c099b92b82cf8191e0327d
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
