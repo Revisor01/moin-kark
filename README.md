@@ -130,9 +130,9 @@ aussehen sollen, steht in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Datenschutz
 
-Kein Konto, keine Werbung. Gemerkte Termine, Erinnerungen und der Standort
-bleiben auf dem Gerät. Gezählt wird nur anonym und auf eigenem Server, welche
-Funktionen benutzt werden.
+Kein Konto, keine Werbung. Merkliste, Erinnerungen und Standort bleiben auf dem
+Gerät. Gezählt wird nur anonym und auf eigenem Server, welche Funktionen
+benutzt, welche Termine gemerkt und welche Gemeinde-Abos angetippt werden.
 
 - App und Karte: [simonluthe.de/apps/moinkark/datenschutz](https://simonluthe.de/apps/moinkark/datenschutz/)
 - Homepage: [moin-kark.de/datenschutz](https://moin-kark.de/datenschutz/)

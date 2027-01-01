@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FILTERS, type Filters } from "../lib/filters";
-import { filterUsage, openEventUsage, searchUsage } from "../lib/usage";
+import { filterUsage, openEventUsage, savedEventUsage, searchUsage } from "../lib/usage";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), "utf8");
 const mit = (patch: Partial<Filters>, from: Filters = DEFAULT_FILTERS): Filters => ({ ...from, ...patch });
@@ -14,6 +14,24 @@ describe("Termin geöffnet", () => {
 
   it("zählt einen Tipp neben einen Pin nicht", () => {
     expect(openEventUsage(null, "karte")).toBeNull();
+  });
+});
+
+describe("Termin gemerkt", () => {
+  it("nennt Kurztitel, Berliner Datum und Gemeinde", () => {
+    // 23:30 UTC ist in Berlin schon der nächste Tag.
+    const p = { title: "Christvesper, Pastorin X", titleShort: "Christvesper", startUtc: "2026-12-23T23:30:00Z", parish: "Büsum", kirchspiel: "West" };
+    expect(savedEventUsage(p)).toEqual({ termin: "Christvesper (24.12.2026)", gemeinde: "Büsum" });
+  });
+
+  it("meldet nur das Merken, nicht das Entfernen und nicht die Übung in der Einführung", () => {
+    const home = read("app/index.tsx");
+    expect(home.match(/trackTermin\(/g)).toHaveLength(1);
+    expect(home).toContain('if (!wasSaved && !showOnboarding && f) trackTermin("termin-gemerkt", savedEventUsage(f.properties));');
+  });
+
+  it("nennt beim Abo die Gemeinde", () => {
+    expect(read("components/EventSheet.tsx")).toContain('trackTermin("abo-angetippt", { gemeinde: aboGemeinde });');
   });
 });
 

@@ -29,7 +29,7 @@ import BarIcon from "./BarIcon";
 import Description from "./Description";
 import DescriptionModal from "./DescriptionModal";
 import { badgeColorForCategory, colors, overlays, radius, shadow, sizes, spacing, text } from "../lib/theme";
-import { track } from "../lib/analytics";
+import { track, trackTermin } from "../lib/analytics";
 import type { ViewRef } from "../lib/tour";
 
 /** Ziele der Einführung im Termin. */
@@ -170,6 +170,7 @@ export default function EventSheet({ feature, onClose, mapsApp, isSaved, onToggl
             onPress={() => {
               openCalendar(subscribeUrl(aboGemeinde, CAL_PLATFORM, USER_AGENT), googleKalender);
               track("kalender", { art: "abo" });
+              trackTermin("abo-angetippt", { gemeinde: aboGemeinde });
             }}
             accessibilityRole="link"
             accessibilityHint={googleKalender ? "Öffnet Google Kalender" : "Öffnet deinen Kalender"}

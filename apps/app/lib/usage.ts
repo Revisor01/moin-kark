@@ -1,4 +1,5 @@
 // Was als Nutzung gezählt wird; ohne Komponenten, damit Tests es prüfen.
+import { berlinDayKey, displayTitle, parishesLabel } from "@moinkark/shared";
 import { searchKey, type Filters } from "./filters";
 import type { EREIGNISSE } from "./analytics";
 
@@ -8,6 +9,12 @@ export type FilterName = (typeof EREIGNISSE)["filter-genutzt"]["filter"][number]
 /** Merkmale fürs Öffnen eines Termins; ohne Termin (Tipp neben einen Pin) gibt es nichts zu zählen. */
 export function openEventUsage(id: number | null, quelle: OpenSource): { quelle: OpenSource } | null {
   return id === null ? null : { quelle };
+}
+
+/** Angaben zu einem gemerkten Termin; das Datum trennt gleichnamige, etwa jeden Sonntag „Gottesdienst“. */
+export function savedEventUsage(p: Parameters<typeof displayTitle>[0] & Parameters<typeof parishesLabel>[0] & { startUtc: string }) {
+  const tag = berlinDayKey(new Date(p.startUtc)).split("-").reverse().join(".");
+  return { termin: `${displayTitle(p)} (${tag})`, gemeinde: parishesLabel(p) || "ohne Angabe" };
 }
 
 /** Welche Filter eine Änderung benutzt hat; die Suche zählt `searchUsage`, sonst zählte jeder Buchstabe. */

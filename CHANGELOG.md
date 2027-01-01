@@ -7,6 +7,9 @@ die Versionierung folgt [SemVer 2.0.0](https://semver.org/lang/de/).
 
 ## [Unreleased] - 1.2.3
 
+### Geändert
+- Die anonyme Statistik zählt jetzt auch, welche Termine gemerkt und welche Gemeinde-Abos angetippt werden. Wer es war, bleibt unbekannt; die Datenschutzerklärung beschreibt es.
+
 ### Sonstiges
 - Technische Aktualisierungen für einen zuverlässigen Betrieb.
 
