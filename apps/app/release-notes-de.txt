@@ -1,1 +1,3 @@
-Technische Aktualisierungen.
+Neu in der anonymen Statistik: Sie zählt, welche Termine gemerkt und welche Gemeinde-Abos angetippt werden. Wer es war, bleibt unbekannt.
+
+Dazu technische Aktualisierungen.

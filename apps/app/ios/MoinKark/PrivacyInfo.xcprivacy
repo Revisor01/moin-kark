@@ -32,7 +32,7 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<!-- Anonyme Nutzungsstatistik ueber die eigene Umami-Installation:
-		     welche Funktionen benutzt werden, nie von wem. Nicht mit der
+		     welche Funktionen benutzt und welche Termine gemerkt werden, nie von wem. Nicht mit der
 		     Identitaet verknuepft (Linked false), kein Tracking ueber Anbieter
 		     hinweg (Tracking false). -->
 		<dict>

@@ -33,11 +33,11 @@ import { eventIdFromUrl } from "../lib/share";
 import { addressFor, pageTitleFor } from "../lib/webAddress";
 import { shouldShowOnboarding } from "../lib/onboardingGate";
 import { useReviewAsk } from "../lib/reviewAsk";
-import { track, trackScreen } from "../lib/analytics";
+import { track, trackScreen, trackTermin } from "../lib/analytics";
 import { staleNoticeText } from "../lib/staleNotice";
 import { DITHMARSCHEN } from "../lib/mapStyle";
 import { CHIP_ROW_HEIGHT, sheetSnapPx } from "../lib/listLayout";
-import { filterUsage, openEventUsage, searchUsage, type OpenSource } from "../lib/usage";
+import { filterUsage, openEventUsage, savedEventUsage, searchUsage, type OpenSource } from "../lib/usage";
 import {
   cancelForEvent,
   clearLastNotificationTap,
@@ -192,11 +192,13 @@ export default function Home() {
       const wasSaved = isSaved(id);
       rawToggleSave(id);
       track("termin-gemerkt", { aktion: wasSaved ? "entfernt" : "gemerkt" });
+      const f = allFeatures.find((x) => x.properties.id === id);
+      // Das Herz in der Einführung ist eine Übung und träfe immer den ersten Termin der Liste.
+      if (!wasSaved && !showOnboarding && f) trackTermin("termin-gemerkt", savedEventUsage(f.properties));
       if (wasSaved) {
         cancelForEvent(id).catch(() => {});
       } else if (reminderPref !== "off" && !showOnboarding) {
         // In der Einführung kommt die Frage nach Mitteilungen erst beim Erinnerungs-Schritt.
-        const f = allFeatures.find((x) => x.properties.id === id);
         if (f && (await ensurePermission())) scheduleForEvent(f, reminderPref).catch(() => {});
       }
     },

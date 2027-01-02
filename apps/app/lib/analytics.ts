@@ -7,6 +7,9 @@ const UMAMI = "https://t.godsapp.de/api/send";
 /** Website „Moin Kark App" in Umami. Kein Geheimnis — steht bei jeder getrackten Seite im Quelltext. */
 const WEBSITE = "e393f7f4-b798-4d20-887a-6b0c866d76ca";
 
+/** Website „Moin Kark Termine“: was gemerkt und abonniert wird, getrennt von den Besuchen. */
+const TERMINE = "c584ce5a-95b1-499a-8b95-3df563139b30";
+
 const HOSTNAME = "karte.moin-kark.de";
 
 /** Browserartiger User-Agent, weil Umami okhttp-Anfragen still verwirft (gemessen am 25.09.2026). */
@@ -65,6 +68,35 @@ export async function trackScreen(pfad: string): Promise<void> {
     hostname: HOSTNAME,
     url: `/${pfad}`,
     data: { plattform: plattform() },
+  });
+}
+
+/** Öffentliche Angaben eines Termins oder einer Gemeinde, wie sie im Kalender stehen. */
+export interface TerminMeldung {
+  "termin-gemerkt": { termin: string; gemeinde: string };
+  "abo-angetippt": { gemeinde: string };
+}
+
+/** Dokumentationsadresse ohne Herkunft, weil Umami sonst Ort und Gerät zu jedem Termin ablegt. */
+const OHNE_HERKUNFT = "192.0.2.1";
+
+/** Zufall ohne Uhrzeit, sonst ließe sich die Meldung einem Besuch zuordnen. */
+const zufall = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+
+/** Zufällige `id` je Meldung und nur der Tag, damit weder eine Merkliste noch ein Bezug zum Besuch entsteht. */
+export async function trackTermin<N extends keyof TerminMeldung>(name: N, angaben: TerminMeldung[N]): Promise<void> {
+  const data: Record<string, string> = { plattform: plattform() };
+  for (const [k, v] of Object.entries(angaben)) data[k] = String(v).slice(0, 200);
+  await senden({
+    website: TERMINE,
+    hostname: HOSTNAME,
+    url: "/",
+    name,
+    data,
+    id: zufall(),
+    timestamp: new Date().setHours(0, 0, 0, 0) / 1000,
+    ip: OHNE_HERKUNFT,
+    userAgent: USER_AGENT,
   });
 }
 
